@@ -525,7 +525,7 @@ body.promotion-modal-open {
 .christmas-decoration {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
@@ -627,4 +627,20 @@ body.promotion-modal-open {
   .christmas-ornament {
     animation: none;
   }
+}
+
+.christmas-active .promotions-discount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  max-width: 680px;
+  margin: 18px auto 0;
+  padding: 12px 18px;
+  border: 1px solid rgba(246, 201, 69, 0.8);
+  border-radius: 14px;
+  background: rgba(198, 40, 40, 0.28);
+  color: #fffaf0;
+  font-weight: 800;
+  line-height: 1.5;
 }
