@@ -1,0 +1,94 @@
+/* Decoración navideña exclusiva de la página principal */
+
+.home-christmas-decoration {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-christmas-snowflake {
+  position: absolute;
+  top: -35px;
+  left: var(--x);
+  color: rgba(255, 255, 255, 0.42);
+  font-size: var(--size);
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation: home-christmas-snowfall var(--duration) linear infinite;
+  animation-delay: var(--delay);
+}
+
+.home-christmas-ornament {
+  position: absolute;
+  top: 7px;
+  left: var(--x);
+  translate: -50% 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  opacity: 0.88;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgba(255, 255, 255, 0.82),
+      transparent 14%
+    ),
+    var(--color);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+  transform-origin: 50% -22px;
+  animation: home-christmas-ornament-swing 4s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+.home-christmas-ornament::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: 22px;
+  background: rgba(246, 201, 69, 0.72);
+}
+
+.home-christmas-ornament::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 5px;
+  border-radius: 3px;
+  background: #f6c945;
+  transform: translateX(-50%);
+}
+
+@keyframes home-christmas-snowfall {
+  to {
+    transform: translate3d(var(--drift), 110vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes home-christmas-ornament-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .home-christmas-snowflake {
+    color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-christmas-snowflake,
+  .home-christmas-ornament {
+    animation: none;
+  }
+}
