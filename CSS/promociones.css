@@ -789,3 +789,49 @@ body.promotion-modal-open {
     animation: none;
   }
 }
+
+/* EFECTO DE LUZ CUADRO PRINCIPAL */
+@property --hero-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.christmas-active .promotions-hero {
+  border: 2px solid transparent;
+  background:
+    radial-gradient(
+      circle at 10% 8%,
+      rgba(246, 201, 69, 0.17),
+      transparent 28%
+    ) padding-box,
+    radial-gradient(
+      circle at 90% 95%,
+      rgba(198, 40, 40, 0.24),
+      transparent 34%
+    ) padding-box,
+    linear-gradient(135deg, #0d4b32, #092d22) padding-box,
+    conic-gradient(
+      from var(--hero-border-angle),
+      transparent 0deg,
+      transparent 285deg,
+      rgba(246, 201, 69, 0.35) 305deg,
+      #fff3bd 325deg,
+      #ffffff 338deg,
+      rgba(246, 201, 69, 0.35) 352deg,
+      transparent 360deg
+    ) border-box;
+  animation: christmas-hero-border-light 5.8s linear infinite;
+}
+
+@keyframes christmas-hero-border-light {
+  to {
+    --hero-border-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-active .promotions-hero {
+    animation: none;
+  }
+}
