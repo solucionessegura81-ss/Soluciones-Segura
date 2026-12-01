@@ -753,3 +753,48 @@ body.promotion-modal-open {
     height: 5px;
   }
 }
+
+** EFECTO DE LUZ AL CONTENEDOR DEL WHATSAPP **
+
+.promotion-modal__whatsapp {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+}
+
+.promotion-modal__whatsapp::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  padding: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    rgba(255, 255, 255, 0.28) 315deg,
+    #ffffff 334deg,
+    rgba(255, 255, 255, 0.28) 348deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: whatsapp-border-light 3.4s linear infinite;
+}
+
+@keyframes whatsapp-border-light {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promotion-modal__whatsapp::before {
+    animation: none;
+  }
+}
