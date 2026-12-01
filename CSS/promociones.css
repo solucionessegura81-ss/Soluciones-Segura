@@ -733,3 +733,23 @@ body.promotion-modal-open {
     animation: none;
   }
 }
+
+** CAMBIO TAMAÑO DE LAS ESFERAS EN MOVIL **
+
+@media (max-width: 700px) {
+  .christmas-ornament {
+    top: 6px;
+    opacity: 0.9;
+    transform-origin: 50% -22px;
+  }
+
+  .christmas-ornament::before {
+    height: 22px;
+  }
+
+  .christmas-ornament::after {
+    top: -4px;
+    width: 8px;
+    height: 5px;
+  }
+}
