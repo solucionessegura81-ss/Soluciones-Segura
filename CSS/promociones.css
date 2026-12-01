@@ -734,7 +734,7 @@ body.promotion-modal-open {
   }
 }
 
-** CAMBIO TAMAÑO DE LAS ESFERAS EN MOVIL **
+/* CAMBIO TAMAÑO DE LAS ESFERAS EN MOVIL */
 
 @media (max-width: 700px) {
   .christmas-ornament {
@@ -754,7 +754,7 @@ body.promotion-modal-open {
   }
 }
 
-** EFECTO DE LUZ AL CONTENEDOR DEL WHATSAPP **
+/* EFECTO DE LUZ AL CONTENEDOR DEL WHATSAPP */
 
 @property --whatsapp-border-angle {
   syntax: "<angle>";
@@ -762,10 +762,10 @@ body.promotion-modal-open {
   initial-value: 0deg;
 }
 
-.promotion-modal__whatsapp {
+.christmas-active .promotion-modal__whatsapp {
   border: 3px solid transparent;
   background:
-    linear-gradient(#25d366, #25d366) padding-box,
+    linear-gradient(#167244, #167244) padding-box,
     conic-gradient(
       from var(--whatsapp-border-angle),
       transparent 0deg,
@@ -785,7 +785,7 @@ body.promotion-modal-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .promotion-modal__whatsapp {
+  .christmas-active .promotion-modal__whatsapp {
     animation: none;
   }
 }
