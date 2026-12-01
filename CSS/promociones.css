@@ -631,8 +631,8 @@ body.promotion-modal-open {
   isolation: isolate;
   display: block;
   max-width: 680px;
-  margin: 42px auto 0;
-  padding: 32px 22px 16px;
+  margin: 28px auto 0;
+  padding: 70px 22px 16px;
   overflow: hidden;
   border: 1px solid rgba(246, 201, 69, 0.85);
   border-radius: 16px;
@@ -666,7 +666,7 @@ body.promotion-modal-open {
 
 .promotions-discount__icon {
   position: absolute;
-  top: -24px;
+  top: 12px;
   left: 50%;
   display: inline-grid;
   width: 48px;
@@ -721,10 +721,10 @@ body.promotion-modal-open {
 
 @media (max-width: 700px) {
   .christmas-active .promotions-discount {
-    margin-top: 38px;
-    padding: 30px 16px 15px;
-    font-size: 0.94rem;
-  }
+  margin-top: 24px;
+  padding: 66px 16px 15px;
+  font-size: 0.94rem;
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
