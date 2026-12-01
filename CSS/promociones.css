@@ -560,6 +560,7 @@ body.promotion-modal-open {
   position: absolute;
   top: 14px;
   left: var(--x);
+  translate: -50% 0;
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
@@ -615,10 +616,6 @@ body.promotion-modal-open {
     height: 58px;
     transform: scaleY(0.8);
     transform-origin: top;
-  }
-
-  .christmas-ornament:nth-child(n + 34) {
-    display: none;
   }
 }
 
