@@ -835,3 +835,187 @@ body.promotion-modal-open {
     animation: none;
   }
 }
+
+
+/* Reglamento de promociones navideñas */
+
+.promotions-rules {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  width: min(100%, 620px);
+  margin: 36px auto 0;
+  padding: 13px 18px;
+  border: 1px solid rgba(246, 201, 69, 0.82);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(198, 40, 40, 0.42), rgba(22, 114, 68, 0.32)),
+    #0d4b32;
+  color: #fffaf0;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.promotions-rules:hover {
+  border-color: #ffffff;
+  transform: translateY(-3px);
+}
+
+.promotions-rules__icon {
+  display: inline-grid;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 13px;
+  background: #f6c945;
+  color: #9f1724;
+  font-size: 1.25rem;
+}
+
+.promotions-rules__content {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.promotions-rules__content strong {
+  font-size: 0.98rem;
+}
+
+.promotions-rules__content small {
+  color: rgba(255, 250, 240, 0.76);
+  font-size: 0.8rem;
+}
+
+.promotions-rules__arrow {
+  color: #f6c945;
+}
+
+/* Ventana centrada del PDF */
+
+body.promotion-rules-open {
+  overflow: hidden;
+}
+
+.promotion-rules-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(2, 18, 12, 0.84);
+  backdrop-filter: blur(7px);
+}
+
+.promotion-rules-modal[hidden] {
+  display: none;
+}
+
+.promotion-rules-modal__dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(96vw, 1080px);
+  height: min(90vh, 880px);
+  overflow: hidden;
+  border: 1px solid rgba(246, 201, 69, 0.82);
+  border-radius: 20px;
+  background: #092d22;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.promotion-rules-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(246, 201, 69, 0.32);
+  background:
+    linear-gradient(135deg, rgba(198, 40, 40, 0.35), transparent),
+    #0d4b32;
+  color: #fffaf0;
+}
+
+.promotion-rules-modal__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f6c945;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.promotion-rules-modal__header h2 {
+  margin: 4px 0 0;
+  color: #ffffff;
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+}
+
+.promotion-rules-modal__close {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.36);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.promotion-rules-modal__close:hover {
+  background: #c62828;
+}
+
+.promotion-rules-modal__body {
+  flex: 1;
+  background: #ffffff;
+}
+
+.promotion-rules-modal__body iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .promotions-rules {
+    margin-top: 30px;
+    padding: 12px 14px;
+  }
+
+  .promotions-rules__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .promotions-rules__content strong {
+    font-size: 0.88rem;
+  }
+
+  .promotions-rules__content small {
+    font-size: 0.72rem;
+  }
+
+  .promotion-rules-modal {
+    padding: 10px;
+  }
+
+  .promotion-rules-modal__dialog {
+    width: 100%;
+    height: 90dvh;
+    border-radius: 16px;
+  }
+
+  .promotion-rules-modal__header {
+    padding: 13px 14px;
+  }
+}
