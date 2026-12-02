@@ -11,7 +11,7 @@
 
   const isMobile = window.innerWidth <= 768;
   const snowflakeAmount = isMobile ? 14 : 26;
-  const ornamentAmount = isMobile ? 5 : 9;
+  const ornamentAmount = isMobile ? 7 : 15;
   const ornamentColors = ["#c62828", "#f6c945", "#167244", "#d63c3c"];
 
   for (let index = 0; index < snowflakeAmount; index += 1) {
@@ -38,8 +38,8 @@
 
     const position = ((index + 0.5) / ornamentAmount) * 100;
     const size = isMobile
-      ? 16 + Math.random() * 6
-      : 23 + Math.random() * 12;
+      ? 18 + Math.random() * 7
+      : 26 + Math.random() * 13;
 
     ornament.style.setProperty("--x", `${position}%`);
     ornament.style.setProperty("--size", `${size}px`);
