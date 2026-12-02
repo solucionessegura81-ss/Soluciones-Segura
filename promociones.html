@@ -64,6 +64,23 @@
   </span>
 </p>
 
+<button
+  class="promotions-rules"
+  id="openPromotionRules"
+  type="button"
+  aria-haspopup="dialog">
+  <span class="promotions-rules__icon" aria-hidden="true">
+    <i class="fa-solid fa-file-lines"></i>
+  </span>
+
+  <span class="promotions-rules__content">
+    <strong>Reglamento de promociones navideñas</strong>
+    <small>Consulte condiciones, vigencia y restricciones</small>
+  </span>
+
+  <i class="fa-solid fa-chevron-right promotions-rules__arrow" aria-hidden="true"></i>
+</button>
+      
       <a class="promotions-back promotions-back--hero" href="index.html">
         <i class="fa-solid fa-house" aria-hidden="true"></i>
         Volver a la Página Principal
@@ -308,8 +325,46 @@
     <p>© 2026 Soluciones Segura</p>
   </footer>
 
-  <script src="JS/promociones-season.js?v=2" defer></script>
+<div
+  class="promotion-rules-modal"
+  id="promotionRulesModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="promotionRulesTitle"
+  hidden>
+
+  <div class="promotion-rules-modal__dialog">
+    <div class="promotion-rules-modal__header">
+      <div>
+        <span class="promotion-rules-modal__eyebrow">
+          <i class="fa-solid fa-gift" aria-hidden="true"></i>
+          Promociones navideñas
+        </span>
+
+        <h2 id="promotionRulesTitle">Reglamento de promociones</h2>
+      </div>
+
+      <button
+        class="promotion-rules-modal__close"
+        id="closePromotionRules"
+        type="button"
+        aria-label="Cerrar reglamento">
+        ×
+      </button>
+    </div>
+
+    <div class="promotion-rules-modal__body">
+      <iframe
+        src="PDF/reglamento-promociones-navidad.pdf"
+        title="Reglamento de promociones navideñas">
+      </iframe>
+    </div>
+  </div>
+</div>
+  
+<script src="JS/promociones-season.js?v=2" defer></script>
 <script src="JS/promociones-christmas.js?v=1" defer></script>
 <script src="JS/promociones-zoom.js?v=1" defer></script>
+<script src="JS/promociones-reglamento.js?v=1" defer></script>
 </body>
 </html>
