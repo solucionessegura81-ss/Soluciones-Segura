@@ -28,7 +28,7 @@
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  opacity: 0.88;
+  opacity: 0.96;
   background:
     radial-gradient(
       circle at 32% 26%,
