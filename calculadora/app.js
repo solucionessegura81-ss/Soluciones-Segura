@@ -4,18 +4,24 @@
 // CALCULADORA DE PRECIOS
 // ==========================================
 
-// Obtener los elementos de la pantalla
+
+// ==========================================
+// 1. ELEMENTOS DE LA PANTALLA
+// ==========================================
 
 const precioUSD = document.getElementById("precioUSD");
 const tipoCambio = document.getElementById("tipoCambio");
 const envio = document.getElementById("envio");
 const ganancia = document.getElementById("ganancia");
+
 const btnCalcular = document.getElementById("btnCalcular");
 const resultado = document.getElementById("resultado");
 
+const nombreProducto = document.getElementById("nombreProducto");
+
 
 // ==========================================
-// CONFIGURACIÓN DE SOLUCIONES SEGURA
+// 2. CONFIGURACIÓN
 // ==========================================
 
 const valoresPredeterminados = {
@@ -27,9 +33,20 @@ const valoresPredeterminados = {
 
 function cargarConfiguracion() {
 
-    const config = JSON.parse(
-        localStorage.getItem("configSolucionesSegura") || "null"
-    ) || valoresPredeterminados;
+    let config;
+
+    try {
+        config = JSON.parse(
+            localStorage.getItem("configSolucionesSegura") || "null"
+        );
+    } catch {
+        config = null;
+    }
+
+    config = {
+        ...valoresPredeterminados,
+        ...(config || {})
+    };
 
     document.getElementById("configCambio").value = config.cambio;
     document.getElementById("configImpuesto").value = config.impuesto;
@@ -40,6 +57,7 @@ function cargarConfiguracion() {
     envio.value = config.envio;
     ganancia.value = config.ganancia;
 }
+
 
 function guardarConfiguracion() {
 
@@ -52,7 +70,6 @@ function guardarConfiguracion() {
 
     if (
         Object.values(config).some(v => !Number.isFinite(v)) ||
-        nombre === "" ||
         config.cambio <= 0 ||
         config.impuesto < 0 ||
         config.envio < 0 ||
@@ -77,19 +94,61 @@ function guardarConfiguracion() {
 
 
 // ==========================================
-// HISTORIAL DE PRECIOS
+// 3. HISTORIAL DE PRECIOS
 // ==========================================
 
-let historial = JSON.parse(
-    localStorage.getItem("historialSolucionesSegura") || "[]"
-);
+let historial = [];
+
+try {
+    historial = JSON.parse(
+        localStorage.getItem("historialSolucionesSegura") || "[]"
+    );
+
+    if (!Array.isArray(historial)) {
+        historial = [];
+    }
+} catch {
+    historial = [];
+}
+
 
 function guardarHistorial() {
+
     localStorage.setItem(
         "historialSolucionesSegura",
         JSON.stringify(historial)
     );
+
 }
+
+
+function formatoColones(valor) {
+
+    return new Intl.NumberFormat("es-CR", {
+        style: "currency",
+        currency: "CRC",
+        maximumFractionDigits: 0
+    }).format(Number(valor) || 0);
+
+}
+
+
+function escaparHTML(texto) {
+
+    return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caracter]);
+
+}
+
+
+// ==========================================
+// 4. MOSTRAR HISTORIAL DETALLADO
+// ==========================================
 
 function mostrarHistorial() {
 
@@ -98,38 +157,127 @@ function mostrarHistorial() {
     if (!lista) return;
 
     if (historial.length === 0) {
-        lista.innerHTML = "<p>No hay productos guardados todavía.</p>";
+
+        lista.innerHTML =
+            "<p>No hay productos guardados todavía.</p>";
+
         return;
     }
 
-    lista.innerHTML = historial.map((producto, indice) => `
-        <div class="registro-historial">
-            <div>
-                <strong>${producto.nombre}</strong>
-<p style="color:#173b67;font-weight:bold;">
-    ${formatoColones(producto.precioFinal)}
-</p>
-                <p>Proveedor: $${producto.dolares.toFixed(2)}</p>
-                <p>Ganancia: ${producto.porcentaje}%</p>
-                <p>${producto.fecha}</p>
+    lista.innerHTML = historial.map((producto, indice) => {
+
+        const impuesto = producto.impuesto ?? 0;
+        const porcentajeImpuesto = producto.porcentajeImpuesto ?? 13;
+
+        const costoTotal = producto.costoTotal ??
+            ((Number(producto.dolares) || 0) *
+             (1 + porcentajeImpuesto / 100) *
+             (Number(producto.cambio) || 0) +
+             (Number(producto.envio) || 0));
+
+        const utilidad = producto.utilidad ??
+            (costoTotal * (Number(producto.porcentaje) || 0) / 100);
+
+        const nombre = escaparHTML(producto.nombre || "Producto sin nombre");
+
+        return `
+
+            <div class="registro-historial">
+
+                <h3 style="color:#173b67; margin-bottom:12px;">
+                    ${nombre}
+                </h3>
+
+                <div style="line-height:1.9; text-align:left;">
+
+                    <p>
+                        Precio proveedor:
+                        <strong>$${Number(producto.dolares || 0).toFixed(2)}</strong>
+                    </p>
+
+                    <p>
+                        Tipo de cambio:
+                        <strong>₡${Number(producto.cambio || 0).toLocaleString("es-CR")}</strong>
+                    </p>
+
+                    <p>
+                        Impuesto (${porcentajeImpuesto}%):
+                        <strong>
+                            ${producto.impuesto !== undefined
+                                ? "$" + Number(impuesto).toFixed(2)
+                                : "Registro anterior"}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Envío:
+                        <strong>${formatoColones(producto.envio)}</strong>
+                    </p>
+
+                    <p>
+                        Costo total:
+                        <strong>${formatoColones(costoTotal)}</strong>
+                    </p>
+
+                    <p>
+                        Ganancia (${producto.porcentaje || 0}%):
+                        <strong>${formatoColones(utilidad)}</strong>
+                    </p>
+
+                    <p style="color:#173b67; font-weight:bold; font-size:19px; margin-top:12px;">
+                        PRECIO FINAL:
+                        ${formatoColones(producto.precioFinal)}
+                    </p>
+
+                    <p style="font-size:12px; color:#777;">
+                        ${escaparHTML(producto.fecha || "")}
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-eliminar"
+                    data-indice="${indice}"
+                >
+                    ELIMINAR PRODUCTO
+                </button>
+
             </div>
 
-            <button
-                type="button"
-                onclick="eliminarRegistro(${indice})"
-                class="btn-eliminar"
-            >
-                Eliminar
-            </button>
-        </div>
-    `).join("");
+        `;
+
+    }).join("");
+
+
+    // Activar botones para eliminar registros
+
+    lista.querySelectorAll(".btn-eliminar").forEach(boton => {
+
+        boton.addEventListener("click", () => {
+
+            eliminarRegistro(Number(boton.dataset.indice));
+
+        });
+
+    });
+
 }
 
+
 function eliminarRegistro(indice) {
+
+    if (!confirm("¿Deseas eliminar este producto del historial?")) {
+        return;
+    }
+
     historial.splice(indice, 1);
+
     guardarHistorial();
     mostrarHistorial();
+
 }
+
 
 function limpiarHistorial() {
 
@@ -138,113 +286,134 @@ function limpiarHistorial() {
     }
 
     historial = [];
+
     guardarHistorial();
     mostrarHistorial();
+
 }
 
 
-// Formato de moneda costarricense
-
-function formatoColones(valor) {
-    return new Intl.NumberFormat("es-CR", {
-        style: "currency",
-        currency: "CRC",
-        maximumFractionDigits: 0
-    }).format(valor);
-}
-
-// Función principal de cálculo
+// ==========================================
+// 5. CALCULADORA DE PRECIOS
+// ==========================================
 
 function calcularPrecio() {
 
-    // Obtener los valores ingresados
+    const nombre = nombreProducto.value.trim();
 
     const dolares = Number(precioUSD.value);
-    const nombre = document.getElementById("nombreProducto").value.trim();
     const cambio = Number(tipoCambio.value);
     const costoEnvio = Number(envio.value);
     const porcentaje = Number(ganancia.value);
 
-    // Validar los datos
+    const porcentajeImpuesto = Number(
+        document.getElementById("configImpuesto").value
+    );
+
+
+    // VALIDACIONES
 
     if (
+        nombre === "" ||
         precioUSD.value.trim() === "" ||
         tipoCambio.value.trim() === "" ||
         envio.value.trim() === "" ||
         ganancia.value.trim() === ""
     ) {
+
         resultado.innerHTML = `
             <p style="color:#dc2626;">
-                Por favor, completa todos los campos.
+                Completa todos los campos, incluido el nombre del producto.
             </p>
         `;
+
         return;
     }
+
 
     if (
         !Number.isFinite(dolares) ||
         !Number.isFinite(cambio) ||
         !Number.isFinite(costoEnvio) ||
         !Number.isFinite(porcentaje) ||
+        !Number.isFinite(porcentajeImpuesto) ||
         dolares <= 0 ||
         cambio <= 0 ||
         costoEnvio < 0 ||
-        porcentaje < 0
+        porcentaje < 0 ||
+        porcentajeImpuesto < 0
     ) {
+
         resultado.innerHTML = `
             <p style="color:#dc2626;">
                 Verifica los valores ingresados.
             </p>
         `;
+
         return;
     }
 
-    // 1. Aplicar impuesto del 13%
 
-    const porcentajeImpuesto = Number(
-    document.getElementById("configImpuesto").value
-);
+    // 1. IMPUESTO
 
-const impuesto = dolares * (porcentajeImpuesto / 100);
+    const impuesto = dolares * (porcentajeImpuesto / 100);
 
     const precioConImpuesto = dolares + impuesto;
 
-    // 2. Convertir a colones
+
+    // 2. CONVERSIÓN A COLONES
 
     const precioEnColones = precioConImpuesto * cambio;
 
-    // 3. Agregar el costo de envío
+
+    // 3. COSTO DE ENVÍO
 
     const costoTotal = precioEnColones + costoEnvio;
 
-    // 4. Calcular la ganancia sobre el costo
+
+    // 4. GANANCIA
 
     const utilidad = costoTotal * (porcentaje / 100);
 
-    // 5. Obtener precio de venta
+
+    // 5. PRECIO FINAL
 
     const precioSinRedondear = costoTotal + utilidad;
 
-    // 6. Redondear al múltiplo de ₡100 más cercano
+
+    // 6. REDONDEO A ₡100
 
     const precioFinal = Math.round(precioSinRedondear / 100) * 100;
 
-    // Guardar cálculo en el historial
 
-    historial.unshift({
+    // 7. GUARDAR HISTORIAL
+
+    const producto = {
+
         nombre: nombre,
         dolares: dolares,
         cambio: cambio,
+        porcentajeImpuesto: porcentajeImpuesto,
+        impuesto: impuesto,
+        precioConImpuesto: precioConImpuesto,
+        precioEnColones: precioEnColones,
         envio: costoEnvio,
+        costoTotal: costoTotal,
         porcentaje: porcentaje,
+        utilidad: utilidad,
+        precioSinRedondear: precioSinRedondear,
         precioFinal: precioFinal,
         fecha: new Date().toLocaleString("es-CR")
-    });
+
+    };
+
+    historial.unshift(producto);
 
     guardarHistorial();
     mostrarHistorial();
 
-    // 7. Mostrar resultados
+
+    // 8. MOSTRAR RESULTADO
 
     resultado.innerHTML = `
 
@@ -254,37 +423,50 @@ const impuesto = dolares * (porcentajeImpuesto / 100);
 
         <div style="text-align:left; line-height:2;">
 
-            <p>Precio del proveedor:
+            <p>
+                Producto:
+                <strong>${escaparHTML(nombre)}</strong>
+            </p>
+
+            <p>
+                Precio del proveedor:
                 <strong>$${dolares.toFixed(2)}</strong>
             </p>
 
-            <p>Impuesto (13%):
+            <p>
+                Impuesto (${porcentajeImpuesto}%):
                 <strong>$${impuesto.toFixed(2)}</strong>
             </p>
 
-            <p>Precio con impuesto:
+            <p>
+                Precio con impuesto:
                 <strong>$${precioConImpuesto.toFixed(2)}</strong>
             </p>
 
-            <p>Conversión a colones:
+            <p>
+                Conversión a colones:
                 <strong>${formatoColones(precioEnColones)}</strong>
             </p>
 
-            <p>Costo de envío:
+            <p>
+                Costo de envío:
                 <strong>${formatoColones(costoEnvio)}</strong>
             </p>
 
             <hr style="margin:12px 0;">
 
-            <p>Costo total:
+            <p>
+                Costo total:
                 <strong>${formatoColones(costoTotal)}</strong>
             </p>
 
-            <p>Ganancia (${porcentaje}%):
+            <p>
+                Ganancia (${porcentaje}%):
                 <strong>${formatoColones(utilidad)}</strong>
             </p>
 
         </div>
+
 
         <div style="
             background:#173b67;
@@ -308,9 +490,10 @@ const impuesto = dolares * (porcentajeImpuesto / 100);
 
         </div>
 
+
         <button
             type="button"
-            onclick="copiarPrecio(${precioFinal})"
+            id="btnCopiarPrecio"
             style="
                 width:100%;
                 padding:13px;
@@ -326,95 +509,159 @@ const impuesto = dolares * (porcentajeImpuesto / 100);
             COPIAR PRECIO FINAL
         </button>
 
+
+        <button
+            type="button"
+            id="btnCompartirWhatsApp"
+            style="
+                width:100%;
+                padding:13px;
+                margin-top:10px;
+                background:#187a45;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:bold;
+            "
+        >
+            COMPARTIR POR WHATSAPP
+        </button>
+
     `;
+
+
+    // Activar botones del resultado
+
+    document.getElementById("btnCopiarPrecio")
+        .addEventListener("click", () => {
+
+            copiarPrecio(precioFinal);
+
+        });
+
+
+    document.getElementById("btnCompartirWhatsApp")
+        .addEventListener("click", () => {
+
+            compartirWhatsApp(nombre, precioFinal);
+
+        });
+
 }
 
-// Botón para copiar el resultado
 
-function copiarPrecio(precio) {
+// ==========================================
+// 6. COPIAR PRECIO
+// ==========================================
+
+async function copiarPrecio(precio) {
 
     const texto = `Precio de venta: ${formatoColones(precio)}`;
 
-    navigator.clipboard.writeText(texto)
-        .then(() => {
-            alert("¡Precio copiado correctamente!");
-        })
-        .catch(() => {
-            alert("No se pudo copiar. Puedes copiarlo manualmente.");
-        });
+    try {
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            await navigator.clipboard.writeText(texto);
+
+        } else {
+
+            const temporal = document.createElement("textarea");
+
+            temporal.value = texto;
+            temporal.style.position = "fixed";
+            temporal.style.opacity = "0";
+
+            document.body.appendChild(temporal);
+
+            temporal.select();
+
+            const copiado = document.execCommand("copy");
+
+            temporal.remove();
+
+            if (!copiado) {
+                throw new Error("No se pudo copiar");
+            }
+
+        }
+
+        alert("¡Precio copiado correctamente!");
+
+    } catch (error) {
+
+        alert("No se pudo copiar el precio. Puedes copiarlo manualmente.");
+
+    }
+
 }
 
-// Activar el botón de cálculo
+
+// ==========================================
+// 7. COMPARTIR POR WHATSAPP
+// ==========================================
+
+function compartirWhatsApp(nombre, precio) {
+
+    const mensaje =
+        `Hola, te comparto el precio de ${nombre}.\n\n` +
+        `Precio final: ${formatoColones(precio)}\n\n` +
+        `Soluciones Segura\n` +
+        `Mantenimiento confiable y tecnología al mejor precio.`;
+
+    const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+
+}
+
+
+// ==========================================
+// 8. ACTIVAR CALCULADORA
+// ==========================================
 
 btnCalcular.addEventListener("click", calcularPrecio);
 
 
-// Activar historial al abrir la aplicación
-
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    cargarConfiguracion();
-
-    mostrarHistorial();
-
-    document
-        .getElementById("btnLimpiarHistorial")
-        .addEventListener("click", limpiarHistorial);
-
-    document
-        .getElementById("btnGuardarConfig")
-        .addEventListener("click", guardarConfiguracion);
-
-
 // ==========================================
-// NAVEGACIÓN ENTRE SECCIONES
-// ==========================================
-
-
-// ==========================================
-// NAVEGACIÓN ENTRE SECCIONES
+// 9. NAVEGACIÓN ENTRE SECCIONES
 // ==========================================
 
 const botonesNav = document.querySelectorAll(".nav-item");
 
 const secciones = {
+
     calculadora: document.getElementById("seccion-calculadora"),
+
     historial: document.getElementById("seccion-historial"),
+
     configuracion: document.getElementById("seccion-configuracion")
+
 };
 
-// Comprobar que todas las secciones existen
-
-Object.entries(secciones).forEach(([nombre, elemento]) => {
-
-    if (!elemento) {
-        console.error(
-            "No se encontró la sección: " + nombre
-        );
-    }
-
-});
 
 function cambiarSeccion(nombre) {
 
     if (!secciones[nombre]) {
-        console.error("Sección no encontrada: " + nombre);
-        return;
-    }
 
-    // Mostrar y ocultar secciones
+        console.error("Sección no encontrada:", nombre);
+
+        return;
+
+    }
 
     Object.entries(secciones).forEach(([clave, elemento]) => {
 
         if (elemento) {
+
             elemento.style.display =
                 clave === nombre ? "block" : "none";
+
         }
 
     });
 
-    // Actualizar botón seleccionado
 
     botonesNav.forEach(boton => {
 
@@ -425,7 +672,6 @@ function cambiarSeccion(nombre) {
 
     });
 
-    // Regresar al inicio
 
     window.scrollTo({
         top: 0,
@@ -434,7 +680,6 @@ function cambiarSeccion(nombre) {
 
 }
 
-// Activar navegación
 
 botonesNav.forEach(boton => {
 
@@ -446,23 +691,53 @@ botonesNav.forEach(boton => {
 
 });
 
-// Mostrar calculadora inicialmente
 
-cambiarSeccion("calculadora");
+// ==========================================
+// 10. INICIALIZAR APLICACIÓN
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    cargarConfiguracion();
+
+    mostrarHistorial();
+
+
+    document
+        .getElementById("btnLimpiarHistorial")
+        .addEventListener("click", limpiarHistorial);
+
+
+    document
+        .getElementById("btnGuardarConfig")
+        .addEventListener("click", guardarConfiguracion);
+
+
+    cambiarSeccion("calculadora");
+
 });
 
-// REGISTRO DE LA APLICACIÓN PWA
+
+// ==========================================
+// 11. REGISTRO PWA
+// ==========================================
 
 if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", () => {
 
         navigator.serviceWorker.register("./service-worker.js")
+
             .then(() => {
+
                 console.log("PWA activada correctamente");
+
             })
+
             .catch(error => {
+
                 console.error("Error PWA:", error);
+
             });
 
     });
