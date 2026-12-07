@@ -13,7 +13,7 @@ const precioUSD = document.getElementById("precioUSD");
 const tipoCambio = document.getElementById("tipoCambio");
 const envio = document.getElementById("envio");
 const ganancia = document.getElementById("ganancia");
-
+const descuento = document.getElementById("descuento");
 const btnCalcular = document.getElementById("btnCalcular");
 const resultado = document.getElementById("resultado");
 
@@ -180,6 +180,18 @@ function mostrarHistorial() {
 
         const nombre = escaparHTML(producto.nombre || "Producto sin nombre");
 
+// Datos del descuento (compatibilidad con registros anteriores)
+
+const porcentajeDescuento = Number(producto.porcentajeDescuento) || 0;
+
+const montoDescuento = Number(producto.montoDescuento) || 0;
+
+const precioNormal = Number(producto.precioFinal) || 0;
+
+const precioConDescuento = producto.precioConDescuento !== undefined
+    ? Number(producto.precioConDescuento)
+    : precioNormal;
+
         return `
 
             <div class="registro-historial">
@@ -225,9 +237,29 @@ function mostrarHistorial() {
                     </p>
 
                     <p style="color:#173b67; font-weight:bold; font-size:19px; margin-top:12px;">
-                        PRECIO FINAL:
-                        ${formatoColones(producto.precioFinal)}
-                    </p>
+    PRECIO NORMAL:
+    ${formatoColones(precioNormal)}
+</p>
+
+${
+    porcentajeDescuento > 0
+    ? `
+        <p style="color:#187a45; font-weight:bold;">
+            Descuento aplicado: ${porcentajeDescuento}%
+        </p>
+
+        <p>
+            Ahorro:
+            <strong>${formatoColones(montoDescuento)}</strong>
+        </p>
+
+        <p style="color:#187a45; font-weight:bold; font-size:19px;">
+            PRECIO FINAL CON DESCUENTO:
+            ${formatoColones(precioConDescuento)}
+        </p>
+    `
+    : ""
+}
 
                     <p style="font-size:12px; color:#777;">
                         ${escaparHTML(producto.fecha || "")}
@@ -305,7 +337,7 @@ function calcularPrecio() {
     const cambio = Number(tipoCambio.value);
     const costoEnvio = Number(envio.value);
     const porcentaje = Number(ganancia.value);
-
+    const porcentajeDescuento = Number(descuento.value);
     const porcentajeImpuesto = Number(
         document.getElementById("configImpuesto").value
     );
@@ -313,22 +345,27 @@ function calcularPrecio() {
 
     // VALIDACIONES
 
-    if (
-        nombre === "" ||
-        precioUSD.value.trim() === "" ||
-        tipoCambio.value.trim() === "" ||
-        envio.value.trim() === "" ||
-        ganancia.value.trim() === ""
-    ) {
+    // VALIDACIONES
 
-        resultado.innerHTML = `
-            <p style="color:#dc2626;">
-                Completa todos los campos, incluido el nombre del producto.
-            </p>
-        `;
+if (
+    nombre === "" ||
+    precioUSD.value.trim() === "" ||
+    tipoCambio.value.trim() === "" ||
+    envio.value.trim() === "" ||
+    ganancia.value.trim() === "" ||
+    descuento.value.trim() === "" ||
+    porcentajeDescuento < 0 ||
+    porcentajeDescuento > 100
+) {
 
-        return;
-    }
+    resultado.innerHTML = `
+        <p style="color:#dc2626;">
+            Completa todos los campos, incluido el nombre del producto.
+        </p>
+    `;
+
+    return;
+}
 
 
     if (
@@ -337,6 +374,7 @@ function calcularPrecio() {
         !Number.isFinite(costoEnvio) ||
         !Number.isFinite(porcentaje) ||
         !Number.isFinite(porcentajeImpuesto) ||
+        !Number.isFinite(porcentajeDescuento) ||
         dolares <= 0 ||
         cambio <= 0 ||
         costoEnvio < 0 ||
@@ -381,9 +419,16 @@ function calcularPrecio() {
     const precioSinRedondear = costoTotal + utilidad;
 
 
-    // 6. REDONDEO A ₡100
+    // 6. PRECIO NORMAL REDONDEADO A ₡100
 
-    const precioFinal = Math.round(precioSinRedondear / 100) * 100;
+const precioFinal = Math.round(precioSinRedondear / 100) * 100;
+
+
+// 7. CÁLCULO DEL DESCUENTO
+
+const montoDescuento = precioFinal * (porcentajeDescuento / 100);
+
+const precioConDescuento = precioFinal - montoDescuento;
 
 
     // 7. GUARDAR HISTORIAL
@@ -403,6 +448,10 @@ function calcularPrecio() {
         utilidad: utilidad,
         precioSinRedondear: precioSinRedondear,
         precioFinal: precioFinal,
+        porcentajeDescuento: porcentajeDescuento,
+        montoDescuento: montoDescuento,
+        precioConDescuento: precioConDescuento,
+        tieneDescuento: porcentajeDescuento > 0,
         fecha: new Date().toLocaleString("es-CR")
 
     };
@@ -469,26 +518,50 @@ function calcularPrecio() {
 
 
         <div style="
-            background:#173b67;
-            color:white;
-            padding:20px;
-            border-radius:10px;
-            margin-top:20px;
-        ">
+    background:#173b67;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+">
 
-            <p style="font-size:13px;">
-                PRECIO FINAL DE VENTA
+    <p style="font-size:13px;">
+        PRECIO NORMAL DE VENTA
+    </p>
+
+    <h2 style="font-size:30px; margin-top:8px;">
+        ${formatoColones(precioFinal)}
+    </h2>
+
+    ${
+        porcentajeDescuento > 0
+        ? `
+            <hr style="margin:15px 0; border-color:#ffffff55;">
+
+            <p style="font-size:14px;">
+                Descuento aplicado: ${porcentajeDescuento}%
             </p>
 
-            <h2 style="font-size:30px; margin-top:8px;">
-                ${formatoColones(precioFinal)}
-            </h2>
+            <p style="font-size:14px;">
+                Ahorro: ${formatoColones(montoDescuento)}
+            </p>
 
+            <p style="font-size:13px; margin-top:15px;">
+                PRECIO FINAL CON DESCUENTO
+            </p>
+
+            <h2 style="font-size:32px; margin-top:8px; color:#a7f3d0;">
+                ${formatoColones(precioConDescuento)}
+            </h2>
+        `
+        : `
             <p style="font-size:12px; margin-top:8px;">
                 Precio redondeado a ₡100
             </p>
+        `
+    }
 
-        </div>
+</div>
 
 
         <button
@@ -530,23 +603,34 @@ function calcularPrecio() {
 
     `;
 
+    // PRECIO QUE SE COBRARÁ AL CLIENTE
+
+const precioACobrar = porcentajeDescuento > 0
+    ? precioConDescuento
+    : precioFinal;
 
     // Activar botones del resultado
 
     document.getElementById("btnCopiarPrecio")
-        .addEventListener("click", () => {
+    .addEventListener("click", () => {
 
-            copiarPrecio(precioFinal);
+        copiarPrecio(precioACobrar);
 
-        });
+    });
 
 
     document.getElementById("btnCompartirWhatsApp")
-        .addEventListener("click", () => {
+    .addEventListener("click", () => {
 
-            compartirWhatsApp(nombre, precioFinal);
+        compartirWhatsApp(
+            nombre,
+            precioACobrar,
+            precioFinal,
+            porcentajeDescuento,
+            montoDescuento
+        );
 
-        });
+    });
 
 }
 
@@ -602,11 +686,36 @@ async function copiarPrecio(precio) {
 // 7. COMPARTIR POR WHATSAPP
 // ==========================================
 
-function compartirWhatsApp(nombre, precio) {
+// ==========================================
+// COMPARTIR POR WHATSAPP
+// ==========================================
 
-    const mensaje =
-        `Hola, te comparto el precio de ${nombre}.\n\n` +
-        `Precio final: ${formatoColones(precio)}\n\n` +
+function compartirWhatsApp(
+    nombre,
+    precio,
+    precioNormal,
+    porcentajeDescuento,
+    montoDescuento
+) {
+
+    let mensaje = `Hola, te comparto el precio de ${nombre}.\n\n`;
+
+    if (porcentajeDescuento > 0) {
+
+        mensaje +=
+            `Precio normal: ${formatoColones(precioNormal)}\n` +
+            `Descuento aplicado: ${porcentajeDescuento}%\n` +
+            `Ahorro: ${formatoColones(montoDescuento)}\n` +
+            `PRECIO FINAL CON DESCUENTO: ${formatoColones(precio)}\n\n`;
+
+    } else {
+
+        mensaje +=
+            `Precio final: ${formatoColones(precio)}\n\n`;
+
+    }
+
+    mensaje +=
         `Soluciones Segura\n` +
         `Mantenimiento confiable y tecnología al mejor precio.`;
 
