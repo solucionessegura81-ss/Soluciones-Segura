@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "soluciones-segura-calculadora-v3";
+const CACHE_NAME = "soluciones-segura-calculadora-v4";
 
 const ARCHIVOS = [
     "./",
