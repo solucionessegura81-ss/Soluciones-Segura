@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "soluciones-segura-calculadora-v2";
+const CACHE_NAME = "soluciones-segura-calculadora-v3";
 
 const ARCHIVOS = [
     "./",
@@ -14,7 +14,6 @@ const ARCHIVOS = [
 ];
 
 // INSTALACIÓN
-
 self.addEventListener("install", event => {
 
     event.waitUntil(
@@ -24,40 +23,34 @@ self.addEventListener("install", event => {
     );
 
     self.skipWaiting();
-
 });
 
 
-// ACTIVACIÓN Y LIMPIEZA SEGURA
-
+// ACTIVACIÓN
 self.addEventListener("activate", event => {
 
     event.waitUntil(
-
         caches.keys().then(keys => {
 
             return Promise.all(
-
                 keys
                     .filter(key =>
-                        key.startsWith("soluciones-segura-calculadora-") &&
+                        (
+                            key === "soluciones-segura-v1" ||
+                            key.startsWith("soluciones-segura-calculadora-")
+                        ) &&
                         key !== CACHE_NAME
                     )
                     .map(key => caches.delete(key))
-
             );
 
-        })
-
+        }).then(() => self.clients.claim())
     );
-
-    self.clients.claim();
 
 });
 
 
-// GESTIÓN DE SOLICITUDES
-
+// SOLICITUDES
 self.addEventListener("fetch", event => {
 
     const request = event.request;
@@ -66,58 +59,40 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(request.url);
 
-    // No interceptar recursos externos
-
     if (url.origin !== self.location.origin) return;
 
-    // Trabajar únicamente dentro de la calculadora
+    const basePath = new URL("./", self.registration.scope).pathname;
 
-    if (!url.pathname.startsWith(new URL("./", self.registration.scope).pathname)) {
-        return;
-    }
+    if (!url.pathname.startsWith(basePath)) return;
 
-    // Páginas: primero intentar obtener la versión actualizada
+    event.respondWith(
+        (async () => {
 
-    if (request.mode === "navigate") {
+            const cache = await caches.open(CACHE_NAME);
 
-        event.respondWith(
+            if (request.mode === "navigate") {
 
-            fetch(request)
-                .then(response => {
+                try {
+
+                    const response = await fetch(request);
 
                     if (response.ok) {
-
-                        const copia = response.clone();
-
-                        caches.open(CACHE_NAME).then(cache => {
-                            cache.put("./index.html", copia);
-                        });
-
+                        await cache.put("./index.html", response.clone());
                     }
 
                     return response;
 
-                })
-                .catch(async () => {
-
-                    const cache = await caches.open(CACHE_NAME);
+                } catch {
 
                     return await cache.match("./index.html");
 
-                })
+                }
 
-        );
+            }
 
-        return;
+            // IMPORTANTE: buscar únicamente en la caché actual
 
-    }
-
-
-    // Archivos de la aplicación: caché primero
-
-    event.respondWith(
-
-        caches.match(request).then(async cached => {
+            const cached = await cache.match(request);
 
             if (cached) return cached;
 
@@ -126,31 +101,21 @@ self.addEventListener("fetch", event => {
                 const response = await fetch(request);
 
                 if (response.ok) {
-
-                    const cache = await caches.open(CACHE_NAME);
-
                     await cache.put(request, response.clone());
-
                 }
 
                 return response;
 
-            } catch (error) {
+            } catch {
 
                 return new Response(
                     "No hay conexión disponible.",
-                    {
-                        status: 503,
-                        headers: {
-                            "Content-Type": "text/plain; charset=utf-8"
-                        }
-                    }
+                    { status: 503 }
                 );
 
             }
 
-        })
-
+        })()
     );
 
 });
