@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#173B67">
+
+    <title>Soluciones Segura | Calculadora</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+
+    <header class="encabezado">
+
+        <div class="logo">
+
+            <img src="logo.png" alt="Logo Soluciones Segura">
+
+            <p>
+                Mantenimiento confiable y tecnología al mejor precio
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENEDOR PRINCIPAL -->
+
+    <main class="contenedor">
+
+
+        <!-- SECCIÓN CALCULADORA -->
+
+        <section
+            class="calculadora"
+            id="seccion-calculadora"
+        >
+
+            <div class="titulo-principal">
+
+                <h2>Calculadora de precios</h2>
+
+                <p>
+                    Calcula fácilmente el precio de venta de tus productos.
+                </p>
+
+            </div>
+
+            <h3>Datos del producto</h3>
+
+
+            <!-- NOMBRE DEL PRODUCTO -->
+
+            <div class="campo">
+
+                <label for="nombreProducto">
+                    Nombre del producto
+                </label>
+
+                <input
+                    type="text"
+                    id="nombreProducto"
+                    placeholder="Ejemplo: Laptop HP Victus"
+                >
+
+            </div>
+
+
+            <!-- PRECIO EN DÓLARES -->
+
+            <div class="campo">
+
+                <label for="precioUSD">
+                    Precio del proveedor (USD)
+                </label>
+
+                <input
+                    type="number"
+                    id="precioUSD"
+                    placeholder="Ejemplo: 100.00"
+                    step="0.01"
+                >
+
+            </div>
+
+
+            <!-- TIPO DE CAMBIO -->
+
+            <div class="campo">
+
+                <label for="tipoCambio">
+                    Tipo de cambio del dólar
+                </label>
+
+                <input
+                    type="number"
+                    id="tipoCambio"
+                    value="510"
+                >
+
+            </div>
+
+
+            <!-- ENVÍO -->
+
+            <div class="campo">
+
+                <label for="envio">
+                    Costo de envío (₡)
+                </label>
+
+                <input
+                    type="number"
+                    id="envio"
+                    value="1500"
+                >
+
+            </div>
+
+
+            <!-- GANANCIA -->
+
+            <div class="campo">
+
+                <label for="ganancia">
+                    Ganancia (%)
+                </label>
+
+                <input
+                    type="number"
+                    id="ganancia"
+                    value="30"
+                >
+
+            </div>
+
+
+            <!-- BOTÓN CALCULAR -->
+
+            <button id="btnCalcular" type="button">
+
+                CALCULAR PRECIO DE VENTA
+
+            </button>
+
+
+            <!-- RESULTADO -->
+
+            <div id="resultado" class="resultado">
+
+                <p>El precio de venta aparecerá aquí.</p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- SECCIÓN HISTORIAL -->
+
+        <section
+            class="calculadora historial"
+            id="seccion-historial"
+            style="display:none;"
+        >
+
+            <h3>Historial de precios</h3>
+
+            <p>
+                Consulta los productos que has calculado anteriormente.
+            </p>
+
+            <div id="listaHistorial">
+
+                <p>No hay productos guardados todavía.</p>
+
+            </div>
+
+            <button
+                id="btnLimpiarHistorial"
+                type="button"
+                class="btn-limpiar"
+            >
+
+                LIMPIAR HISTORIAL
+
+            </button>
+
+        </section>
+
+
+
+        <!-- SECCIÓN CONFIGURACIÓN -->
+
+        <section
+            class="calculadora configuracion"
+            id="seccion-configuracion"
+            style="display:none;"
+        >
+
+            <h3>Configuración</h3>
+
+            <p>
+                Personaliza los valores habituales de tus cálculos.
+            </p>
+
+
+            <div class="campo">
+
+                <label for="configCambio">
+                    Tipo de cambio del dólar (₡)
+                </label>
+
+                <input
+                    type="number"
+                    id="configCambio"
+                    value="510"
+                >
+
+            </div>
+
+
+            <div class="campo">
+
+                <label for="configImpuesto">
+                    Impuesto (%)
+                </label>
+
+                <input
+                    type="number"
+                    id="configImpuesto"
+                    value="13"
+                >
+
+            </div>
+
+
+            <div class="campo">
+
+                <label for="configEnvio">
+                    Envío predeterminado (₡)
+                </label>
+
+                <input
+                    type="number"
+                    id="configEnvio"
+                    value="1500"
+                >
+
+            </div>
+
+
+            <div class="campo">
+
+                <label for="configGanancia">
+                    Ganancia predeterminada (%)
+                </label>
+
+                <input
+                    type="number"
+                    id="configGanancia"
+                    value="30"
+                >
+
+            </div>
+
+
+            <button id="btnGuardarConfig" type="button">
+
+                GUARDAR CONFIGURACIÓN
+
+            </button>
+
+
+            <p id="mensajeConfig"></p>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- NAVEGACIÓN INFERIOR -->
+
+    <nav class="navegacion-inferior">
+
+        <button
+            class="nav-item activo"
+            data-seccion="calculadora"
+            type="button"
+        >
+
+            <span>▦</span>
+
+            <small>Calcular</small>
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-seccion="historial"
+            type="button"
+        >
+
+            <span>◷</span>
+
+            <small>Historial</small>
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-seccion="configuracion"
+            type="button"
+        >
+
+            <span>⚙</span>
+
+            <small>Ajustes</small>
+
+        </button>
+
+    </nav>
+
+
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer>
+
+        <p>© 2026 Soluciones Segura</p>
+
+    </footer>
+
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="app.js"></script>
+
+
+</body>
+
+</html>

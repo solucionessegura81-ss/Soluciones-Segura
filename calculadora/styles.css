@@ -1,0 +1,356 @@
+
+/* =================================
+   SOLUCIONES SEGURA
+   DISEÑO DE LA APLICACIÓN
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #eef1f5;
+    color: #333333;
+    min-height: 100vh;
+}
+
+/* ENCABEZADO */
+
+.encabezado {
+    background: linear-gradient(135deg, #173b67, #285b91);
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+
+.logo img {
+    width: 180px;
+    max-width: 75%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
+
+.logo p {
+    font-size: 13px;
+    margin-top: 12px;
+    color: #dce7f3;
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.contenedor {
+    width: 100%;
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.titulo-principal {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.titulo-principal h2 {
+    color: #173b67;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.titulo-principal p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* CALCULADORA */
+
+.calculadora {
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.calculadora h3 {
+    color: #173b67;
+    font-size: 19px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid #e7edf4;
+    padding-bottom: 12px;
+}
+
+/* CAMPOS */
+
+.campo {
+    margin-bottom: 19px;
+}
+
+.campo label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #454545;
+}
+
+.campo input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd3dd;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.campo input:focus {
+    border-color: #285b91;
+    box-shadow: 0 0 0 3px rgba(40,91,145,0.12);
+}
+
+/* BOTÓN */
+
+#btnCalcular {
+    width: 100%;
+    padding: 16px;
+    background: #173b67;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.2s;
+}
+
+#btnCalcular:hover {
+    background: #285b91;
+}
+
+#btnCalcular:active {
+    transform: scale(0.98);
+}
+
+/* RESULTADO */
+
+.resultado {
+    background: #eef3f8;
+    border-left: 5px solid #285b91;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 24px;
+    text-align: center;
+    min-height: 75px;
+}
+
+.resultado p {
+    color: #666666;
+    font-size: 14px;
+}
+
+/* PIE DE PÁGINA */
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: #777777;
+    font-size: 12px;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    .encabezado {
+        padding: 25px 12px;
+    }
+
+    .logo h1 {
+        font-size: 22px;
+    }
+
+    .contenedor {
+        margin: 22px auto;
+        padding: 0 12px;
+    }
+
+    .titulo-principal h2 {
+        font-size: 22px;
+    }
+
+    .calculadora {
+        padding: 20px 16px;
+    }
+
+}
+
+
+/* HISTORIAL DE PRECIOS */
+
+.historial {
+    margin-top: 25px;
+}
+
+.registro-historial {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    margin-top: 12px;
+    background: #eef3f8;
+    border-radius: 8px;
+    border-left: 4px solid #285b91;
+}
+
+.registro-historial p {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.btn-eliminar {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 9px;
+    cursor: pointer;
+}
+
+.btn-limpiar {
+    width: 100%;
+    padding: 13px;
+    margin-top: 18px;
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+
+/* CONFIGURACIÓN */
+
+.configuracion {
+    margin-top: 25px;
+}
+
+.configuracion > p {
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+#btnGuardarConfig {
+    width: 100%;
+    padding: 15px;
+    background: #285b91;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#mensajeConfig {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: #15803d;
+}
+
+
+/* =====================================
+   NAVEGACIÓN INFERIOR PARA MÓVILES
+===================================== */
+
+.navegacion-inferior {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: #ffffff;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.10);
+    border-top: 1px solid #e5e7eb;
+    z-index: 1000;
+}
+
+.nav-item {
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #777777;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.nav-item span {
+    font-size: 23px;
+}
+
+.nav-item small {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.nav-item.activo {
+    color: #173b67;
+}
+
+.nav-item.activo span {
+    transform: scale(1.1);
+}
+
+/* ESPACIO PARA LA BARRA INFERIOR */
+
+body {
+    padding-bottom: 85px;
+}
+
+/* SECCIONES DE LA APLICACIÓN */
+
+#seccion-calculadora,
+#seccion-historial,
+#seccion-configuracion {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .encabezado {
+        padding: 20px 12px;
+    }
+
+    .logo img {
+        width: 145px;
+    }
+
+    .contenedor {
+        margin-top: 15px;
+    }
+
+    .navegacion-inferior {
+        height: 68px;
+    }
+
+}

@@ -1,0 +1,12 @@
+
+{
+    "name": "Soluciones Segura - Calculadora",
+    "short_name": "Soluciones Segura",
+    "description": "Calculadora de precios de venta para Soluciones Segura",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#eef1f5",
+    "theme_color": "#173b67"
+}
