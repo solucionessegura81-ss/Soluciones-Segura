@@ -2159,14 +2159,14 @@ if (datosPublicidadUSD.porcentajeDescuento > 0) {
     ctx.fillStyle = "#173b67";
     ctx.font = "bold 55px Arial";
 
-    ctx.fillText("PRECIO FINAL", 540, 1180);
+    ctx.fillText("PRECIO FINAL", 540, 1165);
 
     ctx.font = "bold 65px Arial";
 
     ctx.fillText(
         formatoColones(datosPublicidadUSD.precioACobrar),
         540,
-        1240
+        1215
     );
 
 } else {
@@ -2194,7 +2194,7 @@ if (datosPublicidadUSD.porcentajeDescuento > 0) {
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1255
+        1280
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2434,14 +2434,14 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
         ctx.fillText(
             formatoColones(datosPublicidadCRC.precioACobrar),
             540,
-            1240
+            1215
         );
 
     } else {
 
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 38px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1060);
+        ctx.fillText("PRECIO FINAL", 540, 1165);
 
         ctx.font = "bold 75px Arial";
         ctx.fillText(
@@ -2458,7 +2458,7 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1255
+        1280
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2693,14 +2693,14 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 55px Arial";
 
-        ctx.fillText("PRECIO FINAL", 540, 1180);
+        ctx.fillText("PRECIO FINAL", 540, 1165);
 
         ctx.font = "bold 65px Arial";
 
         ctx.fillText(
             formatoColones(datosPublicidadUSA.precioACobrar),
             540,
-            1240
+            1215
         );
 
     } else {
@@ -2727,7 +2727,7 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1255
+        1280
     );
 
     // MOSTRAR PUBLICIDAD
