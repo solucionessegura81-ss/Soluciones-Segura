@@ -1858,29 +1858,45 @@ zona.addEventListener("click", () => {
     zona.focus();
 });
 
-    zona.addEventListener("paste", (evento) => {
+zona.addEventListener("paste", (evento) => {
 
-        const elementos = evento.clipboardData?.items;
+    evento.preventDefault();
 
-        if (!elementos) return;
+    const portapapeles = evento.clipboardData;
 
-        for (const elemento of elementos) {
+    if (!portapapeles) {
+        alert("No se pudo acceder al portapapeles.");
+        return;
+    }
+
+    // Revisar archivos del portapapeles
+    const archivos = Array.from(portapapeles.files || []);
+
+    let imagen = archivos.find(archivo =>
+        archivo.type.startsWith("image/")
+    );
+
+    // Si no hay archivos, revisar los elementos
+    if (!imagen && portapapeles.items) {
+
+        for (const elemento of portapapeles.items) {
 
             if (elemento.type.startsWith("image/")) {
-
-                evento.preventDefault();
-
-                const imagen = elemento.getAsFile();
-
-                mostrarImagen(imagen);
-
-                return;
+                imagen = elemento.getAsFile();
+                break;
             }
 
         }
 
-        alert("El portapapeles no contiene una imagen.");
-    });
+    }
+
+    if (imagen) {
+        mostrarImagen(imagen);
+    } else {
+        alert("El portapapeles no contiene una imagen compatible.");
+    }
+
+});
 
     // ELIMINAR IMAGEN
 
