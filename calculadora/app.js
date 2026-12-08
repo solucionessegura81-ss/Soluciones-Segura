@@ -2192,7 +2192,7 @@ async function generarPublicidadUSD() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
@@ -2463,7 +2463,7 @@ async function generarPublicidadCRC() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
@@ -2733,7 +2733,7 @@ async function generarPublicidadUSA() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
