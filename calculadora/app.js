@@ -2197,16 +2197,6 @@ async function generarPublicidadUSD() {
         1290
     );
 
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 25px Arial";
-
-    ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
-        540,
-        1295
-    );
-
     // MOSTRAR PUBLICIDAD
     let zonaPublicidad = document.getElementById("vistaPublicidadUSD");
 
