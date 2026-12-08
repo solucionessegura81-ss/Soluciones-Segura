@@ -44,7 +44,7 @@
             id="seccion-calculadora"
         >
 
-            <div class="titulo-principal">
+           <div class="titulo-principal"> 
 
                 <h2>Calculadora de precios</h2>
 
@@ -54,7 +54,45 @@
 
             </div>
 
-            <h3>Datos del producto</h3>
+            <!-- SELECCIÓN DE MODALIDAD -->
+
+<div class="titulo-modalidades">
+
+    <h3>Seleccionar modalidad de compra</h3>
+
+    <div class="modalidades">
+
+        <button
+            type="button"
+            class="btn-modalidad activo"
+            data-modalidad="dolares"
+        >
+            PROVEEDOR USD
+        </button>
+
+        <button
+            type="button"
+            class="btn-modalidad"
+            data-modalidad="colones"
+        >
+            PROVEEDOR CRC
+        </button>
+
+        <button
+            type="button"
+            class="btn-modalidad"
+            data-modalidad="usa"
+        >
+            IMPORTACIONES USA
+        </button>
+
+    </div>
+
+</div>
+
+<div id="formulario-dolares">
+
+<h3>Datos del producto</h3>
 
 
             <!-- NOMBRE DEL PRODUCTO -->
@@ -73,6 +111,49 @@
 
             </div>
 
+            <!-- IMAGEN DEL PRODUCTO -->
+
+            <div class="campo imagen-producto">
+
+                <label>Fotografía del producto</label>
+
+                <div
+                    id="zonaImagenUSD"
+                    class="zona-imagen"
+                    tabindex="0"
+                >
+                    <div id="contenidoImagenUSD">
+                        <span>📷</span>
+                        <p>Copiá y pegá aquí la imagen</p>
+                        <small>También podés seleccionar una fotografía</small>
+                    </div>
+
+                    <img
+                        id="vistaImagenUSD"
+                        class="vista-imagen"
+                        style="display:none;"
+                        alt="Imagen del producto"
+                    >
+                </div>
+
+                <input
+                    type="file"
+                    id="archivoImagenUSD"
+                    accept="image/*"
+                    hidden
+                >
+
+                <div class="acciones-imagen">
+                    <button type="button" id="btnSeleccionarImagenUSD">
+                        SELECCIONAR IMAGEN
+                    </button>
+
+                    <button type="button" id="btnEliminarImagenUSD">
+                        ELIMINAR IMAGEN
+                    </button>
+                </div>
+
+            </div>
 
             <!-- PRECIO EN DÓLARES -->
 
@@ -171,13 +252,351 @@
             </button>
 
 
-            <!-- RESULTADO -->
+           <!-- RESULTADO -->
 
-            <div id="resultado" class="resultado">
+<div id="resultado" class="resultado">
 
-                <p>El precio de venta aparecerá aquí.</p>
+    <p>El precio de venta aparecerá aquí.</p>
 
+</div>
+
+<!-- BOTÓN GENERAR PUBLICIDAD -->
+
+<button type="button" id="btnGenerarPublicidadUSD" class="btn-publicidad" style="display:none;">
+    📢 GENERAR PUBLICIDAD
+</button>
+
+</div> <!-- CIERRE FORMULARIO USD -->
+
+
+<!-- ===================================== -->
+<!-- MODALIDAD 2: PROVEEDOR EN COLONES -->
+<!-- ===================================== -->
+
+<div id="formulario-colones" style="display:none;">
+
+    <h3>Datos del producto</h3>
+
+    <div class="campo">
+
+        <label for="nombreProductoCRC">
+            Nombre del producto
+        </label>
+
+        <input
+            type="text"
+            id="nombreProductoCRC"
+            placeholder="Ejemplo: Teclado inalámbrico"
+        >
+
+
+    </div>
+
+    <!-- IMAGEN DEL PRODUCTO -->
+
+    <div class="campo imagen-producto">
+
+        <label>Fotografía del producto</label>
+
+        <div
+            id="zonaImagenCRC"
+            class="zona-imagen"
+            tabindex="0"
+        >
+            <div id="contenidoImagenCRC">
+                <span>📷</span>
+                <p>Copiá y pegá aquí la imagen</p>
+                <small>También podés seleccionar una fotografía</small>
             </div>
+
+            <img
+                id="vistaImagenCRC"
+                class="vista-imagen"
+                style="display:none;"
+                alt="Imagen del producto"
+            >
+        </div>
+
+        <input
+            type="file"
+            id="archivoImagenCRC"
+            accept="image/*"
+            hidden
+        >
+
+        <div class="acciones-imagen">
+
+            <button type="button" id="btnSeleccionarImagenCRC">
+                SELECCIONAR IMAGEN
+            </button>
+
+            <button type="button" id="btnEliminarImagenCRC">
+                ELIMINAR IMAGEN
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="campo">
+
+        <label for="precioCRC">
+
+            Precio del proveedor (₡)
+        </label>
+
+        <input
+            type="number"
+            id="precioCRC"
+            placeholder="Ejemplo: 15000"
+            min="0"
+            step="0.01"
+        >
+
+    </div>
+
+    <div class="campo">
+
+        <label for="envioCRC">
+            Costo de envío (₡)
+        </label>
+
+        <input
+            type="number"
+            id="envioCRC"
+            value="1500"
+            min="0"
+            step="0.01"
+        >
+
+    </div>
+
+    <div class="campo">
+
+        <label for="gananciaCRC">
+            Ganancia (%)
+        </label>
+
+        <input
+            type="number"
+            id="gananciaCRC"
+            value="30"
+            min="0"
+            step="0.01"
+        >
+
+    </div>
+
+    <div class="campo">
+
+        <label for="descuentoCRC">
+            Descuento (%)
+        </label>
+
+        <input
+            type="number"
+            id="descuentoCRC"
+            value="0"
+            min="0"
+            max="100"
+            step="0.01"
+        >
+
+    </div>
+
+    <button
+        id="btnCalcularCRC"
+        type="button"
+    >
+        CALCULAR PRECIO DE VENTA
+    </button>
+
+    <div
+        id="resultadoCRC"
+        class="resultado"
+    >
+
+        <p>El precio de venta aparecerá aquí.</p>
+
+    </div>
+
+    <!-- BOTÓN GENERAR PUBLICIDAD CRC -->
+
+    <button
+        type="button"
+        id="btnGenerarPublicidadCRC"
+        class="btn-publicidad"
+        style="display:none;"
+    >
+        📢 GENERAR PUBLICIDAD
+    </button>
+
+</div>
+
+
+<!-- ===================================== -->
+<!-- MODALIDAD 3: IMPORTACIONES USA -->
+<!-- ===================================== -->
+
+<div id="formulario-usa" style="display:none;">
+
+    <h3>Datos de la importación</h3>
+
+    <div class="campo">
+        <label for="nombreProductoUSA">Nombre del producto</label>
+        <input
+            type="text"
+            id="nombreProductoUSA"
+            placeholder="Ejemplo: Memoria RAM DDR5"
+        >
+
+    </div>
+
+    <!-- IMAGEN DEL PRODUCTO -->
+
+    <div class="campo imagen-producto">
+
+        <label>Fotografía del producto</label>
+
+        <div
+            id="zonaImagenUSA"
+            class="zona-imagen"
+            tabindex="0"
+        >
+            <div id="contenidoImagenUSA">
+                <span>📷</span>
+                <p>Copiá y pegá aquí la imagen</p>
+                <small>También podés seleccionar una fotografía</small>
+            </div>
+
+            <img
+                id="vistaImagenUSA"
+                class="vista-imagen"
+                style="display:none;"
+                alt="Imagen del producto"
+            >
+        </div>
+
+        <input
+            type="file"
+            id="archivoImagenUSA"
+            accept="image/*"
+            hidden
+        >
+
+        <div class="acciones-imagen">
+
+            <button type="button" id="btnSeleccionarImagenUSA">
+                SELECCIONAR IMAGEN
+            </button>
+
+            <button type="button" id="btnEliminarImagenUSA">
+                ELIMINAR IMAGEN
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="campo">
+        <label for="precioUSA">Precio de compra (USD)</label>
+
+        <input
+            type="number"
+            id="precioUSA"
+            placeholder="Ejemplo: 120"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="pesoUSA">Peso del paquete (libras)</label>
+        <input
+            type="number"
+            id="pesoUSA"
+            placeholder="Ejemplo: 1.5"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="tarifaLibraUSA">Tarifa por libra (USD)</label>
+        <input
+            type="number"
+            id="tarifaLibraUSA"
+            value="5.67"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="cambioUSA">Tipo de cambio (₡)</label>
+        <input
+            type="number"
+            id="cambioUSA"
+            value="510"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="envioLocalUSA">Envío local (₡)</label>
+        <input
+            type="number"
+            id="envioLocalUSA"
+            value="1500"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="gananciaUSA">Ganancia (%)</label>
+        <input
+            type="number"
+            id="gananciaUSA"
+            value="30"
+            min="0"
+            step="0.01"
+        >
+    </div>
+
+    <div class="campo">
+        <label for="descuentoUSA">Descuento (%)</label>
+        <input
+            type="number"
+            id="descuentoUSA"
+            value="0"
+            min="0"
+            max="100"
+            step="0.01"
+        >
+    </div>
+
+    <button id="btnCalcularUSA" type="button">
+        CALCULAR PRECIO DE VENTA
+    </button>
+
+    <div id="resultadoUSA" class="resultado">
+        <p>El precio de venta aparecerá aquí.</p>
+    </div>
+
+    <!-- BOTÓN GENERAR PUBLICIDAD USA -->
+
+    <button
+        type="button"
+        id="btnGenerarPublicidadUSA"
+        class="btn-publicidad"
+        style="display:none;"
+    >
+        📢 GENERAR PUBLICIDAD
+    </button>
+
+</div>
 
         </section>
 
@@ -291,6 +710,54 @@
 
             </div>
 
+<hr style="margin:25px 0;">
+
+<h3 style="color:#173b67;">
+    Configuración de importaciones USA
+</h3>
+
+<div class="campo">
+
+    <label for="tarifaLibraUSA">
+        Tarifa del casillero por libra (USD)
+    </label>
+
+    <input
+        type="number"
+        id="tarifaLibraUSA"
+        value="5.67"
+        step="0.01"
+    >
+
+</div>
+
+<div class="campo">
+
+    <label for="envioLocalUSA">
+        Envío local en Costa Rica (₡)
+    </label>
+
+    <input
+        type="number"
+        id="envioLocalUSA"
+        value="1500"
+    >
+
+</div>
+
+<div class="campo">
+
+    <label for="gananciaUSA">
+        Ganancia predeterminada USA (%)
+    </label>
+
+    <input
+        type="number"
+        id="gananciaUSA"
+        value="30"
+    >
+
+</div>
 
             <button id="btnGuardarConfig" type="button">
 
