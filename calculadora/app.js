@@ -2086,7 +2086,7 @@ async function generarPublicidadUSD() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-dibujarNombreProducto(ctx, datosPublicidadUSD.nombre);
+    dibujarNombreProducto(ctx, datosPublicidadUSD.nombre);
 
     // FOTOGRAFÍA DEL PRODUCTO
     const foto = new Image();
@@ -2117,75 +2117,85 @@ dibujarNombreProducto(ctx, datosPublicidadUSD.nombre);
     );
 
     // PRECIOS DE LA PUBLICIDAD
+    ctx.textAlign = "center";
 
-ctx.textAlign = "center";
+    if (datosPublicidadUSD.porcentajeDescuento > 0) {
 
-if (datosPublicidadUSD.porcentajeDescuento > 0) {
+        // PRECIO NORMAL
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 30px Arial";
 
-    // PRECIO NORMAL
+        ctx.fillText("PRECIO NORMAL", 540, 955);
+
+        ctx.font = "bold 48px Arial";
+        ctx.fillText(
+            formatoColones(datosPublicidadUSD.precioFinal),
+            540,
+            1015
+        );
+
+        // DESCUENTO
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 36px Arial";
+
+        ctx.fillText(
+            `${datosPublicidadUSD.porcentajeDescuento}% DE DESCUENTO`,
+            540,
+            1080
+        );
+
+        // AHORRO
+        ctx.fillStyle = "#15803d";
+        ctx.font = "bold 25px Arial";
+
+        ctx.fillText(
+            `AHORRÁS ${formatoColones(datosPublicidadUSD.montoDescuento)}`,
+            540,
+            1125
+        );
+
+        // PRECIO FINAL
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 48px Arial";
+
+        ctx.fillText("PRECIO FINAL", 540, 1170);
+
+        // IMPORTE DEL PRECIO FINAL
+        ctx.font = "bold 60px Arial";
+
+        ctx.fillText(
+            formatoColones(datosPublicidadUSD.precioACobrar),
+            540,
+            1240
+        );
+
+    } else {
+
+        // SIN DESCUENTO: UN SOLO PRECIO
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 38px Arial";
+
+        ctx.fillText("PRECIO FINAL", 540, 1060);
+
+        ctx.font = "bold 75px Arial";
+
+        ctx.fillText(
+            formatoColones(datosPublicidadUSD.precioACobrar),
+            540,
+            1150
+        );
+
+    }
+
+    // ESLOGAN
     ctx.fillStyle = "#64748b";
-    ctx.font = "bold 30px Arial";
-
-    ctx.fillText("PRECIO NORMAL", 540, 955);
-
-    ctx.font = "bold 48px Arial";
-    ctx.fillText(
-        formatoColones(datosPublicidadUSD.precioFinal),
-        540,
-        1015
-    );
-
-    // DESCUENTO
-    ctx.fillStyle = "#dc2626";
-    ctx.font = "bold 36px Arial";
+    ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        `${datosPublicidadUSD.porcentajeDescuento}% DE DESCUENTO`,
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1080
+        1290
     );
-
-    // AHORRO
-    ctx.fillStyle = "#15803d";
-    ctx.font = "bold 25px Arial";
-
-    ctx.fillText(
-        `AHORRÁS ${formatoColones(datosPublicidadUSD.montoDescuento)}`,
-        540,
-        1125
-    );
-
-    // PRECIO FINAL
-    ctx.fillStyle = "#173b67";
-    ctx.font = "bold 55px Arial";
-
-    ctx.fillText("PRECIO FINAL", 540, 1255);
-
-    ctx.font = "bold 65px Arial";
-
-    ctx.fillText(
-        formatoColones(datosPublicidadUSD.precioACobrar),
-        540,
-        1255
-    );
-
-} else {
-
-    // SIN DESCUENTO: UN SOLO PRECIO
-    ctx.fillStyle = "#173b67";
-    ctx.font = "bold 38px Arial";
-
-    ctx.fillText("PRECIO FINAL", 540, 1060);
-
-    ctx.font = "bold 75px Arial";
-
-    ctx.fillText(
-        formatoColones(datosPublicidadUSD.precioACobrar),
-        540,
-        1150
-    );
-
-}
 
     // ESLOGAN
     ctx.fillStyle = "#64748b";
@@ -2367,7 +2377,7 @@ async function generarPublicidadCRC() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
+    dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
 
     // FOTOGRAFÍA
     const foto = new Image();
@@ -2399,6 +2409,7 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
 
     if (datosPublicidadCRC.porcentajeDescuento > 0) {
 
+        // PRECIO NORMAL
         ctx.fillStyle = "#64748b";
         ctx.font = "bold 30px Arial";
         ctx.fillText("PRECIO NORMAL", 540, 955);
@@ -2410,6 +2421,7 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
             1015
         );
 
+        // DESCUENTO
         ctx.fillStyle = "#dc2626";
         ctx.font = "bold 36px Arial";
         ctx.fillText(
@@ -2418,6 +2430,7 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
             1080
         );
 
+        // AHORRO
         ctx.fillStyle = "#15803d";
         ctx.font = "bold 25px Arial";
         ctx.fillText(
@@ -2426,39 +2439,43 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
             1125
         );
 
+        // PRECIO FINAL
         ctx.fillStyle = "#173b67";
-        ctx.font = "bold 55px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1180);
+        ctx.font = "bold 48px Arial";
+        ctx.fillText("PRECIO FINAL", 540, 1170);
 
-        ctx.font = "bold 65px Arial";
+        // IMPORTE DEL PRECIO FINAL
+        ctx.font = "bold 60px Arial";
         ctx.fillText(
             formatoColones(datosPublicidadCRC.precioACobrar),
             540,
-            1215
+            1240
         );
 
     } else {
 
+        // SIN DESCUENTO: UN SOLO PRECIO
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 38px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1255);
+        ctx.fillText("PRECIO FINAL", 540, 1060);
 
         ctx.font = "bold 75px Arial";
         ctx.fillText(
             formatoColones(datosPublicidadCRC.precioACobrar),
             540,
-            1255
+            1150
         );
+
     }
 
     // ESLOGAN
     ctx.fillStyle = "#64748b";
-    ctx.font = "bold 25px Arial";
+    ctx.font = "bold 22px Arial";
 
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1295
+        1290
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2623,7 +2640,7 @@ async function generarPublicidadUSA() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
+    dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
 
     // FOTOGRAFÍA DEL PRODUCTO
     const foto = new Image();
@@ -2691,21 +2708,22 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
 
         // PRECIO FINAL
         ctx.fillStyle = "#173b67";
-        ctx.font = "bold 55px Arial";
+        ctx.font = "bold 48px Arial";
 
-        ctx.fillText("PRECIO FINAL", 540, 1255);
+        ctx.fillText("PRECIO FINAL", 540, 1170);
 
-        ctx.font = "bold 65px Arial";
+        // IMPORTE DEL PRECIO FINAL
+        ctx.font = "bold 60px Arial";
 
         ctx.fillText(
             formatoColones(datosPublicidadUSA.precioACobrar),
             540,
-            1255
+            1240
         );
 
     } else {
 
-        // SIN DESCUENTO
+        // SIN DESCUENTO: UN SOLO PRECIO
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 38px Arial";
 
@@ -2722,12 +2740,12 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
 
     // ESLOGAN
     ctx.fillStyle = "#64748b";
-    ctx.font = "bold 25px Arial";
+    ctx.font = "bold 22px Arial";
 
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1295
+        1290
     );
 
     // MOSTRAR PUBLICIDAD
