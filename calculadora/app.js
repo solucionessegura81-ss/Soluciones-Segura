@@ -17,6 +17,29 @@ const descuento = document.getElementById("descuento");
 const btnCalcular = document.getElementById("btnCalcular");
 const resultado = document.getElementById("resultado");
 
+// ELEMENTOS PROVEEDOR EN COLONES
+
+const nombreProductoCRC = document.getElementById("nombreProductoCRC");
+const precioCRC = document.getElementById("precioCRC");
+const envioCRC = document.getElementById("envioCRC");
+const gananciaCRC = document.getElementById("gananciaCRC");
+const descuentoCRC = document.getElementById("descuentoCRC");
+const btnCalcularCRC = document.getElementById("btnCalcularCRC");
+const resultadoCRC = document.getElementById("resultadoCRC");
+
+// ELEMENTOS IMPORTACIONES USA
+
+const nombreProductoUSA = document.getElementById("nombreProductoUSA");
+const precioUSA = document.getElementById("precioUSA");
+const pesoUSA = document.getElementById("pesoUSA");
+const tarifaLibraUSA = document.getElementById("tarifaLibraUSA");
+const cambioUSA = document.getElementById("cambioUSA");
+const envioLocalUSA = document.getElementById("envioLocalUSA");
+const gananciaUSA = document.getElementById("gananciaUSA");
+const descuentoUSA = document.getElementById("descuentoUSA");
+const btnCalcularUSA = document.getElementById("btnCalcularUSA");
+const resultadoUSA = document.getElementById("resultadoUSA");
+
 const nombreProducto = document.getElementById("nombreProducto");
 
 
@@ -28,7 +51,10 @@ const valoresPredeterminados = {
     cambio: 510,
     impuesto: 13,
     envio: 1500,
-    ganancia: 30
+    ganancia: 30,
+    tarifaLibraUSA: 5.67,
+    envioLocalUSA: 1500,
+    gananciaUSA: 30
 };
 
 function cargarConfiguracion() {
@@ -48,16 +74,26 @@ function cargarConfiguracion() {
         ...(config || {})
     };
 
+    // CONFIGURACIÓN GENERAL
+
     document.getElementById("configCambio").value = config.cambio;
     document.getElementById("configImpuesto").value = config.impuesto;
     document.getElementById("configEnvio").value = config.envio;
     document.getElementById("configGanancia").value = config.ganancia;
 
+    // PROVEEDOR USD
+
     tipoCambio.value = config.cambio;
     envio.value = config.envio;
     ganancia.value = config.ganancia;
-}
 
+    // IMPORTACIONES USA
+
+    tarifaLibraUSA.value = config.tarifaLibraUSA;
+    cambioUSA.value = config.cambio;
+    envioLocalUSA.value = config.envioLocalUSA;
+    gananciaUSA.value = config.gananciaUSA;
+}
 
 function guardarConfiguracion() {
 
@@ -65,7 +101,13 @@ function guardarConfiguracion() {
         cambio: Number(document.getElementById("configCambio").value),
         impuesto: Number(document.getElementById("configImpuesto").value),
         envio: Number(document.getElementById("configEnvio").value),
-        ganancia: Number(document.getElementById("configGanancia").value)
+        ganancia: Number(document.getElementById("configGanancia").value),
+
+        tarifaLibraUSA: Number(tarifaLibraUSA.value),
+        envioLocalUSA: Number(envioLocalUSA.value),
+        gananciaUSA: gananciaUSA.value.trim() === ""
+            ? 0
+            : Number(gananciaUSA.value)
     };
 
     if (
@@ -73,7 +115,10 @@ function guardarConfiguracion() {
         config.cambio <= 0 ||
         config.impuesto < 0 ||
         config.envio < 0 ||
-        config.ganancia < 0
+        config.ganancia < 0 ||
+        config.tarifaLibraUSA <= 0 ||
+        config.envioLocalUSA < 0 ||
+        config.gananciaUSA < 0
     ) {
         alert("Verifica los valores de configuración.");
         return;
@@ -88,10 +133,14 @@ function guardarConfiguracion() {
     envio.value = config.envio;
     ganancia.value = config.ganancia;
 
+    cambioUSA.value = config.cambio;
+    tarifaLibraUSA.value = config.tarifaLibraUSA;
+    envioLocalUSA.value = config.envioLocalUSA;
+    gananciaUSA.value = config.gananciaUSA;
+
     document.getElementById("mensajeConfig").textContent =
         "¡Configuración guardada correctamente!";
 }
-
 
 // ==========================================
 // 3. HISTORIAL DE PRECIOS
@@ -111,6 +160,110 @@ try {
     historial = [];
 }
 
+// ==========================================
+// ALMACENAMIENTO DE IMÁGENES DEL HISTORIAL
+// ==========================================
+
+let baseDatosHistorial;
+
+function abrirBaseDatosHistorial() {
+    return new Promise((resolve, reject) => {
+        const solicitud = indexedDB.open("SolucionesSeguraHistorial", 1);
+
+        solicitud.onupgradeneeded = function (evento) {
+            const db = evento.target.result;
+
+            if (!db.objectStoreNames.contains("imagenes")) {
+                db.createObjectStore("imagenes", { keyPath: "id" });
+            }
+        };
+
+        solicitud.onsuccess = function (evento) {
+            baseDatosHistorial = evento.target.result;
+            resolve(baseDatosHistorial);
+        };
+
+        solicitud.onerror = function () {
+            reject(solicitud.error);
+        };
+    });
+}
+
+// Guardar una fotografía
+async function guardarImagenHistorial(id, imagen) {
+    if (!imagen) return;
+
+    const db = baseDatosHistorial || await abrirBaseDatosHistorial();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = db.transaction("imagenes", "readwrite");
+        const almacen = transaccion.objectStore("imagenes");
+
+        almacen.put({ id: id, imagen: imagen });
+
+        transaccion.oncomplete = () => resolve();
+        transaccion.onerror = () => reject(transaccion.error);
+    });
+}
+
+// Recuperar una fotografía
+
+async function obtenerImagenHistorial(id) {
+
+    // Evitar consultas sin identificador
+    if (id === undefined || id === null || id === "") {
+        return null;
+    }
+
+    const db = baseDatosHistorial || await abrirBaseDatosHistorial();
+
+    return new Promise((resolve, reject) => {
+
+        const transaccion = db.transaction("imagenes", "readonly");
+        const almacen = transaccion.objectStore("imagenes");
+        const solicitud = almacen.get(id);
+
+        solicitud.onsuccess = () => {
+            resolve(solicitud.result ? solicitud.result.imagen : null);
+        };
+
+        solicitud.onerror = () => {
+            reject(solicitud.error);
+        };
+
+    });
+}
+
+
+// Eliminar una fotografía
+async function eliminarImagenHistorial(id) {
+    const db = baseDatosHistorial || await abrirBaseDatosHistorial();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = db.transaction("imagenes", "readwrite");
+        const almacen = transaccion.objectStore("imagenes");
+
+        almacen.delete(id);
+
+        transaccion.oncomplete = () => resolve();
+        transaccion.onerror = () => reject(transaccion.error);
+    });
+}
+
+// Eliminar todas las fotografías
+async function limpiarImagenesHistorial() {
+    const db = baseDatosHistorial || await abrirBaseDatosHistorial();
+
+    return new Promise((resolve, reject) => {
+        const transaccion = db.transaction("imagenes", "readwrite");
+        const almacen = transaccion.objectStore("imagenes");
+
+        almacen.clear();
+
+        transaccion.oncomplete = () => resolve();
+        transaccion.onerror = () => reject(transaccion.error);
+    });
+}
 
 function guardarHistorial() {
 
@@ -150,146 +303,326 @@ function escaparHTML(texto) {
 // 4. MOSTRAR HISTORIAL DETALLADO
 // ==========================================
 
-function mostrarHistorial() {
+
+async function mostrarHistorial() {
 
     const lista = document.getElementById("listaHistorial");
 
     if (!lista) return;
 
     if (historial.length === 0) {
-
         lista.innerHTML =
             "<p>No hay productos guardados todavía.</p>";
-
         return;
     }
 
-    lista.innerHTML = historial.map((producto, indice) => {
+    const registros = await Promise.all(
+        historial.map(async (producto, indice) => {
 
-        const impuesto = producto.impuesto ?? 0;
-        const porcentajeImpuesto = producto.porcentajeImpuesto ?? 13;
+            const modalidad = producto.modalidad || "USD";
 
-        const costoTotal = producto.costoTotal ??
-            ((Number(producto.dolares) || 0) *
-             (1 + porcentajeImpuesto / 100) *
-             (Number(producto.cambio) || 0) +
-             (Number(producto.envio) || 0));
+            const nombre = escaparHTML(
+                producto.nombre || "Producto sin nombre"
+            );
 
-        const utilidad = producto.utilidad ??
-            (costoTotal * (Number(producto.porcentaje) || 0) / 100);
+            const porcentaje = Number(producto.porcentaje) || 0;
+            const utilidad = Number(producto.utilidad) || 0;
+            const precioNormal = Number(producto.precioFinal) || 0;
 
-        const nombre = escaparHTML(producto.nombre || "Producto sin nombre");
+            const porcentajeDescuento =
+                Number(producto.porcentajeDescuento) || 0;
 
-// Datos del descuento (compatibilidad con registros anteriores)
+            const montoDescuento =
+                Number(producto.montoDescuento) || 0;
 
-const porcentajeDescuento = Number(producto.porcentajeDescuento) || 0;
+            const precioConDescuento =
+                producto.precioConDescuento !== undefined
+                    ? Number(producto.precioConDescuento)
+                    : precioNormal;
 
-const montoDescuento = Number(producto.montoDescuento) || 0;
+            // RECUPERAR FOTOGRAFÍA DEL PRODUCTO
+            let imagenHTML = "";
 
-const precioNormal = Number(producto.precioFinal) || 0;
+            try {
+                const imagen = await obtenerImagenHistorial(producto.id);
 
-const precioConDescuento = producto.precioConDescuento !== undefined
-    ? Number(producto.precioConDescuento)
-    : precioNormal;
+                if (imagen) {
+                    imagenHTML = `
+                        <div style="
+    text-align:center;
+    margin:12px 0 18px;
+    width:100%;
+    flex:0 0 100%;
+">
+                            <img
+                                src="${imagen}"
+                                alt="${nombre}"
+                                style="
+                                    max-width:100%;
+                                    width:260px;
+                                    max-height:220px;
+                                    object-fit:contain;
+                                    border-radius:10px;
+                                    background:#f8fafc;
+                                    padding:5px;
+                                "
+                            >
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error(
+                    "Error al recuperar imagen del historial:",
+                    error
+                );
+            }
 
-        return `
+            let datosCompra = "";
 
-            <div class="registro-historial">
+            // MODALIDAD USD
+            if (modalidad === "USD") {
 
-                <h3 style="color:#173b67; margin-bottom:12px;">
-                    ${nombre}
-                </h3>
+                const dolares = Number(producto.dolares) || 0;
+                const cambio = Number(producto.cambio) || 0;
 
-                <div style="line-height:1.9; text-align:left;">
+                const porcentajeImpuesto =
+                    Number(producto.porcentajeImpuesto ?? 13);
 
+                const impuesto = Number(producto.impuesto) || 0;
+                const envio = Number(producto.envio) || 0;
+
+                const costoTotal = Number(producto.costoTotal) ||
+                    (dolares * (1 + porcentajeImpuesto / 100) *
+                    cambio + envio);
+
+                datosCompra = `
                     <p>
                         Precio proveedor:
-                        <strong>$${Number(producto.dolares || 0).toFixed(2)}</strong>
+                        <strong>$${dolares.toFixed(2)}</strong>
                     </p>
 
                     <p>
                         Tipo de cambio:
-                        <strong>₡${Number(producto.cambio || 0).toLocaleString("es-CR")}</strong>
+                        <strong>₡${cambio.toLocaleString("es-CR")}</strong>
                     </p>
 
                     <p>
                         Impuesto (${porcentajeImpuesto}%):
                         <strong>
                             ${producto.impuesto !== undefined
-                                ? "$" + Number(impuesto).toFixed(2)
+                                ? "$" + impuesto.toFixed(2)
                                 : "Registro anterior"}
                         </strong>
                     </p>
 
                     <p>
                         Envío:
-                        <strong>${formatoColones(producto.envio)}</strong>
+                        <strong>${formatoColones(envio)}</strong>
                     </p>
 
                     <p>
                         Costo total:
                         <strong>${formatoColones(costoTotal)}</strong>
                     </p>
+                `;
+            }
+
+            // MODALIDAD CRC
+            else if (modalidad === "CRC") {
+
+                const precioProveedor =
+                    Number(producto.precioProveedorCRC) || 0;
+
+                const envio = Number(producto.envio) || 0;
+
+                const costoTotal = Number(producto.costoTotal) ||
+                    (precioProveedor + envio);
+
+                datosCompra = `
+                    <p>
+                        Precio proveedor:
+                        <strong>${formatoColones(precioProveedor)}</strong>
+                    </p>
 
                     <p>
-                        Ganancia (${producto.porcentaje || 0}%):
-                        <strong>${formatoColones(utilidad)}</strong>
+                        Envío:
+                        <strong>${formatoColones(envio)}</strong>
                     </p>
 
-                    <p style="color:#173b67; font-weight:bold; font-size:19px; margin-top:12px;">
-    PRECIO NORMAL:
-    ${formatoColones(precioNormal)}
-</p>
-
-${
-    porcentajeDescuento > 0
-    ? `
-        <p style="color:#187a45; font-weight:bold;">
-            Descuento aplicado: ${porcentajeDescuento}%
-        </p>
-
-        <p>
-            Ahorro:
-            <strong>${formatoColones(montoDescuento)}</strong>
-        </p>
-
-        <p style="color:#187a45; font-weight:bold; font-size:19px;">
-            PRECIO FINAL CON DESCUENTO:
-            ${formatoColones(precioConDescuento)}
-        </p>
-    `
-    : ""
-}
-
-                    <p style="font-size:12px; color:#777;">
-                        ${escaparHTML(producto.fecha || "")}
+                    <p>
+                        Costo total:
+                        <strong>${formatoColones(costoTotal)}</strong>
                     </p>
+                `;
+            }
+
+            // MODALIDAD USA
+            else if (modalidad === "USA") {
+
+                const precioCompraUSD =
+                    Number(producto.precioCompraUSD) || 0;
+
+                const peso = Number(producto.peso) || 0;
+
+                const tarifa =
+                    Number(producto.tarifaLibraUSD) || 0;
+
+                const costoCasilleroUSD =
+                    Number(producto.costoCasilleroUSD) || 0;
+
+                const costoTotalUSD =
+                    Number(producto.costoTotalUSD) || 0;
+
+                const cambio = Number(producto.cambio) || 0;
+
+                const costoCompraCRC =
+                    Number(producto.costoCompraCRC) || 0;
+
+                const envio = Number(producto.envio) || 0;
+
+                const costoTotal = Number(producto.costoTotal) ||
+                    (costoCompraCRC + envio);
+
+                datosCompra = `
+                    <p>
+                        Precio de compra:
+                        <strong>$${precioCompraUSD.toFixed(2)}</strong>
+                    </p>
+
+                    <p>
+                        Peso:
+                        <strong>${peso} lb</strong>
+                    </p>
+
+                    <p>
+                        Tarifa por libra:
+                        <strong>$${tarifa.toFixed(2)}</strong>
+                    </p>
+
+                    <p>
+                        Costo de casillero:
+                        <strong>$${costoCasilleroUSD.toFixed(2)}</strong>
+                    </p>
+
+                    <p>
+                        Costo total en dólares:
+                        <strong>$${costoTotalUSD.toFixed(2)}</strong>
+                    </p>
+
+                    <p>
+                        Tipo de cambio:
+                        <strong>₡${cambio.toLocaleString("es-CR")}</strong>
+                    </p>
+
+                    <p>
+                        Costo de compra en colones:
+                        <strong>${formatoColones(costoCompraCRC)}</strong>
+                    </p>
+
+                    <p>
+                        Envío:
+                        <strong>${formatoColones(envio)}</strong>
+                    </p>
+
+                    <p>
+                        Costo total:
+                        <strong>${formatoColones(costoTotal)}</strong>
+                    </p>
+                `;
+            }
+
+            // GANANCIA Y DESCUENTOS
+            const datosPrecio = `
+                <p>
+                    Ganancia (${porcentaje}%):
+                    <strong>${formatoColones(utilidad)}</strong>
+                </p>
+
+                <p style="
+                    color:#173b67;
+                    font-weight:bold;
+                    font-size:19px;
+                    margin-top:12px;
+                ">
+                    PRECIO NORMAL:
+                    ${formatoColones(precioNormal)}
+                </p>
+
+                ${
+                    porcentajeDescuento > 0
+                    ? `
+                        <p style="color:#187a45; font-weight:bold;">
+                            Descuento aplicado: ${porcentajeDescuento}%
+                        </p>
+
+                        <p>
+                            Ahorro:
+                            <strong>${formatoColones(montoDescuento)}</strong>
+                        </p>
+
+                        <p style="
+                            color:#187a45;
+                            font-weight:bold;
+                            font-size:19px;
+                        ">
+                            PRECIO FINAL CON DESCUENTO:
+                            ${formatoColones(precioConDescuento)}
+                        </p>
+                    `
+                    : ""
+                }
+            `;
+
+            return `
+                <div class="registro-historial">
+
+                    <h3 style="
+    color:#173b67;
+    margin-bottom:12px;
+    width:100%;
+    flex:0 0 100%;
+">
+    ${nombre}
+</h3>
+
+                    ${imagenHTML}
+
+                    <p style="font-weight:bold; color:#555;">
+                        Modalidad: ${modalidad}
+                    </p>
+
+                    <div style="line-height:1.9; text-align:left;">
+
+                        ${datosCompra}
+
+                        ${datosPrecio}
+
+                        <p style="font-size:12px; color:#777;">
+                            ${escaparHTML(producto.fecha || "")}
+                        </p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-eliminar"
+                        data-indice="${indice}"
+                    >
+                        ELIMINAR PRODUCTO
+                    </button>
 
                 </div>
+            `;
+        })
+    );
 
-                <button
-                    type="button"
-                    class="btn-eliminar"
-                    data-indice="${indice}"
-                >
-                    ELIMINAR PRODUCTO
-                </button>
+    lista.innerHTML = registros.join("");
 
-            </div>
-
-        `;
-
-    }).join("");
-
-
-    // Activar botones para eliminar registros
-
+    // ACTIVAR BOTONES PARA ELIMINAR REGISTROS
     lista.querySelectorAll(".btn-eliminar").forEach(boton => {
 
         boton.addEventListener("click", () => {
-
             eliminarRegistro(Number(boton.dataset.indice));
-
         });
 
     });
@@ -328,6 +661,9 @@ function limpiarHistorial() {
 // ==========================================
 // 5. CALCULADORA DE PRECIOS
 // ==========================================
+
+// DATOS PARA GENERAR PUBLICIDAD
+let datosPublicidadUSD = null;
 
 function calcularPrecio() {
 
@@ -434,7 +770,8 @@ const precioConDescuento = precioFinal - montoDescuento;
     // 7. GUARDAR HISTORIAL
 
     const producto = {
-
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        modalidad: "USD",
         nombre: nombre,
         dolares: dolares,
         cambio: cambio,
@@ -457,9 +794,12 @@ const precioConDescuento = precioFinal - montoDescuento;
     };
 
     historial.unshift(producto);
+guardarHistorial();
 
-    guardarHistorial();
-    mostrarHistorial();
+guardarImagenHistorial(producto.id, imagenesProducto.USD)
+    .catch(error => console.error("Error al guardar la imagen USD:", error));
+
+mostrarHistorial();
 
 
     // 8. MOSTRAR RESULTADO
@@ -603,11 +943,24 @@ const precioConDescuento = precioFinal - montoDescuento;
 
     `;
 
+    // Mostrar botón para generar publicidad
+    document.getElementById("btnGenerarPublicidadUSD").style.display = "block";
+
     // PRECIO QUE SE COBRARÁ AL CLIENTE
 
 const precioACobrar = porcentajeDescuento > 0
     ? precioConDescuento
     : precioFinal;
+
+    // Guardar información para la publicidad
+datosPublicidadUSD = {
+    nombre: nombre,
+    precioFinal: precioFinal,
+    porcentajeDescuento: porcentajeDescuento,
+    montoDescuento: montoDescuento,
+    precioACobrar: precioACobrar,
+    imagen: imagenesProducto.USD
+};
 
     // Activar botones del resultado
 
@@ -635,6 +988,584 @@ const precioACobrar = porcentajeDescuento > 0
 }
 
 
+ // ==========================================
+ // CALCULADORA PROVEEDOR EN COLONES
+ // ==========================================
+
+// DATOS PARA GENERAR PUBLICIDAD - PROVEEDOR CRC
+let datosPublicidadCRC = null;
+
+// DATOS PARA GENERAR PUBLICIDAD - IMPORTACIONES USA
+let datosPublicidadUSA = null;
+
+function calcularPrecioCRC() {
+
+    const nombre = nombreProductoCRC.value.trim();
+    const precio = Number(precioCRC.value);
+    const envio = Number(envioCRC.value);
+    
+    // La ganancia vacía se interpreta como 0%
+    const ganancia = gananciaCRC.value.trim() === ""
+        ? 0
+        : Number(gananciaCRC.value);
+
+    const descuento = descuentoCRC.value.trim() === ""
+        ? 0
+        : Number(descuentoCRC.value);
+
+    // VALIDACIONES
+
+    if (
+        nombre === "" ||
+        precioCRC.value.trim() === "" ||
+        envioCRC.value.trim() === "" ||
+        !Number.isFinite(precio) ||
+        !Number.isFinite(envio) ||
+        !Number.isFinite(ganancia) ||
+        !Number.isFinite(descuento) ||
+        precio <= 0 ||
+        envio < 0 ||
+        ganancia < 0 ||
+        descuento < 0 ||
+        descuento > 100
+    ) {
+
+        resultadoCRC.innerHTML = `
+            <p style="color:#dc2626;">
+                Verifica los datos ingresados. La ganancia puede ser 0%.
+            </p>
+        `;
+        return;
+    }
+
+    // 1. COSTO TOTAL
+    // El precio del proveedor ya incluye IVA.
+
+    const costoTotal = precio + envio;
+
+    // 2. GANANCIA
+
+    const utilidad = costoTotal * (ganancia / 100);
+
+    // 3. PRECIO NORMAL
+
+    const precioSinRedondear = costoTotal + utilidad;
+
+    const precioFinal = Math.round(precioSinRedondear / 100) * 100;
+
+    // 4. DESCUENTO
+
+    const montoDescuento = precioFinal * (descuento / 100);
+
+    const precioConDescuento = precioFinal - montoDescuento;
+
+    // 5. PRECIO A COBRAR
+
+    const precioACobrar = descuento > 0
+        ? precioConDescuento
+        : precioFinal;
+
+// GUARDAR DATOS PARA GENERAR PUBLICIDAD
+datosPublicidadCRC = {
+    nombre: nombre,
+    precioFinal: precioFinal,
+    porcentajeDescuento: descuento,
+    montoDescuento: montoDescuento,
+    precioACobrar: precioACobrar,
+    imagen: imagenesProducto.CRC
+};
+
+// GUARDAR PRODUCTO EN EL HISTORIAL CRC
+const productoHistorialCRC = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    modalidad: "CRC",
+    nombre: nombre,
+    precioProveedorCRC: precio,
+    envio: envio,
+    costoTotal: costoTotal,
+    porcentaje: ganancia,
+    utilidad: utilidad,
+    precioSinRedondear: precioSinRedondear,
+    precioFinal: precioFinal,
+    porcentajeDescuento: descuento,
+    montoDescuento: montoDescuento,
+    precioConDescuento: precioConDescuento,
+    precioACobrar: precioACobrar,
+    fecha: new Date().toISOString()
+};
+
+historial.unshift(productoHistorialCRC);
+guardarHistorial();
+mostrarHistorial();
+
+guardarImagenHistorial(productoHistorialCRC.id, imagenesProducto.CRC)
+    .catch(error => console.error("Error al guardar la imagen CRC:", error));
+
+ // MOSTRAR BOTÓN GENERAR PUBLICIDAD CRC
+document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
+
+    // 6. MOSTRAR RESULTADO
+
+    resultadoCRC.innerHTML = `
+
+        <h3 style="color:#173b67; margin-bottom:18px;">
+            RESULTADO DEL CÁLCULO
+        </h3>
+
+        <div style="text-align:left; line-height:2;">
+
+            <p>
+                Producto:
+                <strong>${escaparHTML(nombre)}</strong>
+            </p>
+
+            <p>
+                Precio del proveedor:
+                <strong>${formatoColones(precio)}</strong>
+            </p>
+
+            <p>
+                Envío:
+                <strong>${formatoColones(envio)}</strong>
+            </p>
+
+            <p>
+                Costo total:
+                <strong>${formatoColones(costoTotal)}</strong>
+            </p>
+
+            <p>
+                Ganancia (${ganancia}%):
+                <strong>${formatoColones(utilidad)}</strong>
+            </p>
+
+        </div>
+
+        <div style="
+            background:#173b67;
+            color:white;
+            padding:20px;
+            border-radius:10px;
+            margin-top:20px;
+        ">
+
+            <p>PRECIO NORMAL DE VENTA</p>
+
+            <h2 style="font-size:30px; margin-top:8px;">
+                ${formatoColones(precioFinal)}
+            </h2>
+
+            ${
+                descuento > 0
+                ? `
+                    <hr style="margin:15px 0; border-color:#ffffff55;">
+
+                    <p>Descuento aplicado: ${descuento}%</p>
+
+                    <p>Ahorro: ${formatoColones(montoDescuento)}</p>
+
+                    <p style="margin-top:15px;">
+                        PRECIO FINAL CON DESCUENTO
+                    </p>
+
+                    <h2 style="font-size:30px; color:#a7f3d0;">
+                        ${formatoColones(precioConDescuento)}
+                    </h2>
+                `
+                : ""
+            }
+
+        </div>
+
+        <button
+            type="button"
+            id="btnCopiarPrecioCRC"
+            style="
+                width:100%;
+                padding:13px;
+                margin-top:15px;
+                background:#285b91;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:bold;
+            "
+        >
+            COPIAR PRECIO FINAL
+        </button>
+
+        <button
+            type="button"
+            id="btnWhatsAppCRC"
+            style="
+                width:100%;
+                padding:13px;
+                margin-top:10px;
+                background:#25D366;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:bold;
+            "
+        >
+            COMPARTIR POR WHATSAPP
+        </button>
+    `;
+
+    document.getElementById("btnCopiarPrecioCRC")
+        .addEventListener("click", () => {
+            copiarPrecio(precioACobrar);
+        });
+    document.getElementById("btnWhatsAppCRC")
+        .addEventListener("click", () => {
+
+            let mensaje = `Hola, te compartimos la información del producto:
+
+Producto: ${nombre}
+
+Precio normal: ${formatoColones(precioFinal)}`;
+
+            if (descuento > 0) {
+                mensaje += `
+
+Descuento: ${descuento}%
+Ahorro: ${formatoColones(montoDescuento)}
+Precio final con descuento: ${formatoColones(precioConDescuento)}`;
+            }
+
+            mensaje += `
+
+Gracias por preferir Soluciones Segura.
+Mantenimiento confiable y tecnología al mejor precio.`;
+
+            const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+
+            window.open(url, "_blank");
+
+        });
+
+}
+
+
+function calcularPrecioUSA() {
+
+    const nombre = nombreProductoUSA.value.trim();
+    const precio = Number(precioUSA.value);
+    const peso = Number(pesoUSA.value);
+    const tarifa = Number(tarifaLibraUSA.value);
+    const cambio = Number(cambioUSA.value);
+    const envio = Number(envioLocalUSA.value);
+
+    // La ganancia y el descuento pueden ser 0%
+
+    const ganancia = gananciaUSA.value.trim() === ""
+        ? 0
+        : Number(gananciaUSA.value);
+
+    const descuento = descuentoUSA.value.trim() === ""
+        ? 0
+        : Number(descuentoUSA.value);
+
+    // VALIDACIONES
+
+    if (
+        nombre === "" ||
+        precioUSA.value.trim() === "" ||
+        pesoUSA.value.trim() === "" ||
+        tarifaLibraUSA.value.trim() === "" ||
+        cambioUSA.value.trim() === "" ||
+        envioLocalUSA.value.trim() === "" ||
+        !Number.isFinite(precio) ||
+        !Number.isFinite(peso) ||
+        !Number.isFinite(tarifa) ||
+        !Number.isFinite(cambio) ||
+        !Number.isFinite(envio) ||
+        !Number.isFinite(ganancia) ||
+        !Number.isFinite(descuento) ||
+        precio <= 0 ||
+        peso <= 0 ||
+        tarifa <= 0 ||
+        cambio <= 0 ||
+        envio < 0 ||
+        ganancia < 0 ||
+        descuento < 0 ||
+        descuento > 100
+    ) {
+
+        resultadoUSA.innerHTML = `
+            <p style="color:#dc2626;">
+                Verifica los datos ingresados.
+                La ganancia puede ser 0%.
+            </p>
+        `;
+
+        return;
+    }
+
+    // 1. COSTO DEL CASILLERO EN DÓLARES
+
+    const costoCasilleroUSD = peso * tarifa;
+
+    // 2. COSTO TOTAL EN DÓLARES
+
+    const costoTotalUSD = precio + costoCasilleroUSD;
+
+    // 3. CONVERSIÓN A COLONES
+
+    const costoCompraCRC = costoTotalUSD * cambio;
+
+    // 4. SUMAR ENVÍO LOCAL
+
+    const costoTotal = costoCompraCRC + envio;
+
+    // 5. GANANCIA
+
+    const utilidad = costoTotal * (ganancia / 100);
+
+    // 6. PRECIO NORMAL
+
+    const precioSinRedondear = costoTotal + utilidad;
+
+    const precioFinal = Math.round(precioSinRedondear / 100) * 100;
+
+    // 7. DESCUENTO
+
+    const montoDescuento = precioFinal * (descuento / 100);
+
+    const precioConDescuento = precioFinal - montoDescuento;
+
+    // 8. PRECIO A COBRAR
+
+    const precioACobrar = descuento > 0
+        ? precioConDescuento
+        : precioFinal;
+
+// GUARDAR PRODUCTO EN EL HISTORIAL USA
+const productoHistorialUSA = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    modalidad: "USA",
+    nombre: nombre,
+    precioCompraUSD: precio,
+    peso: peso,
+    tarifaLibraUSD: tarifa,
+    costoCasilleroUSD: costoCasilleroUSD,
+    costoTotalUSD: costoTotalUSD,
+    cambio: cambio,
+    costoCompraCRC: costoCompraCRC,
+    envio: envio,
+    costoTotal: costoTotal,
+    porcentaje: ganancia,
+    utilidad: utilidad,
+    precioSinRedondear: precioSinRedondear,
+    precioFinal: precioFinal,
+    porcentajeDescuento: descuento,
+    montoDescuento: montoDescuento,
+    precioConDescuento: precioConDescuento,
+    precioACobrar: precioACobrar,
+    fecha: new Date().toLocaleString("es-CR")
+};
+
+historial.unshift(productoHistorialUSA);
+guardarHistorial();
+mostrarHistorial();
+
+guardarImagenHistorial(productoHistorialUSA.id, imagenesProducto.USA)
+    .catch(error => console.error("Error al guardar la imagen USA:", error));
+
+// GUARDAR DATOS PARA GENERAR PUBLICIDAD USA
+datosPublicidadUSA = {
+    nombre: nombre,
+    precioFinal: precioFinal,
+    porcentajeDescuento: descuento,
+    montoDescuento: montoDescuento,
+    precioACobrar: precioACobrar,
+    imagen: imagenesProducto.USA
+};
+
+ 
+    // 9. MOSTRAR RESULTADO
+
+    resultadoUSA.innerHTML = `
+
+        <h3 style="color:#173b67; margin-bottom:18px;">
+            RESULTADO DEL CÁLCULO
+        </h3>
+
+        <div style="text-align:left; line-height:2;">
+
+            <p>
+                Producto:
+                <strong>${escaparHTML(nombre)}</strong>
+            </p>
+
+            <p>
+                Precio de compra:
+                <strong>$${precio.toFixed(2)}</strong>
+            </p>
+
+            <p>
+                Peso:
+                <strong>${peso} lb</strong>
+            </p>
+
+            <p>
+                Tarifa por libra:
+                <strong>$${tarifa.toFixed(2)}</strong>
+            </p>
+
+            <p>
+                Costo del casillero:
+                <strong>$${costoCasilleroUSD.toFixed(2)}</strong>
+            </p>
+
+            <p>
+                Costo total en dólares:
+                <strong>$${costoTotalUSD.toFixed(2)}</strong>
+            </p>
+
+            <p>
+                Tipo de cambio:
+                <strong>${formatoColones(cambio)}</strong>
+            </p>
+
+            <p>
+                Compra convertida a colones:
+                <strong>${formatoColones(costoCompraCRC)}</strong>
+            </p>
+
+            <p>
+                Envío local:
+                <strong>${formatoColones(envio)}</strong>
+            </p>
+
+            <p>
+                Costo total:
+                <strong>${formatoColones(costoTotal)}</strong>
+            </p>
+
+            <p>
+                Ganancia (${ganancia}%):
+                <strong>${formatoColones(utilidad)}</strong>
+            </p>
+
+        </div>
+
+        <div style="
+            background:#173b67;
+            color:white;
+            padding:20px;
+            border-radius:10px;
+            margin-top:20px;
+        ">
+
+            <p>PRECIO NORMAL DE VENTA</p>
+
+            <h2 style="font-size:30px; margin-top:8px;">
+                ${formatoColones(precioFinal)}
+            </h2>
+
+            ${
+                descuento > 0
+                ? `
+                    <hr style="margin:15px 0; border-color:#ffffff55;">
+
+                    <p>Descuento aplicado: ${descuento}%</p>
+
+                    <p>Ahorro: ${formatoColones(montoDescuento)}</p>
+
+                    <p style="margin-top:15px;">
+                        PRECIO FINAL CON DESCUENTO
+                    </p>
+
+                    <h2 style="font-size:30px; color:#a7f3d0;">
+                        ${formatoColones(precioConDescuento)}
+                    </h2>
+                `
+                : ""
+            }
+
+       
+        </div>
+
+        <button
+            type="button"
+            id="btnCopiarPrecioUSA"
+            style="
+                width:100%;
+                padding:13px;
+                margin-top:15px;
+                background:#285b91;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:bold;
+            "
+        >
+            COPIAR PRECIO FINAL
+        </button>
+
+        <button
+            type="button"
+            id="btnWhatsAppUSA"
+            style="
+                width:100%;
+                padding:13px;
+                margin-top:10px;
+                background:#25D366;
+                color:white;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:bold;
+            "
+        >
+            COMPARTIR POR WHATSAPP
+        </button>
+
+    `;
+
+
+    // MOSTRAR BOTÓN GENERAR PUBLICIDAD USA
+    document.getElementById("btnGenerarPublicidadUSA").style.display = "block";
+
+    // ACTIVAR BOTÓN COPIAR PRECIO
+    document.getElementById("btnCopiarPrecioUSA")
+        .addEventListener("click", () => {
+            copiarPrecio(precioACobrar);
+        });
+
+    // ACTIVAR BOTÓN WHATSAPP
+    document.getElementById("btnWhatsAppUSA")
+        .addEventListener("click", () => {
+
+            let mensaje = `Hola, te compartimos la información del producto:
+
+Producto: ${nombre}
+
+Precio normal: ${formatoColones(precioFinal)}`;
+
+            if (descuento > 0) {
+                mensaje += `
+
+Descuento: ${descuento}%
+Ahorro: ${formatoColones(montoDescuento)}
+Precio final con descuento: ${formatoColones(precioConDescuento)}`;
+            }
+
+            mensaje += `
+
+Gracias por preferir Soluciones Segura.
+Mantenimiento confiable y tecnología al mejor precio.`;
+
+            const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+
+            window.open(url, "_blank");
+
+        });
+}
 // ==========================================
 // 6. COPIAR PRECIO
 // ==========================================
@@ -731,7 +1662,8 @@ function compartirWhatsApp(
 // ==========================================
 
 btnCalcular.addEventListener("click", calcularPrecio);
-
+btnCalcularCRC.addEventListener("click", calcularPrecioCRC);
+btnCalcularUSA.addEventListener("click", calcularPrecioUSA);
 
 // ==========================================
 // 9. NAVEGACIÓN ENTRE SECCIONES
@@ -740,37 +1672,26 @@ btnCalcular.addEventListener("click", calcularPrecio);
 const botonesNav = document.querySelectorAll(".nav-item");
 
 const secciones = {
-
     calculadora: document.getElementById("seccion-calculadora"),
-
     historial: document.getElementById("seccion-historial"),
-
     configuracion: document.getElementById("seccion-configuracion")
-
 };
-
 
 function cambiarSeccion(nombre) {
 
     if (!secciones[nombre]) {
-
         console.error("Sección no encontrada:", nombre);
-
         return;
-
     }
 
     Object.entries(secciones).forEach(([clave, elemento]) => {
 
         if (elemento) {
-
             elemento.style.display =
                 clave === nombre ? "block" : "none";
-
         }
 
     });
-
 
     botonesNav.forEach(boton => {
 
@@ -781,7 +1702,6 @@ function cambiarSeccion(nombre) {
 
     });
 
-
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -789,17 +1709,62 @@ function cambiarSeccion(nombre) {
 
 }
 
-
 botonesNav.forEach(boton => {
 
     boton.addEventListener("click", () => {
-
         cambiarSeccion(boton.dataset.seccion);
-
     });
 
 });
 
+// ==========================================
+// 10. SELECCIÓN DE MODALIDADES
+// ==========================================
+
+const botonesModalidad = document.querySelectorAll(".btn-modalidad");
+
+const formulariosModalidad = {
+    dolares: document.getElementById("formulario-dolares"),
+    colones: document.getElementById("formulario-colones"),
+    usa: document.getElementById("formulario-usa")
+};
+
+function cambiarModalidad(nombre) {
+
+    if (!formulariosModalidad[nombre]) {
+        console.error("Modalidad no encontrada:", nombre);
+        return;
+    }
+
+    Object.entries(formulariosModalidad).forEach(([clave, formulario]) => {
+
+        if (formulario) {
+            formulario.style.display =
+                clave === nombre ? "block" : "none";
+        }
+
+    });
+
+    botonesModalidad.forEach(boton => {
+
+        boton.classList.toggle(
+            "activo",
+            boton.dataset.modalidad === nombre
+        );
+
+    });
+
+}
+
+botonesModalidad.forEach(boton => {
+
+    boton.addEventListener("click", () => {
+        cambiarModalidad(boton.dataset.modalidad);
+    });
+
+});
+
+cambiarModalidad("dolares");
 
 // ==========================================
 // 10. INICIALIZAR APLICACIÓN
@@ -826,6 +1791,989 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+// ==========================================
+// 12. GESTIÓN DE IMÁGENES DE PRODUCTOS
+// ==========================================
+
+
+const imagenesProducto = {
+    USD: null,
+    CRC: null,
+    USA: null
+};
+
+function configurarImagenProducto(modalidad) {
+
+    const zona = document.getElementById(`zonaImagen${modalidad}`);
+    const contenido = document.getElementById(`contenidoImagen${modalidad}`);
+    const vista = document.getElementById(`vistaImagen${modalidad}`);
+    const archivo = document.getElementById(`archivoImagen${modalidad}`);
+    const btnSeleccionar = document.getElementById(`btnSeleccionarImagen${modalidad}`);
+    const btnEliminar = document.getElementById(`btnEliminarImagen${modalidad}`);
+
+    if (!zona || !contenido || !vista || !archivo || !btnSeleccionar || !btnEliminar) {
+        return;
+    }
+
+    function mostrarImagen(file) {
+
+        if (!file || !file.type.startsWith("image/")) {
+            alert("Seleccioná un archivo de imagen válido.");
+            return;
+        }
+
+        const lector = new FileReader();
+
+        lector.onload = function(evento) {
+
+            imagenesProducto[modalidad] = evento.target.result;
+
+            vista.src = evento.target.result;
+            vista.style.display = "block";
+            contenido.style.display = "none";
+
+        };
+
+        lector.readAsDataURL(file);
+    }
+
+    // SELECCIONAR IMAGEN
+
+    btnSeleccionar.addEventListener("click", () => {
+        archivo.click();
+    });
+
+    
+    archivo.addEventListener("change", () => {
+
+        if (archivo.files.length > 0) {
+            mostrarImagen(archivo.files[0]);
+        }
+
+    });
+
+    // PEGAR IMAGEN DESDE EL PORTAPAPELES
+
+zona.addEventListener("click", () => {
+    zona.focus();
+});
+
+    zona.addEventListener("paste", (evento) => {
+
+        const elementos = evento.clipboardData?.items;
+
+        if (!elementos) return;
+
+        for (const elemento of elementos) {
+
+            if (elemento.type.startsWith("image/")) {
+
+                evento.preventDefault();
+
+                const imagen = elemento.getAsFile();
+
+                mostrarImagen(imagen);
+
+                return;
+            }
+
+        }
+
+        alert("El portapapeles no contiene una imagen.");
+    });
+
+    // ELIMINAR IMAGEN
+
+    btnEliminar.addEventListener("click", () => {
+
+        imagenesProducto[modalidad] = null;
+
+        vista.src = "";
+        vista.style.display = "none";
+        contenido.style.display = "block";
+
+        archivo.value = "";
+
+    });
+
+}
+
+// ACTIVAR IMAGEN DE PROVEEDOR USD
+
+configurarImagenProducto("USD");
+// BOTÓN GENERAR PUBLICIDAD - PROVEEDOR USD
+document.getElementById("btnGenerarPublicidadUSD")
+.addEventListener("click", async () => {
+
+    try {
+        await generarPublicidadUSD();
+    } catch (error) {
+        console.error("Error al generar publicidad:", error);
+        alert("No se pudo generar la publicidad. Verifica el logo y la fotografía.");
+    }
+
+});
+configurarImagenProducto("CRC");
+// BOTÓN GENERAR PUBLICIDAD - PROVEEDOR CRC
+document.getElementById("btnGenerarPublicidadCRC")
+.addEventListener("click", async () => {
+
+    try {
+        await generarPublicidadCRC();
+    } catch (error) {
+        console.error("Error al generar publicidad CRC:", error);
+        alert("No se pudo generar la publicidad. Verifica el logo y la fotografía.");
+    }
+
+});
+configurarImagenProducto("USA");
+// BOTÓN GENERAR PUBLICIDAD - IMPORTACIONES USA
+document.getElementById("btnGenerarPublicidadUSA")
+.addEventListener("click", async () => {
+    try {
+        await generarPublicidadUSA();
+    } catch (error) {
+        console.error("Error al generar publicidad USA:", error);
+        alert("No se pudo generar la publicidad. Verifica el logo y la fotografía.");
+    }
+});
+// ==========================================
+// GENERADOR DE PUBLICIDAD - PROVEEDOR USD
+// ==========================================
+
+async function generarPublicidadUSD() {
+
+    if (!datosPublicidadUSD || !datosPublicidadUSD.imagen) {
+        alert("Primero calcula el precio y agrega una fotografía.");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    // FONDO
+    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
+    fondo.addColorStop(0, "#173b67");
+    fondo.addColorStop(1, "#0b1e35");
+
+    ctx.fillStyle = fondo;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // PANEL PRINCIPAL
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(45, 45, 990, 1260, 35);
+    ctx.fill();
+
+    // CARGAR LOGO
+    const logo = new Image();
+    logo.src = "logo.png";
+
+    await new Promise((resolve, reject) => {
+        logo.onload = resolve;
+        logo.onerror = reject;
+    });
+
+    // LOGO
+    ctx.drawImage(logo, 100, 75, 880, 260);
+
+    // NOMBRE DEL PRODUCTO
+    ctx.fillStyle = "#173b67";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Arial";
+
+    let nombre = datosPublicidadUSD.nombre;
+
+    if (nombre.length > 30) {
+        nombre = nombre.substring(0, 27) + "...";
+    }
+
+    ctx.fillText(nombre, 540, 390);
+
+    // FOTOGRAFÍA DEL PRODUCTO
+    const foto = new Image();
+    foto.src = datosPublicidadUSD.imagen;
+
+    await new Promise((resolve, reject) => {
+        foto.onload = resolve;
+        foto.onerror = reject;
+    });
+
+    const maxAncho = 800;
+    const maxAlto = 480;
+
+    const escala = Math.min(
+        maxAncho / foto.width,
+        maxAlto / foto.height
+    );
+
+    const ancho = foto.width * escala;
+    const alto = foto.height * escala;
+
+    ctx.drawImage(
+        foto,
+        (1080 - ancho) / 2,
+        420 + (480 - alto) / 2,
+        ancho,
+        alto
+    );
+
+    // PRECIOS DE LA PUBLICIDAD
+
+ctx.textAlign = "center";
+
+if (datosPublicidadUSD.porcentajeDescuento > 0) {
+
+    // PRECIO NORMAL
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 30px Arial";
+
+    ctx.fillText("PRECIO NORMAL", 540, 955);
+
+    ctx.font = "bold 48px Arial";
+    ctx.fillText(
+        formatoColones(datosPublicidadUSD.precioFinal),
+        540,
+        1015
+    );
+
+    // DESCUENTO
+    ctx.fillStyle = "#dc2626";
+    ctx.font = "bold 36px Arial";
+
+    ctx.fillText(
+        `${datosPublicidadUSD.porcentajeDescuento}% DE DESCUENTO`,
+        540,
+        1080
+    );
+
+    // AHORRO
+    ctx.fillStyle = "#15803d";
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        `AHORRÁS ${formatoColones(datosPublicidadUSD.montoDescuento)}`,
+        540,
+        1125
+    );
+
+    // PRECIO FINAL
+    ctx.fillStyle = "#173b67";
+    ctx.font = "bold 55px Arial";
+
+    ctx.fillText("PRECIO FINAL", 540, 1180);
+
+    ctx.font = "bold 65px Arial";
+
+    ctx.fillText(
+        formatoColones(datosPublicidadUSD.precioACobrar),
+        540,
+        1240
+    );
+
+} else {
+
+    // SIN DESCUENTO: UN SOLO PRECIO
+    ctx.fillStyle = "#173b67";
+    ctx.font = "bold 38px Arial";
+
+    ctx.fillText("PRECIO FINAL", 540, 1060);
+
+    ctx.font = "bold 75px Arial";
+
+    ctx.fillText(
+        formatoColones(datosPublicidadUSD.precioACobrar),
+        540,
+        1150
+    );
+
+}
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1255
+    );
+
+    // MOSTRAR PUBLICIDAD
+    let zonaPublicidad = document.getElementById("vistaPublicidadUSD");
+
+    if (!zonaPublicidad) {
+
+        zonaPublicidad = document.createElement("div");
+        zonaPublicidad.id = "vistaPublicidadUSD";
+
+        document.getElementById("btnGenerarPublicidadUSD")
+            .insertAdjacentElement("afterend", zonaPublicidad);
+    }
+
+    const imagenGenerada = canvas.toDataURL("image/png");
+
+    zonaPublicidad.innerHTML = `
+    <div style="margin-top:20px; text-align:center;">
+
+        <h3>PUBLICIDAD GENERADA</h3>
+
+        <img
+            src="${imagenGenerada}"
+            alt="Publicidad del producto"
+            style="width:100%; border-radius:10px;"
+        />
+
+        <a
+            href="${imagenGenerada}"
+            download="Publicidad-Soluciones-Segura.png"
+            style="
+                display:block;
+                padding:15px;
+                margin-top:12px;
+                background:#173b67;
+                color:white;
+                border-radius:8px;
+                text-decoration:none;
+                font-weight:bold;
+            "
+        >
+            DESCARGAR PUBLICIDAD
+        </a>
+
+        <button
+            type="button"
+            id="btnCompartirImagenUSD"
+            style="
+                width:100%;
+                padding:15px;
+                margin-top:10px;
+                background:#187a45;
+                color:white;
+                border:none;
+                border-radius:8px;
+                font-weight:bold;
+                cursor:pointer;
+            "
+        >
+            COMPARTIR IMAGEN POR WHATSAPP
+        </button>
+
+    </div>
+`;
+// COMPARTIR IMAGEN POR WHATSAPP
+document.getElementById("btnCompartirImagenUSD")
+.addEventListener("click", async () => {
+
+    canvas.toBlob(async (blob) => {
+
+        if (!blob) {
+            alert("No se pudo preparar la imagen.");
+            return;
+        }
+
+        const archivo = new File(
+            [blob],
+            "Publicidad-Soluciones-Segura.png",
+            { type: "image/png" }
+        );
+
+        // COMPARTIR DIRECTAMENTE SI EL NAVEGADOR LO PERMITE
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [archivo] })
+        ) {
+
+            try {
+
+                await navigator.share({
+                    files: [archivo],
+                    title: datosPublicidadUSD.nombre,
+                    text: "¡Conocé este producto de Soluciones Segura!"
+                });
+
+            } catch (error) {
+
+                if (error.name !== "AbortError") {
+                    alert("No se pudo compartir la imagen.");
+                }
+
+            }
+
+        } else {
+
+            // ALTERNATIVA PARA NAVEGADORES SIN ENVÍO DE ARCHIVOS
+            const enlace = document.createElement("a");
+
+            enlace.href = URL.createObjectURL(blob);
+            enlace.download = "Publicidad-Soluciones-Segura.png";
+            enlace.click();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(enlace.href);
+            }, 1000);
+
+            alert(
+                "La imagen se descargó. Abrí WhatsApp, seleccioná el contacto y adjuntá la imagen descargada."
+            );
+
+        }
+
+    }, "image/png");
+
+});
+}
+
+
+// ==========================================
+// GENERADOR DE PUBLICIDAD - PROVEEDOR CRC
+// ==========================================
+
+async function generarPublicidadCRC() {
+
+    if (!datosPublicidadCRC || !datosPublicidadCRC.imagen) {
+        alert("Primero calcula el precio y agrega una fotografía.");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    // FONDO
+    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
+    fondo.addColorStop(0, "#173b67");
+    fondo.addColorStop(1, "#0b1e35");
+
+    ctx.fillStyle = fondo;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // PANEL PRINCIPAL
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(45, 45, 990, 1260, 35);
+    ctx.fill();
+
+    // LOGO
+    const logo = new Image();
+    logo.src = "logo.png";
+
+    await new Promise((resolve, reject) => {
+        logo.onload = resolve;
+        logo.onerror = reject;
+    });
+
+    ctx.drawImage(logo, 100, 75, 880, 260);
+
+    // NOMBRE DEL PRODUCTO
+    ctx.fillStyle = "#173b67";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Arial";
+
+    let nombre = datosPublicidadCRC.nombre;
+
+    if (nombre.length > 30) {
+        nombre = nombre.substring(0, 27) + "...";
+    }
+
+    ctx.fillText(nombre, 540, 390);
+
+    // FOTOGRAFÍA
+    const foto = new Image();
+    foto.src = datosPublicidadCRC.imagen;
+
+    await new Promise((resolve, reject) => {
+        foto.onload = resolve;
+        foto.onerror = reject;
+    });
+
+    const escala = Math.min(
+        800 / foto.width,
+        480 / foto.height
+    );
+
+    const ancho = foto.width * escala;
+    const alto = foto.height * escala;
+
+    ctx.drawImage(
+        foto,
+        (1080 - ancho) / 2,
+        420 + (480 - alto) / 2,
+        ancho,
+        alto
+    );
+
+    // PRECIOS
+    ctx.textAlign = "center";
+
+    if (datosPublicidadCRC.porcentajeDescuento > 0) {
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 30px Arial";
+        ctx.fillText("PRECIO NORMAL", 540, 955);
+
+        ctx.font = "bold 48px Arial";
+        ctx.fillText(
+            formatoColones(datosPublicidadCRC.precioFinal),
+            540,
+            1015
+        );
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 36px Arial";
+        ctx.fillText(
+            `${datosPublicidadCRC.porcentajeDescuento}% DE DESCUENTO`,
+            540,
+            1080
+        );
+
+        ctx.fillStyle = "#15803d";
+        ctx.font = "bold 25px Arial";
+        ctx.fillText(
+            `AHORRÁS ${formatoColones(datosPublicidadCRC.montoDescuento)}`,
+            540,
+            1125
+        );
+
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 55px Arial";
+        ctx.fillText("PRECIO FINAL", 540, 1180);
+
+        ctx.font = "bold 65px Arial";
+        ctx.fillText(
+            formatoColones(datosPublicidadCRC.precioACobrar),
+            540,
+            1240
+        );
+
+    } else {
+
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 38px Arial";
+        ctx.fillText("PRECIO FINAL", 540, 1060);
+
+        ctx.font = "bold 75px Arial";
+        ctx.fillText(
+            formatoColones(datosPublicidadCRC.precioACobrar),
+            540,
+            1150
+        );
+    }
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1255
+    );
+
+    // MOSTRAR PUBLICIDAD
+    let zonaPublicidad = document.getElementById("vistaPublicidadCRC");
+
+    if (!zonaPublicidad) {
+        zonaPublicidad = document.createElement("div");
+        zonaPublicidad.id = "vistaPublicidadCRC";
+
+        document.getElementById("btnGenerarPublicidadCRC")
+            .insertAdjacentElement("afterend", zonaPublicidad);
+    }
+
+    const imagenGenerada = canvas.toDataURL("image/png");
+
+    zonaPublicidad.innerHTML = `
+        <div style="margin-top:20px; text-align:center;">
+
+            <h3>PUBLICIDAD GENERADA</h3>
+
+            <img
+                src="${imagenGenerada}"
+                alt="Publicidad del producto"
+                style="width:100%; border-radius:10px;"
+            />
+
+            <a
+                href="${imagenGenerada}"
+                download="Publicidad-Soluciones-Segura.png"
+                style="
+                    display:block;
+                    padding:15px;
+                    margin-top:12px;
+                    background:#173b67;
+                    color:white;
+                    border-radius:8px;
+                    text-decoration:none;
+                    font-weight:bold;
+                "
+            >
+                DESCARGAR PUBLICIDAD
+            </a>
+
+            <button
+                type="button"
+                id="btnCompartirImagenCRC"
+                style="
+                    width:100%;
+                    padding:15px;
+                    margin-top:10px;
+                    background:#187a45;
+                    color:white;
+                    border:none;
+                    border-radius:8px;
+                    font-weight:bold;
+                    cursor:pointer;
+                "
+            >
+                COMPARTIR IMAGEN POR WHATSAPP
+            </button>
+
+        </div>
+    `;
+
+    // COMPARTIR IMAGEN
+    document.getElementById("btnCompartirImagenCRC")
+    .addEventListener("click", async () => {
+
+        canvas.toBlob(async (blob) => {
+
+            if (!blob) {
+                alert("No se pudo preparar la imagen.");
+                return;
+            }
+
+            const archivo = new File(
+                [blob],
+                "Publicidad-Soluciones-Segura.png",
+                { type: "image/png" }
+            );
+
+            if (
+                navigator.share &&
+                navigator.canShare &&
+                navigator.canShare({ files: [archivo] })
+            ) {
+                try {
+                    await navigator.share({
+                        files: [archivo],
+                        title: datosPublicidadCRC.nombre,
+                        text: "¡Conocé este producto de Soluciones Segura!"
+                    });
+
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        alert("No se pudo compartir la imagen.");
+                    }
+                }
+
+            } else {
+
+                const enlace = document.createElement("a");
+                enlace.href = URL.createObjectURL(blob);
+                enlace.download = "Publicidad-Soluciones-Segura.png";
+                enlace.click();
+
+                setTimeout(() => {
+                    URL.revokeObjectURL(enlace.href);
+                }, 1000);
+
+                alert(
+                    "La imagen se descargó. Abrí WhatsApp y adjuntala manualmente."
+                );
+            }
+
+        }, "image/png");
+
+    });
+}
+
+
+// ==========================================
+// GENERADOR DE PUBLICIDAD - IMPORTACIONES USA
+// ==========================================
+
+async function generarPublicidadUSA() {
+
+    if (!datosPublicidadUSA || !datosPublicidadUSA.imagen) {
+        alert("Primero calcula el precio y agrega una fotografía.");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    // FONDO
+    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
+    fondo.addColorStop(0, "#173b67");
+    fondo.addColorStop(1, "#0b1e35");
+
+    ctx.fillStyle = fondo;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // PANEL PRINCIPAL
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(45, 45, 990, 1260, 35);
+    ctx.fill();
+
+    // CARGAR LOGO
+    const logo = new Image();
+    logo.src = "logo.png";
+
+    await new Promise((resolve, reject) => {
+        logo.onload = resolve;
+        logo.onerror = reject;
+    });
+
+    ctx.drawImage(logo, 100, 75, 880, 260);
+
+    // NOMBRE DEL PRODUCTO
+    ctx.fillStyle = "#173b67";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Arial";
+
+    let nombre = datosPublicidadUSA.nombre;
+
+    if (nombre.length > 30) {
+        nombre = nombre.substring(0, 27) + "...";
+    }
+
+    ctx.fillText(nombre, 540, 390);
+
+    // FOTOGRAFÍA DEL PRODUCTO
+    const foto = new Image();
+    foto.src = datosPublicidadUSA.imagen;
+
+    await new Promise((resolve, reject) => {
+        foto.onload = resolve;
+        foto.onerror = reject;
+    });
+
+    const escala = Math.min(
+        800 / foto.width,
+        480 / foto.height
+    );
+
+    const ancho = foto.width * escala;
+    const alto = foto.height * escala;
+
+    ctx.drawImage(
+        foto,
+        (1080 - ancho) / 2,
+        420 + (480 - alto) / 2,
+        ancho,
+        alto
+    );
+
+    // PRECIOS DE LA PUBLICIDAD
+    ctx.textAlign = "center";
+
+    if (datosPublicidadUSA.porcentajeDescuento > 0) {
+
+        // PRECIO NORMAL
+        ctx.fillStyle = "#64748b";
+        ctx.font = "bold 30px Arial";
+
+        ctx.fillText("PRECIO NORMAL", 540, 955);
+
+        ctx.font = "bold 48px Arial";
+
+        ctx.fillText(
+            formatoColones(datosPublicidadUSA.precioFinal),
+            540,
+            1015
+        );
+
+        // DESCUENTO
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 36px Arial";
+
+        ctx.fillText(
+            `${datosPublicidadUSA.porcentajeDescuento}% DE DESCUENTO`,
+            540,
+            1080
+        );
+
+        // AHORRO
+        ctx.fillStyle = "#15803d";
+        ctx.font = "bold 25px Arial";
+
+        ctx.fillText(
+            `AHORRÁS ${formatoColones(datosPublicidadUSA.montoDescuento)}`,
+            540,
+            1125
+        );
+
+        // PRECIO FINAL
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 55px Arial";
+
+        ctx.fillText("PRECIO FINAL", 540, 1180);
+
+        ctx.font = "bold 65px Arial";
+
+        ctx.fillText(
+            formatoColones(datosPublicidadUSA.precioACobrar),
+            540,
+            1240
+        );
+
+    } else {
+
+        // SIN DESCUENTO
+        ctx.fillStyle = "#173b67";
+        ctx.font = "bold 38px Arial";
+
+        ctx.fillText("PRECIO FINAL", 540, 1060);
+
+        ctx.font = "bold 75px Arial";
+
+        ctx.fillText(
+            formatoColones(datosPublicidadUSA.precioACobrar),
+            540,
+            1150
+        );
+    }
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1255
+    );
+
+    // MOSTRAR PUBLICIDAD
+    let zonaPublicidad = document.getElementById("vistaPublicidadUSA");
+
+    if (!zonaPublicidad) {
+        zonaPublicidad = document.createElement("div");
+        zonaPublicidad.id = "vistaPublicidadUSA";
+
+        document.getElementById("btnGenerarPublicidadUSA")
+            .insertAdjacentElement("afterend", zonaPublicidad);
+    }
+
+    const imagenGenerada = canvas.toDataURL("image/png");
+
+    zonaPublicidad.innerHTML = `
+        <div style="margin-top:20px; text-align:center;">
+
+            <h3>PUBLICIDAD GENERADA</h3>
+
+            <img
+                src="${imagenGenerada}"
+                alt="Publicidad del producto"
+                style="width:100%; border-radius:10px;"
+            />
+
+            <a
+                href="${imagenGenerada}"
+                download="Publicidad-Soluciones-Segura-USA.png"
+                style="
+                    display:block;
+                    padding:15px;
+                    margin-top:12px;
+                    background:#173b67;
+                    color:white;
+                    border-radius:8px;
+                    text-decoration:none;
+                    font-weight:bold;
+                "
+            >
+                DESCARGAR PUBLICIDAD
+            </a>
+
+            <button
+                type="button"
+                id="btnCompartirImagenUSA"
+                style="
+                    width:100%;
+                    padding:15px;
+                    margin-top:10px;
+                    background:#187a45;
+                    color:white;
+                    border:none;
+                    border-radius:8px;
+                    font-weight:bold;
+                    cursor:pointer;
+                "
+            >
+                COMPARTIR IMAGEN POR WHATSAPP
+            </button>
+
+        </div>
+    `;
+
+    // COMPARTIR IMAGEN
+    document.getElementById("btnCompartirImagenUSA")
+    .addEventListener("click", async () => {
+
+        canvas.toBlob(async (blob) => {
+
+            if (!blob) {
+                alert("No se pudo preparar la imagen.");
+                return;
+            }
+
+            const archivo = new File(
+                [blob],
+                "Publicidad-Soluciones-Segura-USA.png",
+                { type: "image/png" }
+            );
+
+            if (
+                navigator.share &&
+                navigator.canShare &&
+                navigator.canShare({ files: [archivo] })
+            ) {
+
+                try {
+                    await navigator.share({
+                        files: [archivo],
+                        title: datosPublicidadUSA.nombre,
+                        text: "¡Conocé este producto de Soluciones Segura!"
+                    });
+
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        alert("No se pudo compartir la imagen.");
+                    }
+                }
+
+            } else {
+
+                const enlace = document.createElement("a");
+
+                enlace.href = URL.createObjectURL(blob);
+                enlace.download = "Publicidad-Soluciones-Segura-USA.png";
+                enlace.click();
+
+                setTimeout(() => {
+                    URL.revokeObjectURL(enlace.href);
+                }, 1000);
+
+                alert(
+                    "La imagen se descargó. Abrí WhatsApp y adjuntala manualmente."
+                );
+            }
+
+        }, "image/png");
+
+    });
+}
 
 // ==========================================
 // 11. REGISTRO PWA
