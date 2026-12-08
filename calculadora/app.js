@@ -2159,14 +2159,14 @@ if (datosPublicidadUSD.porcentajeDescuento > 0) {
     ctx.fillStyle = "#173b67";
     ctx.font = "bold 55px Arial";
 
-    ctx.fillText("PRECIO FINAL", 540, 1165);
+    ctx.fillText("PRECIO FINAL", 540, 1255);
 
     ctx.font = "bold 65px Arial";
 
     ctx.fillText(
         formatoColones(datosPublicidadUSD.precioACobrar),
         540,
-        1215
+        1255
     );
 
 } else {
@@ -2194,7 +2194,7 @@ if (datosPublicidadUSD.porcentajeDescuento > 0) {
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1280
+        1295
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2441,13 +2441,13 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
 
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 38px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1165);
+        ctx.fillText("PRECIO FINAL", 540, 1255);
 
         ctx.font = "bold 75px Arial";
         ctx.fillText(
             formatoColones(datosPublicidadCRC.precioACobrar),
             540,
-            1150
+            1255
         );
     }
 
@@ -2458,7 +2458,7 @@ dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1280
+        1295
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2693,14 +2693,14 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
         ctx.fillStyle = "#173b67";
         ctx.font = "bold 55px Arial";
 
-        ctx.fillText("PRECIO FINAL", 540, 1165);
+        ctx.fillText("PRECIO FINAL", 540, 1255);
 
         ctx.font = "bold 65px Arial";
 
         ctx.fillText(
             formatoColones(datosPublicidadUSA.precioACobrar),
             540,
-            1215
+            1255
         );
 
     } else {
@@ -2727,7 +2727,7 @@ dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
     ctx.fillText(
         "Mantenimiento confiable y tecnología al mejor precio",
         540,
-        1280
+        1295
     );
 
     // MOSTRAR PUBLICIDAD
