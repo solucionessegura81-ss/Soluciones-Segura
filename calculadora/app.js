@@ -1957,6 +1957,95 @@ document.getElementById("btnGenerarPublicidadUSA")
 // GENERADOR DE PUBLICIDAD - PROVEEDOR USD
 // ==========================================
 
+
+function dibujarNombreProducto(ctx, nombre) {
+
+    const anchoMaximo = 900;
+    const maxLineas = 2;
+
+    let lineas = [];
+    let tamanoFuente = 38;
+
+    // Buscar un tamaño de letra que permita mostrar
+    // el nombre en un máximo de dos líneas.
+    for (let tamano = 38; tamano >= 24; tamano--) {
+
+        ctx.font = `bold ${tamano}px Arial`;
+
+        const palabras = nombre.trim().split(/\s+/);
+        const resultado = [];
+        let linea = "";
+
+        for (const palabra of palabras) {
+
+            const prueba = linea
+                ? linea + " " + palabra
+                : palabra;
+
+            if (
+                ctx.measureText(prueba).width <= anchoMaximo ||
+                linea === ""
+            ) {
+                linea = prueba;
+            } else {
+                resultado.push(linea);
+                linea = palabra;
+            }
+
+        }
+
+        if (linea) {
+            resultado.push(linea);
+        }
+
+        lineas = resultado;
+        tamanoFuente = tamano;
+
+        if (lineas.length <= maxLineas) {
+            break;
+        }
+
+    }
+
+    ctx.font = `bold ${tamanoFuente}px Arial`;
+    ctx.fillStyle = "#173b67";
+    ctx.textAlign = "center";
+
+    // Si el nombre supera dos líneas,
+    // conservar la mayor cantidad posible de texto.
+    if (lineas.length > 2) {
+
+        let segundaLinea = lineas.slice(1).join(" ");
+
+        while (
+            segundaLinea.length > 0 &&
+            ctx.measureText(segundaLinea + "…").width > anchoMaximo
+        ) {
+            segundaLinea = segundaLinea.slice(0, -1);
+        }
+
+        lineas = [
+            lineas[0],
+            segundaLinea.trim() + "…"
+        ];
+
+    }
+
+    // Centrar el nombre según la cantidad de líneas.
+    if (lineas.length === 1) {
+
+        ctx.fillText(lineas[0], 540, 390);
+
+    } else {
+
+        ctx.fillText(lineas[0], 540, 372);
+        ctx.fillText(lineas[1], 540, 405);
+
+    }
+
+}
+
+
 async function generarPublicidadUSD() {
 
     if (!datosPublicidadUSD || !datosPublicidadUSD.imagen) {
@@ -1997,17 +2086,7 @@ async function generarPublicidadUSD() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-    ctx.fillStyle = "#173b67";
-    ctx.textAlign = "center";
-    ctx.font = "bold 48px Arial";
-
-    let nombre = datosPublicidadUSD.nombre;
-
-    if (nombre.length > 30) {
-        nombre = nombre.substring(0, 27) + "...";
-    }
-
-    ctx.fillText(nombre, 540, 390);
+dibujarNombreProducto(ctx, datosPublicidadUSD.nombre);
 
     // FOTOGRAFÍA DEL PRODUCTO
     const foto = new Image();
@@ -2288,17 +2367,7 @@ async function generarPublicidadCRC() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-    ctx.fillStyle = "#173b67";
-    ctx.textAlign = "center";
-    ctx.font = "bold 48px Arial";
-
-    let nombre = datosPublicidadCRC.nombre;
-
-    if (nombre.length > 30) {
-        nombre = nombre.substring(0, 27) + "...";
-    }
-
-    ctx.fillText(nombre, 540, 390);
+dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
 
     // FOTOGRAFÍA
     const foto = new Image();
@@ -2554,17 +2623,7 @@ async function generarPublicidadUSA() {
     ctx.drawImage(logo, 100, 75, 880, 260);
 
     // NOMBRE DEL PRODUCTO
-    ctx.fillStyle = "#173b67";
-    ctx.textAlign = "center";
-    ctx.font = "bold 48px Arial";
-
-    let nombre = datosPublicidadUSA.nombre;
-
-    if (nombre.length > 30) {
-        nombre = nombre.substring(0, 27) + "...";
-    }
-
-    ctx.fillText(nombre, 540, 390);
+dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
 
     // FOTOGRAFÍA DEL PRODUCTO
     const foto = new Image();
