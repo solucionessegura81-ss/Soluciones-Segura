@@ -1,11 +1,14 @@
-
-const CACHE_NAME = "soluciones-segura-calculadora-v12";
+const CACHE_NAME = "soluciones-segura-calculadora-v14";
 
 const ARCHIVOS = [
     "./",
     "./index.html",
     "./styles.css",
     "./app.js",
+    "./html2pdf.bundle.min.js",
+    "./jspdf.umd.min.js",
+    "./jspdf.plugin.autotable.min.js",
+    "./DejaVuSans.ttf",
     "./manifest.json",
     "./logo.png",
     "./favicon.svg",
