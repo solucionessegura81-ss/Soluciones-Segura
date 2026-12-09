@@ -640,7 +640,172 @@
 
         </section>
 
+        <!-- SECCIÓN DOCUMENTOS -->
 
+        <section
+            class="calculadora documentos"
+            id="seccion-documentos"
+            style="display:none;"
+        >
+
+            <h3>Documentos comerciales</h3>
+
+            <p>
+                Prepará cotizaciones y comprobantes de venta
+                para tus clientes.
+            </p>
+
+            <!-- DATOS DEL CLIENTE -->
+
+            <h3>Datos del cliente</h3>
+
+            <div class="campo">
+                <label for="docNombreCliente">Nombre del cliente</label>
+                <input
+                    type="text"
+                    id="docNombreCliente"
+                    placeholder="Nombre completo"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="docTelefonoCliente">Teléfono</label>
+                <input
+                    type="tel"
+                    id="docTelefonoCliente"
+                    placeholder="Número de teléfono"
+                >
+            </div>
+
+            <hr style="margin:25px 0;">
+
+            <!-- LISTA DE PRODUCTOS -->
+
+            <h3>Productos del documento</h3>
+
+            <p>
+                Agregá productos desde cualquiera de las tres
+                modalidades de la calculadora.
+            </p>
+
+            <div id="listaProductosDocumento">
+
+                <p>
+                    Todavía no has agregado productos.
+                </p>
+
+            </div>
+
+            <div class="resultado">
+
+                <p>Total del documento</p>
+
+                <h2 id="totalDocumento">₡0</h2>
+
+            </div>
+
+            <hr style="margin:25px 0;">
+
+            <!-- CONDICIONES DEL DOCUMENTO -->
+
+            <h3>Condiciones</h3>
+
+            <div class="campo">
+                <label for="docGarantia">Garantía</label>
+                <input
+                    type="text"
+                    id="docGarantia"
+                    placeholder="Ejemplo: 30 días"
+                    value="30 días"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="docVigencia">Vigencia de la cotización (días)</label>
+                <input
+                    type="number"
+                    id="docVigencia"
+                    value="15"
+                    min="1"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="docObservaciones">Observaciones</label>
+                <textarea
+                    id="docObservaciones"
+                    rows="3"
+                    placeholder="Información adicional para el cliente"
+                ></textarea>
+            </div>
+
+            <hr style="margin:25px 0;">
+
+            <!-- DATOS DE PAGO -->
+
+            <div id="datosPagoDocumento" style="display:none;">
+
+                <h3>Información del pago</h3>
+
+                <div class="campo">
+                    <label for="docMontoRecibido">Monto recibido (₡)</label>
+                    <input
+                        type="number"
+                        id="docMontoRecibido"
+                        value="0"
+                        min="0"
+                        step="0.01"
+                    >
+                </div>
+
+            </div>
+
+            <!-- ACCIONES -->
+
+            <button
+                type="button"
+                id="btnGenerarCotizacion"
+                class="btn-publicidad"
+            >
+                GENERAR COTIZACIÓN
+            </button>
+
+            <button
+                type="button"
+                id="btnGenerarVenta"
+                class="btn-publicidad"
+            >
+                GENERAR COMPROBANTE DE VENTA
+            </button>
+
+        </section>
+
+ <!-- VISTA PREVIA DE DOCUMENTOS -->
+
+        <div id="modalDocumento" style="display:none;">
+
+            <div id="contenidoDocumento">
+            </div>
+
+            
+<div class="acciones-documento">
+
+    <button type="button" id="btnImprimirDocumento">
+        IMPRIMIR / GUARDAR PDF
+    </button>
+
+    <button type="button" id="btnCompartirDocumento">
+        ENVIAR POR WHATSAPP
+    </button>
+
+    <button type="button" id="btnCerrarDocumento">
+        CERRAR
+    </button>
+
+</div>
+
+
+        </div>        
 
         <!-- SECCIÓN CONFIGURACIÓN -->
 
@@ -810,6 +975,17 @@
 
         </button>
 
+              <button
+            class="nav-item"
+            data-seccion="documentos"
+            type="button"
+        >
+
+            <span>📄</span>
+
+            <small>Documentos</small>
+
+        </button>  
 
         <button
             class="nav-item"
@@ -838,7 +1014,9 @@
 
 
     <!-- JAVASCRIPT -->
-
+    <script src="html2pdf.bundle.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    <script src="jspdf.plugin.autotable.min.js"></script>
     <script src="app.js"></script>
 
 
