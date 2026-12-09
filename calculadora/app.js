@@ -2459,17 +2459,7 @@ async function generarPublicidadUSD() {
         );
 
     }
-
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 22px Arial";
-
-    ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
-        540,
-        1290
-    );
-
+    
     // ESLOGAN
     ctx.fillStyle = "#64748b";
     ctx.font = "bold 25px Arial";
