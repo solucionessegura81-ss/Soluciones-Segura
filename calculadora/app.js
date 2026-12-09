@@ -1,4 +1,3 @@
-
 // ==========================================
 // SOLUCIONES SEGURA
 // CALCULADORA DE PRECIOS
@@ -8,6 +7,180 @@
 // ==========================================
 // 1. ELEMENTOS DE LA PANTALLA
 // ==========================================
+
+// ==========================================
+// DOCUMENTOS: LISTA TEMPORAL DE PRODUCTOS
+// ==========================================
+
+let productosDocumento = [];
+
+// ==========================================
+// DOCUMENTOS: AGREGAR Y MOSTRAR PRODUCTOS
+// ==========================================
+
+function agregarProductoDocumento(
+    nombre,
+    modalidad,
+    precio,
+    imagen = null,
+    precioNormal = precio,
+    porcentajeDescuento = 0,
+    montoDescuento = 0
+) {
+
+    const nuevoProducto = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    nombre: nombre,
+    modalidad: modalidad,
+    precioUnitario: precio,
+    precioNormal: precioNormal,
+    porcentajeDescuento: porcentajeDescuento,
+    montoDescuento: montoDescuento,
+    cantidad: 1,
+    imagen: imagen
+};
+
+    productosDocumento.push(nuevoProducto);
+
+    mostrarProductosDocumento();
+
+    alert("Producto agregado al documento correctamente.");
+}
+
+
+function mostrarProductosDocumento() {
+
+    const lista = document.getElementById("listaProductosDocumento");
+    const total = document.getElementById("totalDocumento");
+
+    if (!lista || !total) return;
+
+    if (productosDocumento.length === 0) {
+        lista.innerHTML = "<p>No hay productos agregados todavía.</p>";
+        total.textContent = formatoColones(0);
+        return;
+    }
+
+    lista.innerHTML = productosDocumento.map((producto, indice) => `
+        <div class="producto-documento" style="
+            border:1px solid #d1d5db;
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:12px;
+        ">
+
+            <strong>${escaparHTML(producto.nombre)}</strong>
+
+            <p>Modalidad: ${producto.modalidad}</p>
+
+            ${producto.porcentajeDescuento > 0
+    ? '<p>Precio normal: ' +
+        formatoColones(producto.precioNormal) +
+      '</p>' +
+      '<p style="color:#dc2626;">Descuento (' +
+        producto.porcentajeDescuento +
+        '%): -' +
+        formatoColones(producto.montoDescuento) +
+      '</p>' +
+      '<p>Precio unitario con descuento: <strong>' +
+        formatoColones(producto.precioUnitario) +
+      '</strong></p>'
+    : '<p>Precio unitario: <strong>' +
+        formatoColones(producto.precioUnitario) +
+      '</strong></p>'
+}
+
+            <div style="
+                display:flex;
+                align-items:center;
+                gap:10px;
+                margin:10px 0;
+            ">
+
+                <button
+                    type="button"
+                    data-accion="restar"
+                    data-indice="${indice}"
+                >−</button>
+
+                <strong>${producto.cantidad}</strong>
+
+                <button
+                    type="button"
+                    data-accion="sumar"
+                    data-indice="${indice}"
+                >+</button>
+
+            </div>
+
+            <p><strong>
+                Subtotal: ${formatoColones(
+                    producto.precioUnitario * producto.cantidad
+                )}
+            </strong></p>
+
+            <button
+                type="button"
+                data-accion="eliminar"
+                data-indice="${indice}"
+                style="
+                    background:#dc2626;
+                    color:white;
+                    border:none;
+                    padding:7px 12px;
+                    border-radius:5px;
+                    cursor:pointer;
+                "
+            >
+                Eliminar producto
+            </button>
+
+        </div>
+    `).join("");
+
+    const suma = productosDocumento.reduce(
+        (acumulado, producto) =>
+            acumulado + producto.precioUnitario * producto.cantidad,
+        0
+    );
+
+    total.textContent = formatoColones(suma);
+
+    // ACTIVAR BOTONES DE CANTIDAD Y ELIMINACIÓN
+
+    lista.querySelectorAll("button[data-accion]").forEach(boton => {
+
+        boton.addEventListener("click", () => {
+
+            const indice = Number(boton.dataset.indice);
+            const accion = boton.dataset.accion;
+
+            if (accion === "sumar") {
+                productosDocumento[indice].cantidad++;
+            }
+
+            if (accion === "restar") {
+                if (productosDocumento[indice].cantidad > 1) {
+                    productosDocumento[indice].cantidad--;
+                }
+            }
+
+            if (accion === "eliminar") {
+
+                if (!confirm("¿Deseas eliminar este producto del documento?")) {
+                    return;
+                }
+
+                productosDocumento.splice(indice, 1);
+            }
+
+            mostrarProductosDocumento();
+
+        });
+
+    });
+
+}
 
 const precioUSD = document.getElementById("precioUSD");
 const tipoCambio = document.getElementById("tipoCambio");
@@ -903,6 +1076,23 @@ mostrarHistorial();
 
 </div>
 
+<button
+    type="button"
+    id="btnAgregarDocumentoUSD"
+    style="
+        width:100%;
+        padding:13px;
+        margin-top:15px;
+        background:#173b67;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:bold;
+    "
+>
+    + AGREGAR AL DOCUMENTO
+</button>
 
         <button
             type="button"
@@ -961,6 +1151,21 @@ datosPublicidadUSD = {
     precioACobrar: precioACobrar,
     imagen: imagenesProducto.USD
 };
+
+document.getElementById("btnAgregarDocumentoUSD")
+    .addEventListener("click", () => {
+
+        agregarProductoDocumento(
+    nombre,
+    "USD",
+    precioACobrar,
+    imagenesProducto.USD,
+    precioFinal,
+    porcentajeDescuento,
+    montoDescuento
+);
+
+}); // ESTE CIERRE ES EL QUE FALTA
 
     // Activar botones del resultado
 
@@ -1177,6 +1382,24 @@ document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
 
         </div>
 
+<button
+    type="button"
+    id="btnAgregarDocumentoCRC"
+    style="
+        width:100%;
+        padding:13px;
+        margin-top:15px;
+        background:#173b67;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:bold;
+    "
+>
+    + AGREGAR AL DOCUMENTO
+</button>
+
         <button
             type="button"
             id="btnCopiarPrecioCRC"
@@ -1213,6 +1436,21 @@ document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
             COMPARTIR POR WHATSAPP
         </button>
     `;
+
+document.getElementById("btnAgregarDocumentoCRC")
+    .addEventListener("click", () => {
+
+        agregarProductoDocumento(
+    nombre,
+    "CRC",
+    precioACobrar,
+    imagenesProducto.CRC,
+    precioFinal,
+    descuento,
+    montoDescuento
+);
+
+});
 
     document.getElementById("btnCopiarPrecioCRC")
         .addEventListener("click", () => {
@@ -1489,6 +1727,24 @@ datosPublicidadUSA = {
        
         </div>
 
+<button
+    type="button"
+    id="btnAgregarDocumentoUSA"
+    style="
+        width:100%;
+        padding:13px;
+        margin-top:15px;
+        background:#173b67;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:bold;
+    "
+>
+    + AGREGAR AL DOCUMENTO
+</button>
+
         <button
             type="button"
             id="btnCopiarPrecioUSA"
@@ -1536,6 +1792,22 @@ datosPublicidadUSA = {
         .addEventListener("click", () => {
             copiarPrecio(precioACobrar);
         });
+
+// ACTIVAR BOTÓN AGREGAR AL DOCUMENTO
+document.getElementById("btnAgregarDocumentoUSA")
+    .addEventListener("click", () => {
+
+        agregarProductoDocumento(
+    nombre,
+    "USA",
+    precioACobrar,
+    imagenesProducto.USA,
+    precioFinal,
+    descuento,
+    montoDescuento
+);
+
+});
 
     // ACTIVAR BOTÓN WHATSAPP
     document.getElementById("btnWhatsAppUSA")
@@ -1674,6 +1946,7 @@ const botonesNav = document.querySelectorAll(".nav-item");
 const secciones = {
     calculadora: document.getElementById("seccion-calculadora"),
     historial: document.getElementById("seccion-historial"),
+    documentos: document.getElementById("seccion-documentos"),
     configuracion: document.getElementById("seccion-configuracion")
 };
 
@@ -2192,9 +2465,19 @@ async function generarPublicidadUSD() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1290
+    );
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 25px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1295
     );
 
     // MOSTRAR PUBLICIDAD
@@ -2463,7 +2746,7 @@ async function generarPublicidadCRC() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1290
     );
@@ -2733,7 +3016,7 @@ async function generarPublicidadUSA() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1290
     );
@@ -2883,3 +3166,818 @@ if ("serviceWorker" in navigator) {
     });
 
 }
+
+
+// ==========================================
+// DOCUMENTOS: GENERAR COTIZACIÓN
+// ==========================================
+
+function generarCotizacion() {
+
+    if (productosDocumento.length === 0) {
+        alert("Agregá al menos un producto para generar la cotización.");
+        return;
+    }
+
+    const nombreCliente = document.getElementById("docNombreCliente").value.trim();
+    const telefonoCliente = document.getElementById("docTelefonoCliente").value.trim();
+    const garantia = document.getElementById("docGarantia").value.trim();
+    const vigencia = Number(document.getElementById("docVigencia").value);
+    const observaciones = document.getElementById("docObservaciones").value.trim();
+
+    if (!nombreCliente) {
+        alert("Ingresá el nombre del cliente.");
+        return;
+    }
+
+    if (!Number.isFinite(vigencia) || vigencia < 1) {
+        alert("Ingresá una vigencia válida para la cotización.");
+        return;
+    }
+
+    // CONSEcutivo independiente de cotizaciones
+
+    let consecutivo = Number(localStorage.getItem("consecutivoCotizacion")) || 0;
+    consecutivo++;
+
+    const numeroDocumento = "COT-" + String(consecutivo).padStart(4, "0");
+
+    // Calcular fechas
+
+    const fecha = new Date();
+    const fechaVencimiento = new Date(fecha);
+    fechaVencimiento.setDate(fechaVencimiento.getDate() + vigencia);
+
+    const fechaTexto = fecha.toLocaleDateString("es-CR");
+    const vencimientoTexto = fechaVencimiento.toLocaleDateString("es-CR");
+
+    // Construir productos
+
+    const filasProductos = productosDocumento.map((producto, indice) => {
+
+        const subtotal = producto.precioUnitario * producto.cantidad;
+
+        const descuentoHTML = producto.porcentajeDescuento > 0
+            ? `
+                <br><small>Precio normal: ${formatoColones(producto.precioNormal)}</small>
+                <br><small>Descuento (${producto.porcentajeDescuento}%): -${formatoColones(producto.montoDescuento)}</small>
+            `
+            : "";
+
+        return `
+            <tr>
+                <td>${indice + 1}</td>
+                <td>${escaparHTML(producto.nombre)}${descuentoHTML}</td>
+                <td>${producto.cantidad}</td>
+                <td>${formatoColones(producto.precioUnitario)}</td>
+                <td>${formatoColones(subtotal)}</td>
+            </tr>
+        `;
+    }).join("");
+
+    const total = productosDocumento.reduce(
+        (suma, producto) =>
+            suma + producto.precioUnitario * producto.cantidad,
+        0
+    );
+
+    // Generar documento
+
+    document.getElementById("contenidoDocumento").innerHTML = `
+        <div style="font-family:Arial,sans-serif;color:#222;">
+
+            <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+
+            <hr>
+
+            <h2 style="text-align:center;">COTIZACIÓN</h2>
+
+            <p><strong>Número:</strong> ${numeroDocumento}</p>
+            <p><strong>Fecha:</strong> ${fechaTexto}</p>
+            <p><strong>Válida hasta:</strong> ${vencimientoTexto}</p>
+
+            <hr>
+
+            <h3>Datos del cliente</h3>
+            <p><strong>Nombre:</strong> ${escaparHTML(nombreCliente)}</p>
+            <p><strong>Teléfono:</strong> ${escaparHTML(telefonoCliente)}</p>
+
+            <h3>Detalle de productos</h3>
+
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ccc;padding:7px;">#</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Producto</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Cant.</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Precio unitario</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filasProductos}
+                </tbody>
+            </table>
+
+            <h2 style="text-align:right;color:#173b67;">
+                TOTAL: ${formatoColones(total)}
+            </h2>
+
+            <hr>
+
+            <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
+            <p><strong>Observaciones:</strong> ${escaparHTML(observaciones)}</p>
+
+            <hr>
+
+            <p style="text-align:center;font-size:12px;">
+                Este documento es una cotización comercial interna.
+                No constituye una factura electrónica tributaria.
+            </p>
+
+        </div>
+    `;
+
+    localStorage.setItem("consecutivoCotizacion", consecutivo);
+
+    document.getElementById("modalDocumento").style.display = "block";
+}
+
+// ACTIVAR BOTÓN DE COTIZACIÓN Y CERRAR VISTA PREVIA
+
+document.getElementById("btnGenerarCotizacion")
+    .addEventListener("click", generarCotizacion);
+
+document.getElementById("btnCerrarDocumento")
+    .addEventListener("click", () => {
+        document.getElementById("modalDocumento").style.display = "none";
+    });
+
+    // IMPRIMIR DOCUMENTO
+
+document.getElementById("btnImprimirDocumento")
+    .addEventListener("click", () => {
+        window.print();
+    });
+
+
+ // ==========================================
+ // DOCUMENTOS: GENERAR COMPROBANTE DE VENTA
+ // ==========================================
+
+function generarComprobanteVenta() {
+
+    if (productosDocumento.length === 0) {
+        alert("Agregá al menos un producto para generar el comprobante.");
+        return;
+    }
+
+    const nombreCliente = document.getElementById("docNombreCliente").value.trim();
+    const telefonoCliente = document.getElementById("docTelefonoCliente").value.trim();
+    const garantia = document.getElementById("docGarantia").value.trim();
+    const observaciones = document.getElementById("docObservaciones").value.trim();
+    const recibido = Number(document.getElementById("docMontoRecibido").value);
+
+    if (!nombreCliente) {
+        alert("Ingresá el nombre del cliente.");
+        return;
+    }
+
+    if (
+        document.getElementById("docMontoRecibido").value.trim() === "" ||
+        !Number.isFinite(recibido) ||
+        recibido < 0
+    ) {
+        alert("Ingresá un monto recibido válido.");
+        return;
+    }
+
+    const total = productosDocumento.reduce(
+        (suma, producto) =>
+            suma + producto.precioUnitario * producto.cantidad,
+        0
+    );
+
+    if (recibido > total) {
+        alert("El monto recibido no puede superar el total del documento.");
+        return;
+    }
+
+    const saldo = total - recibido;
+
+    let estadoPago = "PENDIENTE";
+
+    if (recibido >= total) {
+        estadoPago = "PAGADO";
+    } else if (recibido > 0) {
+        estadoPago = "ABONO";
+    }
+
+    // CONSECUTIVO INDEPENDIENTE DE VENTAS
+
+    let consecutivo = Number(localStorage.getItem("consecutivoVenta")) || 0;
+    consecutivo++;
+
+    const numeroDocumento = "VEN-" + String(consecutivo).padStart(4, "0");
+
+    const fechaTexto = new Date().toLocaleDateString("es-CR");
+
+    // CONSTRUIR PRODUCTOS
+
+    const filasProductos = productosDocumento.map((producto, indice) => {
+
+        const subtotal = producto.precioUnitario * producto.cantidad;
+
+        const descuentoHTML = producto.porcentajeDescuento > 0
+            ? `
+                <br><small>Precio normal: ${formatoColones(producto.precioNormal)}</small>
+                <br><small>Descuento (${producto.porcentajeDescuento}%): -${formatoColones(producto.montoDescuento)}</small>
+            `
+            : "";
+
+        return `
+            <tr>
+                <td>${indice + 1}</td>
+                <td>${escaparHTML(producto.nombre)}${descuentoHTML}</td>
+                <td>${producto.cantidad}</td>
+                <td>${formatoColones(producto.precioUnitario)}</td>
+                <td>${formatoColones(subtotal)}</td>
+            </tr>
+        `;
+    }).join("");
+
+    // GENERAR COMPROBANTE
+
+    document.getElementById("contenidoDocumento").innerHTML = `
+
+        <div style="font-family:Arial,sans-serif;color:#222;">
+
+            <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+
+            <hr>
+
+            <h2 style="text-align:center;">COMPROBANTE DE VENTA</h2>
+
+            <p><strong>Número:</strong> ${numeroDocumento}</p>
+            <p><strong>Fecha:</strong> ${fechaTexto}</p>
+
+            <hr>
+
+            <h3>Datos del cliente</h3>
+            <p><strong>Nombre:</strong> ${escaparHTML(nombreCliente)}</p>
+            <p><strong>Teléfono:</strong> ${escaparHTML(telefonoCliente)}</p>
+
+            <h3>Detalle de productos</h3>
+
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ccc;padding:7px;">#</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Producto</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Cant.</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Precio unitario</th>
+                        <th style="border:1px solid #ccc;padding:7px;">Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${filasProductos}
+                </tbody>
+            </table>
+
+            <h2 style="text-align:right;color:#173b67;">
+                TOTAL: ${formatoColones(total)}
+            </h2>
+
+            <hr>
+
+            <h3>Información del pago</h3>
+
+            <p><strong>Monto recibido:</strong> ${formatoColones(recibido)}</p>
+            <p><strong>Saldo pendiente:</strong> ${formatoColones(saldo)}</p>
+
+            <h3 style="color:#173b67;">
+                ESTADO: ${estadoPago}
+            </h3>
+
+            <hr>
+
+            <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
+            <p><strong>Observaciones:</strong> ${escaparHTML(observaciones)}</p>
+
+            <hr>
+
+            <p style="text-align:center;font-size:12px;">
+                Este documento es un comprobante comercial interno.
+                No constituye una factura electrónica tributaria.
+            </p>
+
+        </div>
+    `;
+
+    localStorage.setItem("consecutivoVenta", consecutivo);
+
+    document.getElementById("modalDocumento").style.display = "block";
+}
+
+
+// ACTIVAR BOTÓN DE COMPROBANTE DE VENTA
+
+document.getElementById("btnGenerarVenta")
+    .addEventListener("click", () => {
+
+        const datosPago = document.getElementById("datosPagoDocumento");
+        const boton = document.getElementById("btnGenerarVenta");
+
+        if (datosPago.style.display === "none") {
+
+            datosPago.style.display = "block";
+
+            boton.textContent = "CONFIRMAR Y GENERAR COMPROBANTE";
+
+            alert("Ingresá el monto recibido y presioná nuevamente el botón para generar el comprobante.");
+
+            return;
+        }
+
+        generarComprobanteVenta();
+
+    });
+
+
+// ==========================================
+// GENERADOR PDF Y COMPARTIR POR WHATSAPP
+// SOLUCIONES SEGURA - jsPDF
+// ==========================================
+
+async function compartirDocumentoWhatsApp() {
+
+    // VERIFICAR DOCUMENTO
+
+    if (!productosDocumento || productosDocumento.length === 0) {
+        alert("Primero debés agregar productos al documento.");
+        return;
+    }
+
+    const contenido = document.getElementById("contenidoDocumento");
+
+    if (!contenido || !contenido.innerText.trim()) {
+        alert("Primero debés generar la cotización o el comprobante.");
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se encuentra cargada la librería jsPDF.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    // IDENTIFICAR DOCUMENTO
+
+    const textoDocumento = contenido.innerText;
+
+    const coincidencia = textoDocumento.match(/(COT|VEN)-\d+/);
+
+    if (!coincidencia) {
+        alert("No se pudo identificar el número del documento.");
+        return;
+    }
+
+    const numeroDocumento = coincidencia[0];
+
+    const esCotizacion = numeroDocumento.startsWith("COT");
+
+    const tituloDocumento = esCotizacion
+        ? "COTIZACIÓN"
+        : "COMPROBANTE DE VENTA";
+
+    // DATOS DEL CLIENTE
+
+    const nombreCliente = document
+        .getElementById("docNombreCliente")
+        .value.trim();
+
+    const telefonoCliente = document
+        .getElementById("docTelefonoCliente")
+        .value.trim();
+
+    const garantia = document
+        .getElementById("docGarantia")
+        .value.trim();
+
+    const observaciones = document
+        .getElementById("docObservaciones")
+        .value.trim();
+
+    if (!nombreCliente) {
+        alert("No se encontró el nombre del cliente.");
+        return;
+    }
+
+    // DATOS DEL DOCUMENTO
+
+    const fecha = new Date().toLocaleDateString("es-CR");
+
+    const vigencia = Number(
+        document.getElementById("docVigencia").value
+    );
+
+    let fechaVencimiento = "";
+
+    if (esCotizacion && Number.isFinite(vigencia) && vigencia > 0) {
+        const vencimiento = new Date();
+        vencimiento.setDate(vencimiento.getDate() + vigencia);
+        fechaVencimiento = vencimiento.toLocaleDateString("es-CR");
+    }
+
+    // FORMATO MONETARIO
+
+    const moneda = valor =>
+        "₡" + Number(valor).toLocaleString("es-CR", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+
+    // CALCULAR TOTAL
+
+    const total = productosDocumento.reduce(
+        (suma, producto) =>
+            suma + producto.precioUnitario * producto.cantidad,
+        0
+    );
+
+    // DATOS DE PAGO
+
+    let recibido = 0;
+    let saldo = 0;
+    let estadoPago = "";
+
+    if (!esCotizacion) {
+
+        recibido = Number(
+            document.getElementById("docMontoRecibido").value
+        );
+
+        if (!Number.isFinite(recibido) || recibido < 0 || recibido > total) {
+            alert("El monto recibido no es válido.");
+            return;
+        }
+
+        saldo = total - recibido;
+
+        estadoPago = recibido >= total
+            ? "PAGADO"
+            : recibido > 0
+                ? "ABONO"
+                : "PENDIENTE";
+    }
+
+    try {
+
+        // CREAR PDF A4
+
+        const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+
+// REGISTRAR FUENTE UNICODE DEJAVU SANS
+
+const respuestaFuente = await fetch("./DejaVuSans.ttf");
+
+if (!respuestaFuente.ok) {
+    throw new Error("No se pudo cargar la fuente DejaVuSans.ttf");
+}
+
+const fuenteBuffer = await respuestaFuente.arrayBuffer();
+
+const bytesFuente = new Uint8Array(fuenteBuffer);
+
+let fuenteBase64 = "";
+
+for (let i = 0; i < bytesFuente.length; i++) {
+    fuenteBase64 += String.fromCharCode(bytesFuente[i]);
+}
+
+fuenteBase64 = btoa(fuenteBase64);
+
+pdf.addFileToVFS("DejaVuSans.ttf", fuenteBase64);
+
+pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
+pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+
+pdf.setFont("DejaVuSans");
+
+        const ancho = pdf.internal.pageSize.getWidth();
+        const margen = 15;
+
+        // ENCABEZADO
+
+        pdf.setTextColor(23, 59, 103);
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(19);
+
+        pdf.text("SOLUCIONES SEGURA", margen, 20);
+
+        pdf.setTextColor(50, 50, 50);
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(10);
+
+        pdf.text(
+            "Mantenimiento confiable y tecnología al mejor precio",
+            margen,
+            27
+        );
+
+        pdf.setDrawColor(160, 160, 160);
+        pdf.line(margen, 31, ancho - margen, 31);
+
+        // TÍTULO
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(16);
+        pdf.setTextColor(23, 59, 103);
+
+        pdf.text(
+            tituloDocumento,
+            ancho / 2,
+            42,
+            { align: "center" }
+        );
+
+        // INFORMACIÓN GENERAL
+
+        pdf.setTextColor(40, 40, 40);
+        pdf.setFontSize(10);
+        pdf.setFont("DejaVuSans", "normal");
+
+        let y = 52;
+
+        pdf.text("Número: " + numeroDocumento, margen, y);
+        y += 6;
+
+        pdf.text("Fecha: " + fecha, margen, y);
+        y += 6;
+
+        if (esCotizacion) {
+            pdf.text("Válida hasta: " + fechaVencimiento, margen, y);
+            y += 6;
+        }
+
+        pdf.line(margen, y, ancho - margen, y);
+        y += 8;
+
+        // DATOS DEL CLIENTE
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(12);
+        pdf.text("Datos del cliente", margen, y);
+
+        y += 7;
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(10);
+
+        pdf.text("Nombre: " + nombreCliente, margen, y);
+        y += 6;
+
+        pdf.text("Teléfono: " + (telefonoCliente || "No indicado"), margen, y);
+        y += 9;
+
+        // TABLA DE PRODUCTOS
+
+        const filas = productosDocumento.map((producto, indice) => {
+
+            let detalle = producto.nombre;
+
+            if (producto.porcentajeDescuento > 0) {
+                detalle +=
+                    "\nPrecio normal: " + moneda(producto.precioNormal) +
+                    "\nDescuento (" + producto.porcentajeDescuento +
+                    "%): -" + moneda(producto.montoDescuento);
+            }
+
+            return [
+                String(indice + 1),
+                detalle,
+                String(producto.cantidad),
+                moneda(producto.precioUnitario),
+                moneda(producto.precioUnitario * producto.cantidad)
+            ];
+        });
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(12);
+        pdf.text("Detalle de productos", margen, y);
+
+        y += 4;
+
+        
+pdf.autoTable({
+    startY: y,
+    margin: {
+        left: margen,
+        right: margen
+    },
+    head: [[
+        "#",
+        "Producto",
+        "Cant.",
+        "Precio unitario",
+        "Subtotal"
+    ]],
+    body: filas,
+    theme: "grid",
+    tableWidth: "auto",
+    styles: {
+        font: "DejaVuSans",
+        fontSize: 7.5,
+        cellPadding: 1.5,
+        minCellWidth: 0,
+        textColor: [40, 40, 40],
+        overflow: "linebreak",
+        valign: "middle"
+    },
+    headStyles: {
+        font: "DejaVuSans",
+        fillColor: [23, 59, 103],
+        textColor: [255, 255, 255],
+        fontStyle: "bold"
+    },
+    columnStyles: {
+    0: { cellWidth: 10, halign: "center" },
+    1: { cellWidth: "auto" },
+    2: { cellWidth: 15, halign: "center" },
+    3: { cellWidth: 35, halign: "right" },
+    4: { cellWidth: 35, halign: "right" }
+}
+});
+
+
+        // TOTAL
+
+        y = pdf.lastAutoTable.finalY + 10;
+
+        if (y > 255) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(16);
+        pdf.setTextColor(23, 59, 103);
+
+        pdf.text(
+            "TOTAL: " + moneda(total),
+            ancho - margen,
+            y,
+            { align: "right" }
+        );
+
+        y += 12;
+
+        // INFORMACIÓN DEL PAGO
+
+        if (!esCotizacion) {
+
+            pdf.setTextColor(40, 40, 40);
+            pdf.setFontSize(11);
+
+            pdf.text("Información del pago", margen, y);
+            y += 7;
+
+            pdf.setFont("DejaVuSans", "normal");
+            pdf.setFontSize(10);
+
+            pdf.text("Monto recibido: " + moneda(recibido), margen, y);
+            y += 6;
+
+            pdf.text("Saldo pendiente: " + moneda(saldo), margen, y);
+            y += 7;
+
+            pdf.setFont("DejaVuSans", "bold");
+            pdf.setTextColor(23, 59, 103);
+
+            pdf.text("ESTADO: " + estadoPago, margen, y);
+            y += 10;
+        }
+
+        // GARANTÍA Y OBSERVACIONES
+
+        if (y > 265) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        pdf.setTextColor(40, 40, 40);
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(10);
+
+        pdf.text("Garantía: " + garantia, margen, y);
+        y += 7;
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.text("Observaciones:", margen, y);
+        y += 6;
+
+        pdf.setFont("DejaVuSans", "normal");
+
+        const observacionesLineas = pdf.splitTextToSize(
+            observaciones || "Sin observaciones.",
+            ancho - margen * 2
+        );
+
+        pdf.text(observacionesLineas, margen, y);
+
+        y += observacionesLineas.length * 5 + 10;
+
+        // AVISO COMERCIAL
+
+        if (y > 275) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        pdf.setDrawColor(180, 180, 180);
+        pdf.line(margen, y, ancho - margen, y);
+
+        y += 7;
+
+        pdf.setFontSize(8);
+        pdf.setTextColor(90, 90, 90);
+
+        const aviso = esCotizacion
+            ? "Este documento es una cotización comercial interna. No constituye una factura electrónica tributaria."
+            : "Este documento es un comprobante comercial interno. No constituye una factura electrónica tributaria.";
+
+        pdf.text(
+            pdf.splitTextToSize(aviso, ancho - margen * 2),
+            ancho / 2,
+            y,
+            { align: "center" }
+        );
+
+        // GENERAR ARCHIVO PDF
+
+        const nombreArchivo =
+            "Soluciones-Segura-" + numeroDocumento + ".pdf";
+
+        const archivoPDF = pdf.output("blob");
+
+        const archivo = new File(
+            [archivoPDF],
+            nombreArchivo,
+            { type: "application/pdf" }
+        );
+
+        if (!archivoPDF.size) {
+            throw new Error("El archivo PDF está vacío.");
+        }
+
+        // COMPARTIR ARCHIVO EN DISPOSITIVOS COMPATIBLES
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [archivo] })
+        ) {
+
+            await navigator.share({
+                files: [archivo],
+                title: tituloDocumento,
+                text: "Documento de Soluciones Segura: " + numeroDocumento
+            });
+
+        } else {
+
+            // DESCARGAR PDF EN WINDOWS U OTROS NAVEGADORES
+
+            pdf.save(nombreArchivo);
+
+            alert(
+                "El PDF se descargó correctamente. Ahora podés adjuntarlo manualmente en el chat de WhatsApp que elijas."
+            );
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+            console.error("Error al generar el PDF:", error);
+
+            alert(
+                "No se pudo generar o compartir el PDF. Revisá la consola para más detalles."
+            );
+        }
+    }
+}
+
+// ACTIVAR BOTÓN DE COMPARTIR
+
+document.getElementById("btnCompartirDocumento")
+    .addEventListener("click", compartirDocumentoWhatsApp);
+
+
