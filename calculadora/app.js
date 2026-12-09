@@ -3366,13 +3366,13 @@ function generarComprobanteVenta() {
 
     const saldo = total - recibido;
 
-    let estadoPago = "PENDIENTE";
+let estadoPago = "PENDIENTE";
 
-    if (recibido >= total) {
-        estadoPago = "PAGADO";
-    } else if (recibido > 0) {
-        estadoPago = "ABONO";
-    }
+if (saldo === 0) {
+    estadoPago = "CANCELADO";
+} else if (recibido > 0) {
+    estadoPago = "ABONO";
+}
 
     // CONSECUTIVO INDEPENDIENTE DE VENTAS
 
@@ -3629,7 +3629,7 @@ async function compartirDocumentoWhatsApp() {
         saldo = total - recibido;
 
         estadoPago = recibido >= total
-            ? "PAGADO"
+            ? "CANCELADO"
             : recibido > 0
                 ? "ABONO"
                 : "PENDIENTE";
