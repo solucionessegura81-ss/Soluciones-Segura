@@ -2459,7 +2459,17 @@ async function generarPublicidadUSD() {
         );
 
     }
-    
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 22px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1290
+    );
+
     // ESLOGAN
     ctx.fillStyle = "#64748b";
     ctx.font = "bold 25px Arial";
@@ -3308,6 +3318,21 @@ document.getElementById("btnCerrarDocumento")
 
 document.getElementById("btnImprimirDocumento")
     .addEventListener("click", () => {
+
+        const tituloOriginal = document.title;
+
+        const contenido = document.getElementById("contenidoDocumento");
+
+        const coincidencia = contenido.innerText.match(/(COT|VEN)-\d+/);
+
+        if (coincidencia) {
+            document.title = "Soluciones-Segura-" + coincidencia[0];
+        }
+
+        window.addEventListener("afterprint", () => {
+            document.title = tituloOriginal;
+        }, { once: true });
+
         window.print();
     });
 
@@ -3945,8 +3970,12 @@ pdf.autoTable({
         } else {
 
             // DESCARGAR PDF EN WINDOWS U OTROS NAVEGADORES
+            console.log("Nombre del PDF:", nombreArchivo);
+            console.log("Número del documento:", numeroDocumento);
 
-            pdf.save(nombreArchivo);
+            pdf.save(
+                "Soluciones-Segura-" + numeroDocumento + ".pdf"
+            );
 
             alert(
                 "El PDF se descargó correctamente. Ahora podés adjuntarlo manualmente en el chat de WhatsApp que elijas."
@@ -3970,4 +3999,158 @@ pdf.autoTable({
 document.getElementById("btnCompartirDocumento")
     .addEventListener("click", compartirDocumentoWhatsApp);
 
+
+// ==========================================
+// AGREGAR PRODUCTOS DESDE EL HISTORIAL
+// ==========================================
+
+async function mostrarSelectorHistorialDocumentos() {
+
+    const selector = document.getElementById("selectorHistorialDocumentos");
+    const lista = document.getElementById("listaSeleccionHistorial");
+
+    if (!selector || !lista) return;
+
+    selector.style.display = "block";
+
+    if (!historial || historial.length === 0) {
+        lista.innerHTML = "<p>No hay productos guardados en el historial.</p>";
+        return;
+    }
+
+    lista.innerHTML = historial.map((producto, indice) => {
+
+        const nombre = escaparHTML(producto.nombre || "Producto sin nombre");
+        const modalidad = producto.modalidad || "USD";
+
+        const precioNormal = Number(producto.precioFinal) || 0;
+        const descuento = Number(producto.porcentajeDescuento) || 0;
+        const montoDescuento = Number(producto.montoDescuento) || 0;
+
+        const precioFinal = descuento > 0
+            ? Number(producto.precioConDescuento ?? precioNormal)
+            : precioNormal;
+
+        return `
+            <div style="
+                border:1px solid #d1d5db;
+                padding:12px;
+                border-radius:8px;
+                margin:10px 0;
+            ">
+
+                <label style="display:flex; gap:10px; align-items:flex-start;">
+
+                    <input
+                        type="checkbox"
+                        class="check-historial-documento"
+                        value="${indice}"
+                    >
+
+                    <span>
+                        <strong>${nombre}</strong>
+
+                        <br>
+                        <small>Modalidad: ${modalidad}</small>
+
+                        <br>
+                        Precio normal: ${formatoColones(precioNormal)}
+
+                        ${
+                            descuento > 0
+                            ? `
+                                <br>
+                                <span style="color:#187a45;">
+                                    Descuento: ${descuento}%
+                                    (${formatoColones(montoDescuento)})
+                                </span>
+
+                                <br>
+                                <strong style="color:#187a45;">
+                                    Precio final: ${formatoColones(precioFinal)}
+                                </strong>
+                            `
+                            : `
+                                <br>
+                                <strong>
+                                    Precio final: ${formatoColones(precioFinal)}
+                                </strong>
+                            `
+                        }
+
+                    </span>
+
+                </label>
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// ABRIR SELECTOR DEL HISTORIAL
+
+document.getElementById("btnAbrirHistorialDocumentos")
+    ?.addEventListener("click", mostrarSelectorHistorialDocumentos);
+
+
+// AGREGAR PRODUCTOS SELECCIONADOS AL DOCUMENTO
+
+document.getElementById("btnAgregarHistorialDocumento")
+    ?.addEventListener("click", async () => {
+
+        const seleccionados = document.querySelectorAll(
+            ".check-historial-documento:checked"
+        );
+
+        if (seleccionados.length === 0) {
+            alert("Seleccioná al menos un producto del historial.");
+            return;
+        }
+
+        for (const casilla of seleccionados) {
+
+            const producto = historial[Number(casilla.value)];
+
+            if (!producto) continue;
+
+            const precioNormal = Number(producto.precioFinal) || 0;
+            const descuento = Number(producto.porcentajeDescuento) || 0;
+            const montoDescuento = Number(producto.montoDescuento) || 0;
+
+            const precioFinal = descuento > 0
+                ? Number(producto.precioConDescuento ?? precioNormal)
+                : precioNormal;
+
+            let imagen = null;
+
+            try {
+                imagen = await obtenerImagenHistorial(producto.id);
+            } catch (error) {
+                console.error("Error al recuperar imagen:", error);
+            }
+
+            productosDocumento.push({
+                id: Date.now().toString() + Math.random().toString(16).slice(2),
+                nombre: producto.nombre,
+                modalidad: producto.modalidad || "USD",
+                precioUnitario: precioFinal,
+                precioNormal: precioNormal,
+                porcentajeDescuento: descuento,
+                montoDescuento: montoDescuento,
+                cantidad: 1,
+                imagen: imagen
+            });
+
+        }
+
+        mostrarProductosDocumento();
+
+        document.getElementById("selectorHistorialDocumentos").style.display = "none";
+
+        alert("Productos agregados al documento correctamente.");
+
+    });
 
