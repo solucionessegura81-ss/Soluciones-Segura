@@ -29,8 +29,8 @@ body {
 
 
 .logo img {
-    width: 180px;
-    max-width: 75%;
+    width: 380px;
+    max-width: 95%;
     height: auto;
     object-fit: contain;
     display: block;
@@ -38,9 +38,10 @@ body {
 }
 
 .logo p {
-    font-size: 13px;
-    margin-top: 12px;
+    font-size: 14px;
+    margin-top: 18px;
     color: #dce7f3;
+    text-align: center;
 }
 
 /* CONTENEDOR PRINCIPAL */
@@ -673,3 +674,11 @@ body {
     }
 }
 
+@media (max-width: 600px) {
+
+    .logo img {
+        width: 300px;
+        max-width: 95%;
+    }
+
+}
