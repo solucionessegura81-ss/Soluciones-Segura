@@ -3433,7 +3433,7 @@ function generarComprobanteVenta() {
 
 let estadoPago = "PENDIENTE";
 
-if (saldo === 0) {
+if (recibido >= total - 0.01) {
     estadoPago = "CANCELADO";
 } else if (recibido > 0) {
     estadoPago = "ABONO";
