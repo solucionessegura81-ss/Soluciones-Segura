@@ -1945,6 +1945,7 @@ const botonesNav = document.querySelectorAll(".nav-item");
 
 const secciones = {
     calculadora: document.getElementById("seccion-calculadora"),
+    recepcion: document.getElementById("seccion-recepcion"),
     historial: document.getElementById("seccion-historial"),
     documentos: document.getElementById("seccion-documentos"),
     configuracion: document.getElementById("seccion-configuracion")
@@ -1999,7 +2000,8 @@ const botonesModalidad = document.querySelectorAll(".btn-modalidad");
 const formulariosModalidad = {
     dolares: document.getElementById("formulario-dolares"),
     colones: document.getElementById("formulario-colones"),
-    usa: document.getElementById("formulario-usa")
+    usa: document.getElementById("formulario-usa"),
+    servicios: document.getElementById("formulario-servicios")
 };
 
 function cambiarModalidad(nombre) {
@@ -3314,26 +3316,74 @@ document.getElementById("btnCerrarDocumento")
         document.getElementById("modalDocumento").style.display = "none";
     });
 
-    // IMPRIMIR DOCUMENTO
+   // ==========================================
+// IMPRIMIR O GENERAR PDF SEGÚN DOCUMENTO
+// ==========================================
 
 document.getElementById("btnImprimirDocumento")
-    .addEventListener("click", () => {
-
-        const tituloOriginal = document.title;
+    .addEventListener("click", async () => {
 
         const contenido = document.getElementById("contenidoDocumento");
 
-        const coincidencia = contenido.innerText.match(/(COT|VEN)-\d+/);
-
-        if (coincidencia) {
-            document.title = "Soluciones-Segura-" + coincidencia[0];
+        if (!contenido || !contenido.innerText.trim()) {
+            alert("Primero debés generar un documento.");
+            return;
         }
+
+        const texto = contenido.innerText;
+
+        const coincidencia = texto.match(/(COT|VEN|SER)-\d+/);
+
+        if (!coincidencia) {
+            alert("No se encontró el número del documento.");
+            return;
+        }
+
+        // SERVICIOS TÉCNICOS: GENERAR PDF CON JSPDF
+
+        if (coincidencia[1] === "SER") {
+
+    const nombreCliente = texto.match(/Nombre:\s*([^\n]+)/);
+
+    const cliente = nombreCliente
+        ? nombreCliente[1].trim().replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_")
+        : "Cliente";
+
+    const tituloOriginal = document.title;
+
+    document.title =
+        "Soluciones-Segura-" + coincidencia[0] + "_" + cliente;
+
+    window.addEventListener("afterprint", () => {
+        document.title = tituloOriginal;
+    }, { once: true });
+
+    window.print();
+
+    return;
+}
+
+        // COTIZACIONES Y VENTAS: CONSERVAR IMPRESIÓN ACTUAL
+
+        const nombreCliente = texto.match(/Nombre:\s*([^\n]+)/);
+
+        const cliente = nombreCliente
+            ? nombreCliente[1].trim().replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_")
+            : "Cliente";
+
+        const nombreArchivo =
+            "Soluciones-Segura-" + coincidencia[0] + "_" + cliente;
+
+        const tituloOriginal = document.title;
+
+        document.title = nombreArchivo;
 
         window.addEventListener("afterprint", () => {
             document.title = tituloOriginal;
         }, { once: true });
 
         window.print();
+
     });
 
 
@@ -3994,11 +4044,887 @@ pdf.autoTable({
     }
 }
 
+// COMPARTIR COMPROBANTE DE SERVICIO POR WHATSAPP
+
+async function compartirServicioWhatsApp() {
+
+    try {
+
+        await generarPDFServicio(true);
+
+    } catch (error) {
+
+        console.error("Error al compartir comprobante de servicio:", error);
+
+        alert("No se pudo compartir el comprobante de servicio.");
+
+    }
+
+}
+
 // ACTIVAR BOTÓN DE COMPARTIR
 
 document.getElementById("btnCompartirDocumento")
-    .addEventListener("click", compartirDocumentoWhatsApp);
+    .addEventListener("click", () => {
 
+        const contenido = document.getElementById("contenidoDocumento");
+        const texto = contenido.innerText;
+
+        if (texto.includes("SER-")) {
+            compartirServicioWhatsApp();
+        } else {
+            compartirDocumentoWhatsApp();
+        }
+
+    });
+
+    // ACTIVAR GENERACIÓN DEL COMPROBANTE DE SERVICIO
+
+document.getElementById("btnGenerarComprobanteServicio")
+    ?.addEventListener("click", generarComprobanteServicio);
+
+// ACTIVAR BOTÓN HISTORIAL DE SERVICIOS
+
+document.getElementById("btnHistorialServicios")
+    ?.addEventListener("click", mostrarHistorialServicios);
+
+// ==========================================
+// GENERAR COMPROBANTE DE SERVICIO TÉCNICO
+// SOLUCIONES SEGURA
+// ==========================================
+
+function generarComprobanteServicio() {
+
+    // DATOS DEL CLIENTE
+
+    const nombre = document.getElementById("clienteServicio").value.trim();
+    const telefono = document.getElementById("telefonoServicio").value.trim();
+    const fechaRecepcion = document.getElementById("fechaServicio").value;
+
+    // VALIDAR DATOS DEL CLIENTE
+
+    if (!nombre || !telefono || !fechaRecepcion) {
+        alert("Completá el nombre, teléfono y fecha de recepción.");
+        return;
+    }
+
+    // DATOS ECONÓMICOS
+
+    const precio = Number(document.getElementById("precioServicioDocumento").value);
+    const descuento = Number(document.getElementById("descuentoServicioDocumento").value);
+    const nuevoAbono = Number(document.getElementById("recibidoServicioDocumento").value) || 0;
+
+    if (!Number.isFinite(precio) || precio <= 0) {
+        alert("Ingresá un precio válido.");
+        return;
+    }
+
+    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
+        alert("El descuento debe estar entre 0% y 100%.");
+        return;
+    }
+
+    if (!Number.isFinite(nuevoAbono) || nuevoAbono < 0) {
+        alert("Ingresá un monto de abono válido.");
+        return;
+    }
+
+    const montoDescuento = Math.round(precio * descuento / 100);
+    const total = precio - montoDescuento;
+
+    // RECUPERAR REGISTRO EXISTENTE
+
+    const historialServicios = obtenerHistorialServicios();
+
+    const servicioAnterior = numeroServicioEnEdicion
+        ? historialServicios.find(
+            item => item.numeroDocumento === numeroServicioEnEdicion
+        )
+        : null;
+
+    if (numeroServicioEnEdicion && !servicioAnterior) {
+        alert("No se encontró el servicio que se intenta actualizar.");
+        numeroServicioEnEdicion = null;
+        return;
+    }
+    // EXIGIR RECEPCIÓN PARA SERVICIOS NUEVOS
+
+    if (!servicioAnterior && !numeroRecepcionServicioSeleccionada) {
+        alert("Primero debés seleccionar una boleta de recepción.");
+        return;
+    }
+
+    // RECUPERAR PAGOS ANTERIORES
+
+    let pagos = servicioAnterior && Array.isArray(servicioAnterior.pagos)
+        ? [...servicioAnterior.pagos]
+        : [];
+
+    const recibidoAnterior = servicioAnterior
+        ? Number(servicioAnterior.recibido) || 0
+        : 0;
+
+    // COMPATIBILIDAD CON SERVICIOS ANTERIORES
+
+    if (servicioAnterior && pagos.length === 0 && recibidoAnterior > 0) {
+        pagos.push({
+            fecha: servicioAnterior.fechaRegistro || new Date().toISOString(),
+            monto: recibidoAnterior
+        });
+    }
+
+    // CALCULAR EL NUEVO ABONO Y EL ACUMULADO
+
+    if (recibidoAnterior > total) {
+        alert("El total del servicio no puede ser menor que los pagos ya recibidos.");
+        return;
+    }
+
+    const saldoAnterior = total - recibidoAnterior;
+
+    if (nuevoAbono > saldoAnterior) {
+        alert(
+            "El abono supera el saldo pendiente.\n\n" +
+            "Saldo disponible: " + formatoColones(saldoAnterior)
+        );
+        return;
+    }
+
+    const recibido = recibidoAnterior + nuevoAbono;
+    const saldo = total - recibido;
+
+    const estado = saldo === 0
+        ? "CANCELADO"
+        : recibido > 0
+            ? "ABONO"
+            : "PENDIENTE";
+
+    // REGISTRAR EL NUEVO MOVIMIENTO
+
+    if (nuevoAbono > 0) {
+        pagos.push({
+            fecha: new Date().toISOString(),
+            monto: nuevoAbono
+        });
+    }
+
+    // NÚMERO DEL COMPROBANTE
+
+    let consecutivo = Number(
+        localStorage.getItem("consecutivoServicio")
+    ) || 0;
+
+    let numeroDocumento;
+
+    if (servicioAnterior) {
+
+        numeroDocumento = servicioAnterior.numeroDocumento;
+
+    } else {
+
+        consecutivo++;
+
+        numeroDocumento = "SER-" + String(consecutivo).padStart(4, "0");
+
+    }
+
+    // FECHA DEL COMPROBANTE
+
+    const fechaTexto = new Date(
+        fechaRecepcion + "T12:00:00"
+    ).toLocaleDateString("es-CR");
+
+    // FUNCIÓN PARA LEER Y PROTEGER LOS DATOS
+
+    const valor = id => {
+
+        const elemento = document.getElementById(id);
+
+        if (!elemento) return "";
+
+        return escaparHTML(elemento.value.trim())
+            .replace(/\n/g, "<br>");
+
+    };
+
+    // CONSTRUIR COMPROBANTE
+
+    document.getElementById("contenidoDocumento").innerHTML = `
+
+        <div style="font-family:Arial,sans-serif;color:#222;">
+
+            <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
+
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+
+            <hr>
+
+            <h2 style="text-align:center;color:#173b67;">
+                COMPROBANTE DE SERVICIO TÉCNICO
+            </h2>
+
+            <p><strong>Número:</strong> ${numeroDocumento}</p>
+            <p><strong>Fecha de recepción:</strong> ${fechaTexto}</p>
+
+            <hr>
+
+            <h3>Datos del cliente</h3>
+
+            <p><strong>Nombre:</strong> ${escaparHTML(nombre)}</p>
+            <p><strong>Teléfono:</strong> ${escaparHTML(telefono || "No indicado")}</p>
+
+            <h3>Información del equipo</h3>
+
+            <p><strong>Tipo:</strong> ${valor("tipoEquipoServicio")}</p>
+            <p><strong>Marca:</strong> ${valor("marcaEquipoServicio")}</p>
+            <p><strong>Modelo:</strong> ${valor("modeloEquipoServicio")}</p>
+            <p><strong>Número de serie:</strong> ${valor("serieEquipoServicio")}</p>
+            <p><strong>Procesador:</strong> ${valor("procesadorEquipoServicio")}</p>
+            <p><strong>Memoria RAM:</strong> ${valor("ramEquipoServicio")}</p>
+            <p><strong>Almacenamiento:</strong> ${valor("almacenamientoEquipoServicio")}</p>
+            <p><strong>Sistema operativo:</strong> ${valor("sistemaEquipoServicio")}</p>
+
+            <hr>
+
+            <h3>Diagnóstico y recepción</h3>
+
+            <p><strong>Problema reportado:</strong><br>${valor("problemaReportadoServicio")}</p>
+            <p><strong>Diagnóstico técnico:</strong><br>${valor("diagnosticoTecnicoServicio")}</p>
+            <p><strong>Estado físico al recibir:</strong><br>${valor("estadoFisicoServicio")}</p>
+            <p><strong>Accesorios recibidos:</strong><br>${valor("accesoriosServicio")}</p>
+            <p><strong>Observaciones iniciales:</strong><br>${valor("observacionesInicialesServicio")}</p>
+
+            <hr>
+
+            <h3>Trabajo técnico realizado</h3>
+
+            <p><strong>Servicio realizado:</strong><br>${valor("servicioRealizado")}</p>
+            <p><strong>Descripción del trabajo:</strong><br>${valor("descripcionTrabajoServicio")}</p>
+            <p><strong>Componentes reemplazados:</strong><br>${valor("componentesReemplazadosServicio")}</p>
+            <p><strong>Resultado:</strong><br>${valor("resultadoTrabajoServicio")}</p>
+            <p><strong>Observaciones técnicas:</strong><br>${valor("observacionesTecnicasServicio")}</p>
+    
+                        <hr>
+
+            <h3>Información económica</h3>
+
+            <p><strong>Precio del servicio:</strong> ${formatoColones(precio)}</p>
+            <p><strong>Descuento (${descuento}%):</strong> -${formatoColones(montoDescuento)}</p>
+
+            <h2 style="text-align:right;color:#173b67;">
+                TOTAL: ${formatoColones(total)}
+            </h2>
+
+            <p><strong>Total recibido:</strong> ${formatoColones(recibido)}</p>
+            <p><strong>Saldo pendiente:</strong> ${formatoColones(saldo)}</p>
+
+            <h3 style="color:#173b67;">ESTADO: ${estado}</h3>
+
+            <h3>Historial de pagos</h3>
+
+            ${
+                pagos.length > 0
+                    ? pagos.map((pago, indice) => `
+                        <p>
+                            <strong>Pago ${indice + 1}:</strong>
+                            ${formatoColones(pago.monto)}
+                            - ${new Date(pago.fecha).toLocaleDateString("es-CR")}
+                        </p>
+                    `).join("")
+                    : "<p>No se han registrado pagos.</p>"
+            }
+
+            <p><strong>Garantía:</strong><br>${valor("garantiaServicioDocumento")}</p>
+        
+                        <hr>
+
+            <p style="text-align:center;font-size:12px;">
+                Este documento es un comprobante comercial interno.
+                No constituye una factura electrónica tributaria.
+            </p>
+
+        </div>
+    `;
+
+    // CONSTRUIR REGISTRO ACTUALIZADO
+
+    const nuevoServicio = {
+
+        numeroDocumento: numeroDocumento,
+
+        numeroRecepcion:
+            numeroRecepcionServicioSeleccionada ||
+            servicioAnterior?.numeroRecepcion ||
+            null,
+
+        fechaRegistro: servicioAnterior
+            ? servicioAnterior.fechaRegistro
+            : new Date().toISOString(),
+
+        cliente: nombre,
+        telefono: telefono,
+        fechaRecepcion: fechaRecepcion,
+
+        equipo: {
+            tipo: document.getElementById("tipoEquipoServicio").value,
+            marca: document.getElementById("marcaEquipoServicio").value,
+            modelo: document.getElementById("modeloEquipoServicio").value,
+            serie: document.getElementById("serieEquipoServicio").value,
+            procesador: document.getElementById("procesadorEquipoServicio").value,
+            ram: document.getElementById("ramEquipoServicio").value,
+            almacenamiento: document.getElementById("almacenamientoEquipoServicio").value,
+            sistema: document.getElementById("sistemaEquipoServicio").value
+        },
+
+        diagnostico: {
+            problema: document.getElementById("problemaReportadoServicio").value,
+            tecnico: document.getElementById("diagnosticoTecnicoServicio").value,
+            estadoFisico: document.getElementById("estadoFisicoServicio").value,
+            accesorios: document.getElementById("accesoriosServicio").value,
+            observaciones: document.getElementById("observacionesInicialesServicio").value
+        },
+
+        trabajo: {
+            servicio: document.getElementById("servicioRealizado").value,
+            nombre: document.getElementById("nombreServicio").value,
+            descripcion: document.getElementById("descripcionTrabajoServicio").value,
+            componentes: document.getElementById("componentesReemplazadosServicio").value,
+            resultado: document.getElementById("resultadoTrabajoServicio").value,
+            observaciones: document.getElementById("observacionesTecnicasServicio").value
+        },
+
+        precio: precio,
+        descuento: descuento,
+        total: total,
+        recibido: recibido,
+        saldo: saldo,
+        estado: estado,
+
+        garantia: document.getElementById("garantiaServicioDocumento").value,
+
+        pagos: pagos
+
+    };
+
+        // ACTUALIZAR O AGREGAR AL HISTORIAL
+
+    const indiceServicio = historialServicios.findIndex(
+        item => item.numeroDocumento === numeroDocumento
+    );
+
+    if (indiceServicio >= 0) {
+
+        historialServicios[indiceServicio] = nuevoServicio;
+
+    } else {
+
+        historialServicios.push(nuevoServicio);
+
+    }
+
+    guardarHistorialServicios(historialServicios);
+
+    // GUARDAR CONSECUTIVO SOLO SI ES UN SERVICIO NUEVO
+
+    if (!servicioAnterior) {
+
+        localStorage.setItem("consecutivoServicio", consecutivo);
+
+    }
+
+    // LIMPIAR MODO DE EDICIÓN
+
+    numeroServicioEnEdicion = null;
+
+    // MOSTRAR DOCUMENTO
+
+    document.getElementById("modalDocumento").style.display = "block";
+
+}
+
+// ==========================================
+// GENERADOR PDF DE SERVICIOS TÉCNICOS
+// SOLUCIONES SEGURA
+// ==========================================
+
+async function generarPDFServicio(compartir = false) {
+
+    const contenido = document.getElementById("contenidoDocumento");
+
+    if (!contenido || !contenido.innerText.trim()) {
+        alert("Primero debés generar el comprobante de servicio.");
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se encuentra cargada la librería jsPDF.");
+        return;
+    }
+
+    const texto = contenido.innerText;
+
+    const coincidencia = texto.match(/SER-\d+/);
+
+    if (!coincidencia) {
+        alert("No se encontró el consecutivo del servicio.");
+        return;
+    }
+
+    const numeroDocumento = coincidencia[0];
+
+    const nombreCliente = document
+        .getElementById("clienteServicio").value.trim();
+
+    if (!nombreCliente) {
+        alert("No se encontró el nombre del cliente.");
+        return;
+    }
+
+    const limpiarNombre = nombreCliente
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+
+    const nombreArchivo =
+        "Soluciones-Segura-" +
+        numeroDocumento + "_" +
+        (limpiarNombre || "Cliente") +
+        ".pdf";
+
+    const valor = id => {
+        const campo = document.getElementById(id);
+        return campo ? campo.value.trim() : "";
+    };
+
+    // RECUPERAR LOS DATOS ECONÓMICOS GUARDADOS
+
+const historialServicios = obtenerHistorialServicios();
+
+const servicioGuardado = historialServicios.find(
+    servicio => servicio.numeroDocumento === numeroDocumento
+);
+
+if (!servicioGuardado) {
+    alert("No se encontró el servicio guardado para generar el PDF.");
+    return;
+}
+
+const precio = Number(servicioGuardado.precio) || 0;
+const descuento = Number(servicioGuardado.descuento) || 0;
+const montoDescuento = Math.round(precio * descuento / 100);
+
+const total = Number(servicioGuardado.total) || 0;
+const recibido = Number(servicioGuardado.recibido) || 0;
+const saldo = Number(servicioGuardado.saldo) || 0;
+const estado = servicioGuardado.estado || "PENDIENTE";
+
+    const moneda = cantidad =>
+        "₡" + Number(cantidad).toLocaleString("es-CR");
+
+    try {
+
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+
+        // CARGAR FUENTE UNICODE
+
+        const respuestaFuente = await fetch("./DejaVuSans.ttf");
+
+        if (!respuestaFuente.ok) {
+            throw new Error("No se pudo cargar DejaVuSans.ttf");
+        }
+
+        const buffer = await respuestaFuente.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+
+        let base64 = "";
+
+        for (let i = 0; i < bytes.length; i++) {
+            base64 += String.fromCharCode(bytes[i]);
+        }
+
+        pdf.addFileToVFS("DejaVuSans.ttf", btoa(base64));
+        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
+        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+
+        const ancho = pdf.internal.pageSize.getWidth();
+        const margen = 15;
+        const anchoUtil = ancho - margen * 2;
+
+        const azul = [23, 59, 103];
+        const gris = [80, 80, 80];
+        const claro = [235, 241, 248];
+
+        let y = 20;
+
+        // ENCABEZADO
+
+        pdf.setFillColor(...azul);
+        pdf.rect(0, 0, ancho, 35, "F");
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(19);
+        pdf.setTextColor(255, 255, 255);
+        pdf.text("SOLUCIONES SEGURA", margen, 15);
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(8);
+        pdf.text(
+            "Mantenimiento confiable y tecnología al mejor precio",
+            margen,
+            23
+        );
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(12);
+        pdf.text("SERVICIO TÉCNICO", ancho - margen, 14, {
+            align: "right"
+        });
+
+        pdf.setFontSize(10);
+        pdf.text(numeroDocumento, ancho - margen, 23, {
+            align: "right"
+        });
+
+        y = 45;
+
+        // INFORMACIÓN DEL CLIENTE
+
+        const encabezado = (titulo, posicion) => {
+            pdf.setFillColor(...claro);
+            pdf.rect(margen, posicion - 5, anchoUtil, 8, "F");
+
+            pdf.setFont("DejaVuSans", "bold");
+            pdf.setFontSize(10);
+            pdf.setTextColor(...azul);
+            pdf.text(titulo, margen + 2, posicion);
+        };
+
+        encabezado("INFORMACIÓN DEL CLIENTE", y);
+        y += 10;
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(9);
+        pdf.setTextColor(...gris);
+
+        pdf.text("Cliente: " + nombreCliente, margen, y);
+        pdf.text("Teléfono: " + (valor("telefonoServicio") || "No indicado"),
+            ancho / 2, y);
+
+        y += 7;
+
+        const fecha = valor("fechaServicio")
+            ? new Date(valor("fechaServicio") + "T12:00:00").toLocaleDateString("es-CR")
+            : new Date().toLocaleDateString("es-CR");
+
+        pdf.text("Fecha de recepción: " + fecha, margen, y);
+        pdf.text("Estado: " + estado, ancho / 2, y);
+
+        y += 12;
+
+        // INFORMACIÓN DEL EQUIPO
+
+        encabezado("INFORMACIÓN DEL EQUIPO", y);
+        y += 5;
+
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            theme: "grid",
+            head: [["Característica", "Información", "Característica", "Información"]],
+            body: [
+                ["Tipo", valor("tipoEquipoServicio"), "Marca", valor("marcaEquipoServicio")],
+                ["Modelo", valor("modeloEquipoServicio"), "Serie", valor("serieEquipoServicio")],
+                ["Procesador", valor("procesadorEquipoServicio"), "RAM", valor("ramEquipoServicio")],
+                ["Almacenamiento", valor("almacenamientoEquipoServicio"), "Sistema operativo", valor("sistemaEquipoServicio")]
+            ],
+            styles: {
+                font: "DejaVuSans",
+                fontSize: 7.5,
+                cellPadding: 2,
+                overflow: "linebreak"
+            },
+            headStyles: {
+                fillColor: azul,
+                textColor: [255, 255, 255],
+                fontStyle: "bold"
+            },
+            columnStyles: {
+                0: { cellWidth: 27, fontStyle: "bold" },
+                1: { cellWidth: 60 },
+                2: { cellWidth: 27, fontStyle: "bold" },
+                3: { cellWidth: "auto" }
+            }
+        });
+
+        y = pdf.lastAutoTable.finalY + 10;
+
+        // DIAGNÓSTICO Y RECEPCIÓN
+
+        encabezado("DIAGNÓSTICO Y RECEPCIÓN", y);
+        y += 8;
+
+        const diagnosticos = [
+            ["Problema reportado", valor("problemaReportadoServicio")],
+            ["Diagnóstico técnico", valor("diagnosticoTecnicoServicio")],
+            ["Estado físico", valor("estadoFisicoServicio")],
+            ["Accesorios recibidos", valor("accesoriosServicio")],
+            ["Observaciones iniciales", valor("observacionesInicialesServicio")]
+        ];
+
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            body: diagnosticos,
+            theme: "grid",
+            styles: {
+                font: "DejaVuSans",
+                fontSize: 8,
+                cellPadding: 2.5,
+                overflow: "linebreak"
+            },
+            columnStyles: {
+                0: { cellWidth: 48, fontStyle: "bold", fillColor: claro },
+                1: { cellWidth: "auto" }
+            }
+        });
+
+        y = pdf.lastAutoTable.finalY + 10;
+
+        // TRABAJO TÉCNICO
+
+        encabezado("TRABAJO TÉCNICO REALIZADO", y);
+        y += 8;
+
+        const trabajos = [
+            ["Servicio realizado", valor("servicioRealizado")],
+            ["Descripción del trabajo", valor("descripcionTrabajoServicio")],
+            ["Componentes reemplazados", valor("componentesReemplazadosServicio")],
+            ["Resultado", valor("resultadoTrabajoServicio")],
+            ["Observaciones técnicas", valor("observacionesTecnicasServicio")]
+        ];
+
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            body: trabajos,
+            theme: "grid",
+            styles: {
+                font: "DejaVuSans",
+                fontSize: 8,
+                cellPadding: 2.5,
+                overflow: "linebreak"
+            },
+            columnStyles: {
+                0: { cellWidth: 48, fontStyle: "bold", fillColor: claro },
+                1: { cellWidth: "auto" }
+            }
+        });
+
+        y = pdf.lastAutoTable.finalY + 10;
+
+        // RESUMEN ECONÓMICO
+
+        if (y > 235) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        encabezado("RESUMEN ECONÓMICO", y);
+        y += 10;
+
+        const filasEconomicas = [
+            ["Precio del servicio", moneda(precio)],
+            ["Descuento (" + descuento + "%)", "-" + moneda(montoDescuento)],
+            ["TOTAL", moneda(total)],
+            ["Monto recibido", moneda(recibido)],
+            ["Saldo pendiente", moneda(saldo)],
+            ["Estado del pago", estado]
+        ];
+
+        pdf.autoTable({
+            startY: y,
+            margin: { left: ancho / 2, right: margen },
+            body: filasEconomicas,
+            theme: "grid",
+            styles: {
+                font: "DejaVuSans",
+                fontSize: 9,
+                cellPadding: 3
+            },
+            columnStyles: {
+                0: { cellWidth: 48 },
+                1: { cellWidth: "auto", halign: "right" }
+            },
+            didParseCell: function(data) {
+                if (data.row.index === 2) {
+                    data.cell.styles.fillColor = azul;
+                    data.cell.styles.textColor = [255, 255, 255];
+                    data.cell.styles.fontStyle = "bold";
+                }
+            }
+        });
+
+        y = pdf.lastAutoTable.finalY + 10;
+
+// HISTORIAL DE PAGOS
+
+if (y > 235) {
+    pdf.addPage();
+    y = 20;
+}
+
+encabezado("HISTORIAL DE PAGOS", y);
+y += 5;
+
+const pagosPDF = Array.isArray(servicioGuardado.pagos)
+    ? servicioGuardado.pagos
+    : [];
+
+const filasPagos = pagosPDF.length > 0
+    ? pagosPDF.map((pago, indice) => [
+        "Pago " + (indice + 1),
+        pago.fecha
+            ? new Date(pago.fecha).toLocaleDateString("es-CR")
+            : "Sin fecha",
+        moneda(pago.monto)
+    ])
+    : [["Sin pagos registrados", "-", "-"]];
+
+pdf.autoTable({
+    startY: y,
+    margin: {
+        left: margen,
+        right: margen
+    },
+    head: [["Movimiento", "Fecha", "Monto"]],
+    body: filasPagos,
+    theme: "grid",
+    styles: {
+        font: "DejaVuSans",
+        fontSize: 8,
+        cellPadding: 3
+    },
+    headStyles: {
+        fillColor: azul,
+        textColor: [255, 255, 255],
+        fontStyle: "bold"
+    },
+    columnStyles: {
+        0: { cellWidth: 55 },
+        1: { cellWidth: 55 },
+        2: { cellWidth: "auto", halign: "right" }
+    }
+});
+
+y = pdf.lastAutoTable.finalY + 10;
+
+        // GARANTÍA Y FIRMAS
+
+        if (y > 255) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        encabezado("GARANTÍA Y CONDICIONES", y);
+        y += 10;
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(9);
+        pdf.setTextColor(...gris);
+
+        const garantia = pdf.splitTextToSize(
+            valor("garantiaServicioDocumento") || "No especificada",
+            anchoUtil
+        );
+
+        pdf.text(garantia, margen, y);
+
+        y += garantia.length * 5 + 18;
+
+        pdf.setDrawColor(120, 120, 120);
+
+        pdf.line(margen, y, margen + 65, y);
+        pdf.line(ancho - margen - 65, y, ancho - margen, y);
+
+        pdf.setFontSize(8);
+        pdf.text("Firma del cliente", margen + 32, y + 5, {
+            align: "center"
+        });
+
+        pdf.text("Firma del técnico", ancho - margen - 32, y + 5, {
+            align: "center"
+        });
+
+        // PIE DE PÁGINA
+
+        pdf.setFontSize(7);
+        pdf.setTextColor(100, 100, 100);
+
+        pdf.text(
+            "Comprobante comercial interno. No constituye una factura electrónica tributaria.",
+            ancho / 2,
+            285,
+            { align: "center" }
+        );
+
+       // PREPARAR ARCHIVO PDF
+
+const archivoPDF = pdf.output("blob");
+
+const archivo = new File(
+    [archivoPDF],
+    nombreArchivo,
+    { type: "application/pdf" }
+);
+
+// COMPARTIR POR WHATSAPP
+
+if (
+    compartir &&
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare({ files: [archivo] })
+) {
+
+    await navigator.share({
+        files: [archivo],
+        title: "Comprobante de servicio técnico",
+        text: "Adjunto el comprobante de servicio técnico de Soluciones Segura."
+    });
+
+} else {
+
+    // DESCARGAR PDF
+
+    pdf.save(nombreArchivo);
+
+    if (compartir) {
+        alert(
+            "El PDF se descargó. Podés adjuntarlo manualmente en WhatsApp."
+        );
+    } else {
+        alert("El comprobante PDF se descargó correctamente.");
+    }
+}
+
+} catch (error) {
+
+        if (error.name !== "AbortError") {
+            console.error("Error al generar o compartir PDF:", error);
+
+            alert(
+                "No se pudo generar o compartir el PDF. Revisá la consola para más detalles."
+            );
+        }
+    }
+}
 
 // ==========================================
 // AGREGAR PRODUCTOS DESDE EL HISTORIAL
@@ -4154,3 +5080,1345 @@ document.getElementById("btnAgregarHistorialDocumento")
 
     });
 
+// ==========================================
+// CÁLCULO DE SERVICIOS TÉCNICOS
+// ==========================================
+
+function calcularPrecioServicio() {
+
+    const nombre = document.getElementById("nombreServicio").value.trim();
+
+const precio = Number(
+    document.getElementById("precioServicioDocumento").value
+);
+
+const descuento = Number(
+    document.getElementById("descuentoServicioDocumento").value
+);
+
+const resultado = document.getElementById("resultadoServicio");
+
+    if (!nombre) {
+        alert("Ingresá el nombre del servicio.");
+        return;
+    }
+
+    if (!Number.isFinite(precio) || precio <= 0) {
+        alert("Ingresá un precio válido para el servicio.");
+        return;
+    }
+
+    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
+        alert("El descuento debe estar entre 0% y 100%.");
+        return;
+    }
+
+    const montoDescuento = precio * (descuento / 100);
+
+    const total = precio - montoDescuento;
+
+    resultado.innerHTML = `
+        <h3>Resultado del servicio</h3>
+
+        <p><strong>Servicio:</strong> ${escaparHTML(nombre)}</p>
+
+        <p>Precio del servicio: ${formatoColones(precio)}</p>
+
+        <p>Descuento (${descuento}%): ${formatoColones(montoDescuento)}</p>
+
+        <hr>
+
+        <h3>Total a cobrar: ${formatoColones(total)}</h3>
+    `;
+
+}
+
+// ACTIVAR BOTÓN DE CÁLCULO
+
+document.getElementById("btnCalcularServicio")
+    ?.addEventListener("click", calcularPrecioServicio);
+
+// ==========================================
+// CÁLCULO ECONÓMICO DEL COMPROBANTE DE SERVICIO
+// ==========================================
+
+function calcularTotalServicioDocumento() {
+
+    const precio = Number(
+        document.getElementById("precioServicioDocumento").value
+    );
+
+    const descuento = Number(
+        document.getElementById("descuentoServicioDocumento").value
+    );
+
+    const recibido = Number(
+        document.getElementById("recibidoServicioDocumento").value
+    );
+
+    if (!Number.isFinite(precio) || precio <= 0) {
+        alert("Ingresá un precio válido para el servicio.");
+        return;
+    }
+
+    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
+        alert("El descuento debe estar entre 0% y 100%.");
+        return;
+    }
+
+    if (!Number.isFinite(recibido) || recibido < 0) {
+        alert("Ingresá un monto recibido válido.");
+        return;
+    }
+
+    const montoDescuento = Math.round(precio * descuento / 100);
+
+    const total = precio - montoDescuento;
+
+    if (recibido > total) {
+        alert("El monto recibido no puede ser mayor que el total del servicio.");
+        return;
+    }
+
+    const saldo = total - recibido;
+
+    let estado = "PENDIENTE";
+
+    if (saldo === 0) {
+        estado = "CANCELADO";
+    } else if (recibido > 0) {
+        estado = "ABONO";
+    }
+
+    document.getElementById("totalServicioDocumento").value = total;
+
+    document.getElementById("saldoServicioDocumento").value = saldo;
+
+    document.getElementById("estadoServicioDocumento").value = estado;
+
+}
+
+// ACTIVAR BOTÓN DE CÁLCULO ECONÓMICO
+
+document.getElementById("btnCalcularTotalServicioDocumento")
+    ?.addEventListener("click", calcularTotalServicioDocumento);
+
+
+// ==========================================
+// HISTORIAL DE SERVICIOS TÉCNICOS
+// ==========================================
+
+function obtenerHistorialServicios() {
+
+    return JSON.parse(
+        localStorage.getItem("historialServiciosTecnicos")
+    ) || [];
+
+}
+
+
+// GUARDAR HISTORIAL DE SERVICIOS
+
+function guardarHistorialServicios(historial) {
+
+    localStorage.setItem(
+        "historialServiciosTecnicos",
+        JSON.stringify(historial)
+    );
+
+}
+
+// ==========================================
+// MOSTRAR HISTORIAL DE SERVICIOS
+// ==========================================
+
+function mostrarHistorialServicios() {
+
+    const historial = obtenerHistorialServicios();
+
+    if (historial.length === 0) {
+        alert("Todavía no hay servicios técnicos registrados.");
+        return;
+    }
+
+    let contenido = `
+        <div style="padding:15px;">
+
+            <h2>HISTORIAL DE SERVICIOS TÉCNICOS</h2>
+
+            <input
+                type="text"
+                id="buscarServicioHistorial"
+                placeholder="Buscar por número SER o nombre del cliente..."
+                style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
+            >
+
+            <div id="listaHistorialServicios">
+    `;
+
+    historial.slice().reverse().forEach(servicio => {
+
+        contenido += `
+            <div style="
+                border:1px solid #ccc;
+                padding:12px;
+                border-radius:8px;
+                margin-bottom:10px;
+            ">
+
+                <strong>${escaparHTML(servicio.numeroDocumento || "")}</strong>
+
+                <p>Cliente: ${escaparHTML(servicio.cliente || "")}</p>
+
+                <p>Fecha: ${escaparHTML(servicio.fechaRecepcion || "No indicada")}</p>
+
+                <p>Total: ${formatoColones(servicio.total || 0)}</p>
+
+                <p>Recibido: ${formatoColones(servicio.recibido || 0)}</p>
+
+                <p>Saldo: ${formatoColones(servicio.saldo || 0)}</p>
+
+                <strong>Estado: ${escaparHTML(servicio.estado || "PENDIENTE")}</strong>
+
+                <br><br>
+
+                <button
+                    type="button"
+                    onclick="recuperarServicio('${servicio.numeroDocumento}')"
+                    class="btn-calcular"
+                >
+                    RECUPERAR SERVICIO
+                </button>
+
+            </div>
+        `;
+    });
+
+    contenido += `
+            </div>
+        </div>
+    `;
+
+    const modal = document.getElementById("modalDocumento");
+
+    document.getElementById("contenidoDocumento").innerHTML = contenido;
+
+    modal.style.display = "block";
+
+    // BUSCADOR DEL HISTORIAL
+
+    document.getElementById("buscarServicioHistorial")
+        .addEventListener("input", function() {
+
+            const busqueda = this.value.toLowerCase().trim();
+
+            document.querySelectorAll("#listaHistorialServicios > div")
+                .forEach(elemento => {
+
+                    elemento.style.display =
+                        elemento.innerText.toLowerCase().includes(busqueda)
+                            ? "block"
+                            : "none";
+
+                });
+
+        });
+
+}
+
+// ==========================================
+// RECUPERAR DATOS DE UN SERVICIO ANTERIOR
+// ==========================================
+
+function recuperarServicio(numeroDocumento) {
+
+    const historial = obtenerHistorialServicios();
+
+    const servicio = historial.find(
+        item => item.numeroDocumento === numeroDocumento
+    );
+
+    if (!servicio) {
+        alert("No se encontró el servicio solicitado.");
+        return;
+    // CERRAR EL HISTORIAL Y VOLVER A SERVICIOS TÉCNICOS
+
+const modal = document.getElementById("modalDocumento");
+
+if (modal) {
+    modal.style.display = "none";
+}
+
+// MOSTRAR LA MODALIDAD DE SERVICIOS TÉCNICOS
+
+cambiarSeccion("calculadora");
+cambiarModalidad("servicios");
+
+// DESPLAZARSE HASTA EL FORMULARIO
+
+document.getElementById("formulario-servicios")
+    .scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    }
+
+// IDENTIFICAR EL SERVICIO QUE SE ESTÁ RECUPERANDO
+
+numeroServicioEnEdicion = servicio.numeroDocumento;
+console.log("SERVICIO RECUPERADO:", numeroServicioEnEdicion);
+
+// RECUPERAR BOLETA DE RECEPCIÓN VINCULADA
+
+numeroRecepcionServicioSeleccionada =
+    servicio.numeroRecepcion || null;
+
+document.getElementById("recepcionSeleccionadaServicio").textContent =
+    numeroRecepcionServicioSeleccionada
+        ? "Boleta vinculada: " + numeroRecepcionServicioSeleccionada
+        : "Este servicio no tiene una boleta de recepción vinculada.";
+
+    // DATOS DEL CLIENTE
+
+    document.getElementById("clienteServicio").value = servicio.cliente || "";
+    document.getElementById("telefonoServicio").value = servicio.telefono || "";
+    document.getElementById("fechaServicio").value = servicio.fechaRecepcion || "";
+
+    // DATOS DEL EQUIPO
+
+    document.getElementById("tipoEquipoServicio").value = servicio.equipo?.tipo || "";
+    document.getElementById("marcaEquipoServicio").value = servicio.equipo?.marca || "";
+    document.getElementById("modeloEquipoServicio").value = servicio.equipo?.modelo || "";
+    document.getElementById("serieEquipoServicio").value = servicio.equipo?.serie || "";
+    document.getElementById("procesadorEquipoServicio").value = servicio.equipo?.procesador || "";
+    document.getElementById("ramEquipoServicio").value = servicio.equipo?.ram || "";
+    document.getElementById("almacenamientoEquipoServicio").value = servicio.equipo?.almacenamiento || "";
+    document.getElementById("sistemaEquipoServicio").value = servicio.equipo?.sistema || "";
+
+    // DIAGNÓSTICO
+
+    document.getElementById("problemaReportadoServicio").value = servicio.diagnostico?.problema || "";
+    document.getElementById("diagnosticoTecnicoServicio").value = servicio.diagnostico?.tecnico || "";
+    document.getElementById("estadoFisicoServicio").value = servicio.diagnostico?.estadoFisico || "";
+    document.getElementById("accesoriosServicio").value = servicio.diagnostico?.accesorios || "";
+    document.getElementById("observacionesInicialesServicio").value = servicio.diagnostico?.observaciones || "";
+
+    // TRABAJO TÉCNICO
+
+    document.getElementById("servicioRealizado").value = servicio.trabajo?.servicio || "";
+    document.getElementById("nombreServicio").value = servicio.trabajo?.nombre || "";
+    document.getElementById("descripcionTrabajoServicio").value = servicio.trabajo?.descripcion || "";
+    document.getElementById("componentesReemplazadosServicio").value = servicio.trabajo?.componentes || "";
+    document.getElementById("resultadoTrabajoServicio").value = servicio.trabajo?.resultado || "";
+    document.getElementById("observacionesTecnicasServicio").value = servicio.trabajo?.observaciones || "";
+
+    // RECUPERAR DATOS ECONÓMICOS DEL SERVICIO
+
+document.getElementById("precioServicioDocumento").value =
+    servicio.precio ?? 0;
+
+document.getElementById("descuentoServicioDocumento").value =
+    servicio.descuento ?? 0;
+
+// EL NUEVO ABONO SIEMPRE INICIA EN CERO
+
+document.getElementById("recibidoServicioDocumento").value = 0;
+}
+
+// ==========================================
+// MÓDULO DE RECEPCIÓN DE EQUIPOS
+// SOLUCIONES SEGURA
+// ==========================================
+
+// OBTENER HISTORIAL DE RECEPCIONES
+
+function obtenerHistorialRecepciones() {
+
+    return JSON.parse(
+        localStorage.getItem("historialRecepciones") || "[]"
+    );
+
+}
+
+
+// GUARDAR HISTORIAL DE RECEPCIONES
+
+function guardarHistorialRecepciones(historial) {
+
+    localStorage.setItem(
+        "historialRecepciones",
+        JSON.stringify(historial)
+    );
+
+}
+
+
+// GENERAR NÚMERO CONSECUTIVO REC
+
+function generarNumeroRecepcion() {
+
+    let consecutivo = Number(
+        localStorage.getItem("consecutivoRecepcion")
+    ) || 0;
+
+    consecutivo++;
+
+    localStorage.setItem(
+        "consecutivoRecepcion",
+        consecutivo
+    );
+
+    return "REC-" + String(consecutivo).padStart(4, "0");
+
+}
+
+
+// GUARDAR UNA RECEPCIÓN
+
+function guardarRecepcion() {
+
+    const cliente = document.getElementById("clienteRecepcion").value.trim();
+    const telefono = document.getElementById("telefonoRecepcion").value.trim();
+    const tipoEquipo = document.getElementById("tipoEquipoRecepcion").value;
+    const problema = document.getElementById("problemaRecepcion").value.trim();
+
+    if (!cliente || !telefono || !tipoEquipo || !problema) {
+
+        alert("Completá el nombre del cliente, teléfono, tipo de equipo y problema reportado.");
+
+        return;
+
+    }
+
+    const numeroDocumento = generarNumeroRecepcion();
+
+    const recepcion = {
+
+        numeroDocumento: numeroDocumento,
+
+        fechaRegistro: new Date().toISOString(),
+
+        cliente: cliente,
+
+        telefono: telefono,
+
+        direccion: document.getElementById("direccionRecepcion").value.trim(),
+
+        correo: document.getElementById("correoRecepcion").value.trim(),
+
+        fechaRecepcion: document.getElementById("fechaRecepcion").value,
+
+        equipo: {
+
+            tipo: tipoEquipo,
+
+            marca: document.getElementById("marcaRecepcion").value.trim(),
+
+            modelo: document.getElementById("modeloRecepcion").value.trim(),
+
+            serie: document.getElementById("serieRecepcion").value.trim(),
+
+            procesador: document.getElementById("procesadorRecepcion").value.trim(),
+
+            ram: document.getElementById("ramRecepcion").value.trim(),
+
+            almacenamiento: document.getElementById("almacenamientoRecepcion").value.trim(),
+
+            sistema: document.getElementById("sistemaRecepcion").value.trim()
+
+        },
+
+        estadoFisico: document.getElementById("estadoFisicoRecepcion").value.trim(),
+
+        accesorios: document.getElementById("accesoriosRecepcion").value.trim(),
+
+        problema: problema,
+
+        observaciones: document.getElementById("observacionesRecepcion").value.trim(),
+
+        estado: document.getElementById("estadoRecepcion").value
+
+    };
+
+    const historial = obtenerHistorialRecepciones();
+
+    historial.push(recepcion);
+
+    guardarHistorialRecepciones(historial);
+
+    localStorage.setItem(
+    "ultimaRecepcionGuardada",
+    numeroDocumento
+);
+
+    alert(
+        "Recepción guardada correctamente.\n\nNúmero de recepción: " +
+        numeroDocumento
+    );
+
+    limpiarFormularioRecepcion();
+
+}
+
+
+// LIMPIAR FORMULARIO
+
+function limpiarFormularioRecepcion() {
+
+    const campos = [
+
+        "clienteRecepcion",
+        "telefonoRecepcion",
+        "direccionRecepcion",
+        "correoRecepcion",
+        "fechaRecepcion",
+        "tipoEquipoRecepcion",
+        "marcaRecepcion",
+        "modeloRecepcion",
+        "serieRecepcion",
+        "procesadorRecepcion",
+        "ramRecepcion",
+        "almacenamientoRecepcion",
+        "sistemaRecepcion",
+        "estadoFisicoRecepcion",
+        "accesoriosRecepcion",
+        "problemaRecepcion",
+        "observacionesRecepcion"
+
+    ];
+
+    campos.forEach(id => {
+
+        document.getElementById(id).value = "";
+
+    });
+
+    document.getElementById("estadoRecepcion").value = "RECIBIDO";
+
+}
+
+
+// ACTIVAR BOTÓN GUARDAR RECEPCIÓN
+
+document.getElementById("btnGuardarRecepcion")
+    ?.addEventListener("click", guardarRecepcion);
+
+// ==========================================
+// BOLETA PDF DE RECEPCIÓN
+// SOLUCIONES SEGURA
+// ==========================================
+
+async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
+
+    if (!numeroSeleccionado) {
+        alert("Seleccioná una recepción del historial.");
+        return;
+    }
+
+    const historial = obtenerHistorialRecepciones();
+
+    const recepcion = historial.find(
+        item => item.numeroDocumento === numeroSeleccionado
+    );
+
+    if (!recepcion) {
+        alert("No se encontró la recepción seleccionada.");
+        return;
+    }
+
+    const numero = recepcion.numeroDocumento;
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se encuentra cargada la librería PDF.");
+        return;
+    }
+
+    try {
+
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+
+        // CARGAR FUENTE UNICODE
+
+        const respuestaFuente = await fetch("./DejaVuSans.ttf");
+
+        if (!respuestaFuente.ok) {
+            throw new Error("No se pudo cargar la fuente.");
+        }
+
+        const buffer = await respuestaFuente.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+
+        let base64 = "";
+
+        for (let i = 0; i < bytes.length; i++) {
+            base64 += String.fromCharCode(bytes[i]);
+        }
+
+        pdf.addFileToVFS("DejaVuSans.ttf", btoa(base64));
+        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
+        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+
+        const ancho = pdf.internal.pageSize.getWidth();
+        const margen = 15;
+        const anchoUtil = ancho - margen * 2;
+
+        const azul = [23, 59, 103];
+        const gris = [75, 75, 75];
+        const claro = [235, 241, 248];
+
+        let y = 15;
+
+        // ENCABEZADO
+
+        pdf.setFillColor(...azul);
+        pdf.rect(0, 0, ancho, 37, "F");
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(19);
+        pdf.setTextColor(255, 255, 255);
+
+        pdf.text("SOLUCIONES SEGURA", margen, 15);
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(8);
+
+        pdf.text(
+            "Mantenimiento confiable y tecnología al mejor precio",
+            margen,
+            23
+        );
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(13);
+
+        pdf.text("BOLETA DE RECEPCIÓN", ancho - margen, 15, {
+            align: "right"
+        });
+
+        pdf.setFontSize(11);
+
+        pdf.text(numero, ancho - margen, 24, {
+            align: "right"
+        });
+
+        y = 47;
+
+        // FUNCIÓN PARA ENCABEZADOS
+
+        function encabezado(titulo) {
+
+            pdf.setFillColor(...claro);
+            pdf.rect(margen, y - 5, anchoUtil, 8, "F");
+
+            pdf.setFont("DejaVuSans", "bold");
+            pdf.setFontSize(10);
+            pdf.setTextColor(...azul);
+
+            pdf.text(titulo, margen + 2, y);
+
+            y += 7;
+        }
+
+        // FUNCIÓN PARA TABLAS
+
+        function tabla(filas) {
+
+            pdf.autoTable({
+
+                startY: y,
+
+                margin: {
+                    left: margen,
+                    right: margen
+                },
+
+                theme: "grid",
+
+                body: filas,
+
+                styles: {
+                    font: "DejaVuSans",
+                    fontSize: 8,
+                    cellPadding: 2.5,
+                    overflow: "linebreak",
+                    textColor: gris
+                },
+
+                columnStyles: {
+                    0: {
+                        cellWidth: 45,
+                        fontStyle: "bold",
+                        fillColor: claro
+                    },
+
+                    1: {
+                        cellWidth: "auto"
+                    }
+                }
+
+            });
+
+            y = pdf.lastAutoTable.finalY + 8;
+        }
+
+        // INFORMACIÓN DEL CLIENTE
+
+        encabezado("INFORMACIÓN DEL CLIENTE");
+
+        tabla([
+
+            ["Nombre completo", recepcion.cliente],
+            ["Teléfono", recepcion.telefono],
+            ["Dirección", recepcion.direccion || "No indicada"],
+            ["Correo electrónico", recepcion.correo || "No indicado"],
+            [
+                "Fecha de recepción",
+                recepcion.fechaRecepcion
+                    ? new Date(
+                        recepcion.fechaRecepcion + "T12:00:00"
+                    ).toLocaleDateString("es-CR")
+                    : "No indicada"
+            ]
+
+        ]);
+
+        // INFORMACIÓN DEL EQUIPO
+
+        encabezado("INFORMACIÓN DEL EQUIPO");
+
+        tabla([
+
+            ["Tipo de equipo", recepcion.equipo.tipo],
+            ["Marca", recepcion.equipo.marca || "No indicada"],
+            ["Modelo", recepcion.equipo.modelo || "No indicado"],
+            ["Número de serie", recepcion.equipo.serie || "No indicado"],
+            ["Procesador", recepcion.equipo.procesador || "No indicado"],
+            ["Memoria RAM", recepcion.equipo.ram || "No indicada"],
+            ["Almacenamiento", recepcion.equipo.almacenamiento || "No indicado"],
+            ["Sistema operativo", recepcion.equipo.sistema || "No indicado"]
+
+        ]);
+
+        // CONDICIONES DE RECEPCIÓN
+
+        encabezado("CONDICIONES DE RECEPCIÓN");
+
+        tabla([
+
+            ["Estado físico", recepcion.estadoFisico || "Sin observaciones"],
+            ["Accesorios recibidos", recepcion.accesorios || "Ninguno indicado"],
+            ["Problema reportado", recepcion.problema],
+            ["Observaciones iniciales", recepcion.observaciones || "Sin observaciones"]
+
+        ]);
+
+        // ESTADO DE LA RECEPCIÓN
+
+        encabezado("ESTADO DEL EQUIPO");
+
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(10);
+        pdf.setTextColor(...azul);
+
+        pdf.text(
+            recepcion.estado,
+            margen,
+            y + 2
+        );
+
+        y += 12;
+
+        // CONDICIONES Y FIRMAS
+
+        if (y > 245) {
+            pdf.addPage();
+            y = 25;
+        }
+
+        encabezado("CONSTANCIA DE RECEPCIÓN");
+
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...gris);
+
+        const condiciones =
+            "El cliente declara que la información del equipo y los accesorios indicados en esta boleta corresponden a lo entregado para revisión técnica. La presente boleta acredita únicamente la recepción del equipo y no constituye un diagnóstico técnico ni una garantía de reparación.";
+
+        const textoCondiciones = pdf.splitTextToSize(
+            condiciones,
+            anchoUtil
+        );
+
+        pdf.text(textoCondiciones, margen, y);
+
+        y += textoCondiciones.length * 4 + 22;
+
+        // FIRMAS
+
+        pdf.setDrawColor(100, 100, 100);
+
+        pdf.line(margen, y, margen + 75, y);
+
+        pdf.line(ancho - margen - 75, y, ancho - margen, y);
+
+        pdf.setFontSize(8);
+
+        pdf.text(
+            "Firma del cliente",
+            margen + 37.5,
+            y + 5,
+            { align: "center" }
+        );
+
+        pdf.text(
+            "Firma de Soluciones Segura",
+            ancho - margen - 37.5,
+            y + 5,
+            { align: "center" }
+        );
+
+        // PIE DE PÁGINA
+
+        const paginas = pdf.getNumberOfPages();
+
+        for (let i = 1; i <= paginas; i++) {
+
+            pdf.setPage(i);
+
+            pdf.setFontSize(7);
+            pdf.setTextColor(120, 120, 120);
+
+            pdf.text(
+                "Soluciones Segura | Comprobante interno de recepción",
+                ancho / 2,
+                287,
+                { align: "center" }
+            );
+
+            pdf.text(
+                "Página " + i + " de " + paginas,
+                ancho - margen,
+                292,
+                { align: "right" }
+            );
+
+        }
+
+        // NOMBRE DEL ARCHIVO
+
+        const nombreArchivo =
+            "Soluciones-Segura-" +
+            numero +
+            ".pdf";
+
+       // GENERAR ARCHIVO PDF
+
+const archivoPDF = pdf.output("blob");
+
+// IMPRIMIR
+
+if (accion === "imprimir") {
+
+    const urlPDF = URL.createObjectURL(archivoPDF);
+
+    const ventana = window.open(urlPDF, "_blank");
+
+    if (!ventana) {
+        URL.revokeObjectURL(urlPDF);
+        alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes.");
+        return;
+    }
+
+    ventana.addEventListener("load", () => {
+        ventana.print();
+    });
+
+    return;
+}
+
+// COMPARTIR POR WHATSAPP
+
+if (accion === "whatsapp") {
+
+    const archivo = new File(
+        [archivoPDF],
+        nombreArchivo,
+        { type: "application/pdf" }
+    );
+
+    if (
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [archivo] })
+    ) {
+
+        await navigator.share({
+            files: [archivo],
+            title: "Boleta de recepción " + numero,
+            text: "Soluciones Segura - Comprobante de recepción " + numero
+        });
+
+    } else {
+
+        pdf.save(nombreArchivo);
+
+        alert(
+            "El PDF se descargó. Podés adjuntarlo manualmente en el chat de WhatsApp del cliente."
+        );
+
+    }
+
+}
+
+    } catch (error) {
+
+        console.error("Error al generar boleta:", error);
+
+        alert(
+            "Ocurrió un error al generar la boleta PDF. Revisá la consola para más información."
+        );
+
+    }
+
+}
+
+// ==========================================
+// HISTORIAL DE RECEPCIONES
+// SOLUCIONES SEGURA
+// ==========================================
+
+function mostrarHistorialRecepciones() {
+
+    const historial = obtenerHistorialRecepciones();
+
+    const contenido = document.getElementById("contenidoDocumento");
+
+    if (!historial.length) {
+
+        contenido.innerHTML = `
+            <h2>Historial de recepciones</h2>
+            <p>No hay equipos registrados todavía.</p>
+        `;
+
+        document.getElementById("modalDocumento").style.display = "block";
+
+        return;
+    }
+
+    let html = `
+        <h2>Historial de recepciones</h2>
+
+        <input
+            type="search"
+            id="buscarRecepcion"
+            placeholder="Buscar por número, cliente o equipo..."
+            style="width:100%; padding:12px; margin:15px 0;"
+        >
+
+        <div id="listaRecepciones">
+    `;
+
+    historial.slice().reverse().forEach(recepcion => {
+
+        html += `
+            <div class="registro-recepcion"
+                 data-busqueda="${(
+                    recepcion.numeroDocumento + " " +
+                    recepcion.cliente + " " +
+                    recepcion.equipo.tipo + " " +
+                    recepcion.equipo.marca + " " +
+                    recepcion.equipo.modelo
+                 ).toLowerCase()}"
+
+                 style="border:1px solid #ccc; padding:12px; margin-bottom:12px; border-radius:8px;">
+
+                <h3>${recepcion.numeroDocumento}</h3>
+
+                <p><strong>Cliente:</strong> ${recepcion.cliente}</p>
+
+                <p><strong>Equipo:</strong>
+                    ${recepcion.equipo.tipo}
+                    ${recepcion.equipo.marca}
+                    ${recepcion.equipo.modelo}
+                </p>
+
+                <p><strong>Fecha:</strong> ${recepcion.fechaRecepcion || "No indicada"}</p>
+
+                <p><strong>Estado:</strong> ${recepcion.estado}</p>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+
+    <button
+        type="button"
+        class="btn-calcular"
+        onclick="verRecepcion('${recepcion.numeroDocumento}')">
+
+        VER RECEPCIÓN
+
+    </button>
+
+    <button
+        type="button"
+        class="btn-calcular"
+        onclick="generarBoletaRecepcion('${recepcion.numeroDocumento}', 'imprimir')">
+
+        IMPRIMIR
+
+    </button>
+
+    <button
+        type="button"
+        class="btn-calcular"
+        onclick="generarBoletaRecepcion('${recepcion.numeroDocumento}', 'whatsapp')">
+
+        WHATSAPP
+
+    </button>
+
+</div>
+
+            </div>
+        `;
+
+    });
+
+    html += `
+        </div>
+    `;
+
+    contenido.innerHTML = html;
+
+    document.getElementById("modalDocumento").style.display = "block";
+
+    document.getElementById("buscarRecepcion")
+        .addEventListener("input", function () {
+
+            const busqueda = this.value.toLowerCase();
+
+            document.querySelectorAll(".registro-recepcion")
+                .forEach(registro => {
+
+                    registro.style.display =
+                        registro.dataset.busqueda.includes(busqueda)
+                            ? "block"
+                            : "none";
+
+                });
+
+        });
+
+}
+
+
+// CONSULTAR UNA RECEPCIÓN
+
+function verRecepcion(numero) {
+
+    const historial = obtenerHistorialRecepciones();
+
+    const recepcion = historial.find(
+        item => item.numeroDocumento === numero
+    );
+
+    if (!recepcion) {
+
+        alert("No se encontró la recepción.");
+
+        return;
+    }
+
+    const contenido = document.getElementById("contenidoDocumento");
+
+    contenido.innerHTML = `
+
+        <h2>Recepción ${recepcion.numeroDocumento}</h2>
+
+        <h3>Datos del cliente</h3>
+
+        <p><strong>Nombre:</strong> ${recepcion.cliente}</p>
+        <p><strong>Teléfono:</strong> ${recepcion.telefono}</p>
+        <p><strong>Dirección:</strong> ${recepcion.direccion || "No indicada"}</p>
+        <p><strong>Correo:</strong> ${recepcion.correo || "No indicado"}</p>
+
+        <h3>Información del equipo</h3>
+
+        <p><strong>Tipo:</strong> ${recepcion.equipo.tipo}</p>
+        <p><strong>Marca:</strong> ${recepcion.equipo.marca}</p>
+        <p><strong>Modelo:</strong> ${recepcion.equipo.modelo}</p>
+        <p><strong>Serie:</strong> ${recepcion.equipo.serie}</p>
+        <p><strong>Procesador:</strong> ${recepcion.equipo.procesador}</p>
+        <p><strong>RAM:</strong> ${recepcion.equipo.ram}</p>
+        <p><strong>Almacenamiento:</strong> ${recepcion.equipo.almacenamiento}</p>
+        <p><strong>Sistema:</strong> ${recepcion.equipo.sistema}</p>
+
+        <h3>Condiciones de recepción</h3>
+
+        <p><strong>Estado físico:</strong> ${recepcion.estadoFisico}</p>
+        <p><strong>Accesorios:</strong> ${recepcion.accesorios}</p>
+        <p><strong>Problema reportado:</strong> ${recepcion.problema}</p>
+        <p><strong>Observaciones:</strong> ${recepcion.observaciones}</p>
+
+        <p><strong>Estado:</strong> ${recepcion.estado}</p>
+
+        <button
+            type="button"
+            class="btn-calcular"
+            onclick="mostrarHistorialRecepciones()">
+
+            VOLVER AL HISTORIAL
+
+        </button>
+
+    `;
+
+}
+
+
+// CONECTAR BOTÓN DEL HISTORIAL
+
+document.getElementById("btnHistorialRecepciones")
+    ?.addEventListener("click", mostrarHistorialRecepciones);
+
+// ==========================================
+// SELECCIONAR BOLETA DE RECEPCIÓN
+// PARA SERVICIOS TÉCNICOS
+// ==========================================
+
+let numeroRecepcionServicioSeleccionada = null;
+let numeroServicioEnEdicion = null;
+
+
+// ABRIR VENTANA DE SELECCIÓN
+
+function abrirSelectorRecepcionServicio() {
+
+    const modal = document.getElementById("modalSeleccionRecepcion");
+
+    modal.style.display = "block";
+    modal.style.position = "fixed";
+    modal.style.inset = "0";
+    modal.style.zIndex = "3000";
+    modal.style.background = "rgba(0,0,0,0.65)";
+    modal.style.padding = "20px";
+    modal.style.overflowY = "auto";
+
+    const contenido = modal.querySelector(".contenido-modal-recepcion");
+
+    contenido.style.maxWidth = "650px";
+    contenido.style.margin = "30px auto";
+    contenido.style.padding = "25px";
+    contenido.style.background = "#ffffff";
+    contenido.style.borderRadius = "12px";
+
+    document.getElementById("buscarRecepcionServicio").value = "";
+
+    mostrarRecepcionesDisponiblesServicio();
+
+}
+
+
+// MOSTRAR RECEPCIONES DISPONIBLES
+
+function mostrarRecepcionesDisponiblesServicio() {
+
+    const historial = obtenerHistorialRecepciones();
+
+    const lista = document.getElementById("listaRecepcionesServicio");
+
+    if (!historial.length) {
+
+        lista.innerHTML = `
+            <p>No hay boletas de recepción registradas.</p>
+        `;
+
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    historial.slice().reverse().forEach(recepcion => {
+
+        const equipo = recepcion.equipo || {};
+
+        const tarjeta = document.createElement("div");
+
+        tarjeta.style.border = "1px solid #d1d5db";
+        tarjeta.style.borderRadius = "8px";
+        tarjeta.style.padding = "15px";
+        tarjeta.style.marginBottom = "12px";
+
+        tarjeta.dataset.busqueda = [
+            recepcion.numeroDocumento,
+            recepcion.cliente,
+            equipo.tipo,
+            equipo.marca,
+            equipo.modelo
+        ].join(" ").toLowerCase();
+
+        tarjeta.innerHTML = `
+            <h4>${escaparHTML(recepcion.numeroDocumento)}</h4>
+
+            <p><strong>Cliente:</strong>
+                ${escaparHTML(recepcion.cliente)}
+            </p>
+
+            <p><strong>Equipo:</strong>
+                ${escaparHTML(equipo.tipo || "")}
+                ${escaparHTML(equipo.marca || "")}
+                ${escaparHTML(equipo.modelo || "")}
+            </p>
+
+            <p><strong>Fecha:</strong>
+                ${escaparHTML(recepcion.fechaRecepcion || "No indicada")}
+            </p>
+
+            <button type="button" class="btn-calcular">
+                SELECCIONAR ESTA RECEPCIÓN
+            </button>
+        `;
+
+        tarjeta.querySelector("button").addEventListener("click", () => {
+
+            cargarRecepcionEnServicio(recepcion.numeroDocumento);
+
+        });
+
+        lista.appendChild(tarjeta);
+
+    });
+
+}
+
+
+// CARGAR DATOS DE LA RECEPCIÓN SELECCIONADA
+
+function cargarRecepcionEnServicio(numero) {
+
+    const historial = obtenerHistorialRecepciones();
+
+    const recepcion = historial.find(
+        item => item.numeroDocumento === numero
+    );
+
+    if (!recepcion) {
+
+        alert("No se encontró la boleta de recepción seleccionada.");
+
+        return;
+    }
+
+    const equipo = recepcion.equipo || {};
+
+    numeroRecepcionServicioSeleccionada = recepcion.numeroDocumento;
+
+    // DATOS DEL CLIENTE
+
+    document.getElementById("clienteServicio").value =
+        recepcion.cliente || "";
+
+    document.getElementById("telefonoServicio").value =
+        recepcion.telefono || "";
+
+    document.getElementById("fechaServicio").value =
+        recepcion.fechaRecepcion || "";
+
+    // INFORMACIÓN DEL EQUIPO
+
+    document.getElementById("tipoEquipoServicio").value =
+        equipo.tipo || "";
+
+    document.getElementById("marcaEquipoServicio").value =
+        equipo.marca || "";
+
+    document.getElementById("modeloEquipoServicio").value =
+        equipo.modelo || "";
+
+    document.getElementById("serieEquipoServicio").value =
+        equipo.serie || "";
+
+    document.getElementById("procesadorEquipoServicio").value =
+        equipo.procesador || "";
+
+    document.getElementById("ramEquipoServicio").value =
+        equipo.ram || "";
+
+    document.getElementById("almacenamientoEquipoServicio").value =
+        equipo.almacenamiento || "";
+
+    document.getElementById("sistemaEquipoServicio").value =
+        equipo.sistema || "";
+
+    // INFORMACIÓN ORIGINAL DE LA RECEPCIÓN
+
+    document.getElementById("problemaReportadoServicio").value =
+        recepcion.problema || "";
+
+    document.getElementById("estadoFisicoServicio").value =
+        recepcion.estadoFisico || "";
+
+    document.getElementById("accesoriosServicio").value =
+        recepcion.accesorios || "";
+
+    document.getElementById("observacionesInicialesServicio").value =
+        recepcion.observaciones || "";
+
+    // IDENTIFICAR LA RECEPCIÓN SELECCIONADA
+
+    document.getElementById("recepcionSeleccionadaServicio").textContent =
+        "Boleta seleccionada: " + recepcion.numeroDocumento;
+
+    // CERRAR VENTANA
+
+    document.getElementById("modalSeleccionRecepcion").style.display =
+        "none";
+
+    alert(
+        "Se cargaron correctamente los datos de la recepción " +
+        recepcion.numeroDocumento
+    );
+
+}
+
+
+// BUSCADOR DE RECEPCIONES
+
+document.getElementById("buscarRecepcionServicio")
+    ?.addEventListener("input", function () {
+
+        const busqueda = this.value.toLowerCase();
+
+        document.querySelectorAll("#listaRecepcionesServicio > div")
+            .forEach(tarjeta => {
+
+                tarjeta.style.display =
+                    tarjeta.dataset.busqueda.includes(busqueda)
+                        ? "block"
+                        : "none";
+
+            });
+
+    });
+
+
+// CERRAR VENTANA
+
+document.getElementById("btnCerrarModalRecepcion")
+    ?.addEventListener("click", () => {
+
+        document.getElementById("modalSeleccionRecepcion").style.display =
+            "none";
+
+    });
+
+
+// ACTIVAR BOTÓN DE SELECCIÓN
+
+document.getElementById("btnSeleccionarRecepcionServicio")
+    ?.addEventListener("click", abrirSelectorRecepcionServicio);
