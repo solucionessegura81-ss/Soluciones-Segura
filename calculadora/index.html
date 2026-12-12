@@ -86,6 +86,14 @@
             IMPORTACIONES USA
         </button>
 
+        <button
+            type="button"
+            class="btn-modalidad"
+            data-modalidad="servicios"
+        >
+            SERVICIOS TÉCNICOS
+        </button>
+
     </div>
 
 </div>
@@ -604,9 +612,593 @@
 
 </div>
 
+<!-- FORMULARIO DE SERVICIOS TÉCNICOS -->
+
+<div id="formulario-servicios" style="display:none;">
+
+    <h3>Registro de Servicio Técnico</h3>
+
+<!-- SELECCIÓN DE BOLETA DE RECEPCIÓN -->
+
+<div class="campo selector-recepcion-servicio">
+
+    <label>Boleta de recepción vinculada</label>
+
+    <button
+        type="button"
+        id="btnSeleccionarRecepcionServicio"
+        class="btn-calcular"
+    >
+        📥 SELECCIONAR BOLETA DE RECEPCIÓN
+    </button>
+
+    <p id="recepcionSeleccionadaServicio">
+        No se ha seleccionado ninguna boleta de recepción.
+    </p>
+
+</div>
+
+<!-- VENTANA PARA SELECCIONAR UNA RECEPCIÓN -->
+
+<div id="modalSeleccionRecepcion" style="display:none;">
+
+    <div class="contenido-modal-recepcion">
+
+        <h3>Seleccionar boleta de recepción</h3>
+
+        <div class="campo">
+
+            <label for="buscarRecepcionServicio">
+                Buscar por número, cliente o equipo
+            </label>
+
+            <input
+                type="text"
+                id="buscarRecepcionServicio"
+                placeholder="Ejemplo: REC-0001 o nombre del cliente"
+            >
+
+        </div>
+
+        <div id="listaRecepcionesServicio">
+
+            <p>Las boletas de recepción aparecerán aquí.</p>
+
+        </div>
+
+        <button
+            type="button"
+            id="btnCerrarModalRecepcion"
+            class="btn-calcular"
+        >
+            CERRAR
+        </button>
+
+    </div>
+
+</div>
+
+<!-- DATOS DEL CLIENTE -->
+
+<h4>Datos del cliente</h4>
+
+<div class="campo">
+    <label for="clienteServicio">Nombre completo del cliente</label>
+    <input
+        type="text"
+        id="clienteServicio"
+        placeholder="Nombre y apellidos"
+    >
+</div>
+
+<div class="campo">
+    <label for="telefonoServicio">Teléfono</label>
+    <input
+        type="tel"
+        id="telefonoServicio"
+        placeholder="Ejemplo: 60711827"
+    >
+</div>
+
+<div class="campo">
+    <label for="fechaServicio">Fecha de recepción</label>
+    <input
+        type="date"
+        id="fechaServicio"
+    >
+</div>
+
+<!-- DATOS DEL EQUIPO -->
+
+<h4>Información del equipo recibido</h4>
+
+<div class="campo">
+    <label for="tipoEquipoServicio">Tipo de equipo</label>
+    <select id="tipoEquipoServicio">
+        <option value="">Seleccionar equipo</option>
+        <option value="Laptop">Laptop</option>
+        <option value="PC de escritorio">PC de escritorio</option>
+        <option value="Otro">Otro</option>
+    </select>
+</div>
+
+<div class="campo">
+    <label for="marcaEquipoServicio">Marca</label>
+    <input
+        type="text"
+        id="marcaEquipoServicio"
+        placeholder="Ejemplo: Dell, HP, Lenovo"
+    >
+</div>
+
+<div class="campo">
+    <label for="modeloEquipoServicio">Modelo</label>
+    <input
+        type="text"
+        id="modeloEquipoServicio"
+        placeholder="Modelo del equipo"
+    >
+</div>
+
+<div class="campo">
+    <label for="serieEquipoServicio">Número de serie</label>
+    <input
+        type="text"
+        id="serieEquipoServicio"
+        placeholder="Número de serie del equipo"
+    >
+</div>
+
+<div class="campo">
+    <label for="procesadorEquipoServicio">Procesador</label>
+    <input
+        type="text"
+        id="procesadorEquipoServicio"
+        placeholder="Ejemplo: Intel Core i5"
+    >
+</div>
+
+<div class="campo">
+    <label for="ramEquipoServicio">Memoria RAM</label>
+    <input
+        type="text"
+        id="ramEquipoServicio"
+        placeholder="Ejemplo: 8 GB DDR4"
+    >
+</div>
+
+<div class="campo">
+    <label for="almacenamientoEquipoServicio">Almacenamiento</label>
+    <input
+        type="text"
+        id="almacenamientoEquipoServicio"
+        placeholder="Ejemplo: SSD 512 GB"
+    >
+</div>
+
+<div class="campo">
+    <label for="sistemaEquipoServicio">Sistema operativo</label>
+    <input
+        type="text"
+        id="sistemaEquipoServicio"
+        placeholder="Ejemplo: Windows 11 Pro"
+    >
+</div>
+
+<!-- DIAGNÓSTICO Y RECEPCIÓN DEL EQUIPO -->
+
+<h4>Diagnóstico y condiciones de recepción</h4>
+
+<div class="campo">
+    <label for="problemaReportadoServicio">
+        Problema reportado por el cliente
+    </label>
+    <textarea
+        id="problemaReportadoServicio"
+        rows="3"
+        placeholder="Describa el problema que indica el cliente..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="diagnosticoTecnicoServicio">
+        Diagnóstico técnico
+    </label>
+    <textarea
+        id="diagnosticoTecnicoServicio"
+        rows="3"
+        placeholder="Describa las fallas o condiciones detectadas..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="estadoFisicoServicio">
+        Estado físico del equipo al recibirlo
+    </label>
+    <textarea
+        id="estadoFisicoServicio"
+        rows="3"
+        placeholder="Ejemplo: pantalla con rayones, carcasa en buen estado..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="accesoriosServicio">
+        Accesorios recibidos
+    </label>
+    <textarea
+        id="accesoriosServicio"
+        rows="2"
+        placeholder="Ejemplo: cargador, maletín, mouse..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="observacionesInicialesServicio">
+        Observaciones iniciales
+    </label>
+    <textarea
+        id="observacionesInicialesServicio"
+        rows="3"
+        placeholder="Otras observaciones al recibir el equipo..."
+    ></textarea>
+</div>
+
+<!-- TRABAJO TÉCNICO REALIZADO -->
+
+<h4>Trabajo técnico realizado</h4>
+
+<div class="campo">
+    <label for="servicioRealizado">
+        Servicio realizado
+    </label>
+
+    <input
+        type="text"
+        id="servicioRealizado"
+        placeholder="Ejemplo: Mantenimiento preventivo"
+    >
+</div>
+
+<div class="campo">
+    <label for="descripcionTrabajoServicio">
+        Descripción del trabajo realizado
+    </label>
+
+    <textarea
+        id="descripcionTrabajoServicio"
+        rows="4"
+        placeholder="Detalle los procedimientos y trabajos realizados..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="componentesReemplazadosServicio">
+        Componentes reemplazados
+    </label>
+
+    <textarea
+        id="componentesReemplazadosServicio"
+        rows="3"
+        placeholder="Ejemplo: SSD 512 GB, teclado, memoria RAM..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="resultadoTrabajoServicio">
+        Resultado del servicio
+    </label>
+
+    <textarea
+        id="resultadoTrabajoServicio"
+        rows="3"
+        placeholder="Describa el funcionamiento del equipo después del servicio..."
+    ></textarea>
+</div>
+
+<div class="campo">
+    <label for="observacionesTecnicasServicio">
+        Observaciones técnicas
+    </label>
+
+    <textarea
+        id="observacionesTecnicasServicio"
+        rows="3"
+        placeholder="Otras observaciones relacionadas con el trabajo..."
+    ></textarea>
+</div>
+
+<!-- INFORMACIÓN ECONÓMICA DEL SERVICIO -->
+
+<h4>Información económica</h4>
+
+<!-- NOMBRE Y PRECIO DEL SERVICIO -->
+
+<div class="campo">
+    <label for="nombreServicio">Nombre del servicio</label>
+    <input
+        type="text"
+        id="nombreServicio"
+        placeholder="Ejemplo: Mantenimiento preventivo de laptop"
+    >
+</div>
+
+<div class="campo">
+    <label for="precioServicioDocumento">
+        Precio del servicio (₡)
+    </label>
+
+    <input
+        type="number"
+        id="precioServicioDocumento"
+        min="0"
+        step="1"
+        placeholder="Ejemplo: 25000"
+    >
+</div>
+
+<div class="campo">
+    <label for="descuentoServicioDocumento">
+        Descuento aplicado (%)
+    </label>
+
+    <input
+        type="number"
+        id="descuentoServicioDocumento"
+        min="0"
+        max="100"
+        step="1"
+        value="0"
+    >
+</div>
+
+<button
+    type="button"
+    id="btnCalcularServicio"
+    class="btn-calcular"
+>
+    CALCULAR SERVICIO
+</button>
+
+<div id="resultadoServicio" class="resultado">
+    <p>El total del servicio aparecerá aquí.</p>
+</div>
+
+<div class="campo">
+    <label for="totalServicioDocumento">
+        Total del servicio (₡)
+    </label>
+
+    <input
+        type="number"
+        id="totalServicioDocumento"
+        readonly
+    >
+</div>
+
+<div class="campo">
+    <label for="recibidoServicioDocumento">
+        Monto recibido / abono (₡)
+    </label>
+
+    <input
+        type="number"
+        id="recibidoServicioDocumento"
+        min="0"
+        step="1"
+        value="0"
+    >
+</div>
+
+<div class="campo">
+    <label for="saldoServicioDocumento">
+        Saldo pendiente (₡)
+    </label>
+
+    <input
+        type="number"
+        id="saldoServicioDocumento"
+        readonly
+    >
+</div>
+
+<div class="campo">
+    <label for="estadoServicioDocumento">
+        Estado del pago
+    </label>
+
+    <input
+        type="text"
+        id="estadoServicioDocumento"
+        readonly
+        placeholder="Se determinará automáticamente"
+    >
+</div>
+
+<div class="campo">
+    <label for="garantiaServicioDocumento">
+        Garantía del servicio
+    </label>
+
+    <textarea
+        id="garantiaServicioDocumento"
+        rows="3"
+        placeholder="Ejemplo: 30 días de garantía sobre el trabajo realizado..."
+    ></textarea>
+</div>
+
+<!-- ACCIONES DEL COMPROBANTE DE SERVICIO -->
+
+<div class="acciones-servicio">
+
+    <button
+        type="button"
+        id="btnCalcularTotalServicioDocumento"
+        class="btn-calcular"
+    >
+        CALCULAR TOTAL Y SALDO
+    </button>
+
+    <button
+        type="button"
+        id="btnGenerarComprobanteServicio"
+        class="btn-calcular"
+    >
+        GENERAR COMPROBANTE DE SERVICIO
+    </button>
+
+    <button
+        type="button"
+        id="btnHistorialServicios"
+        class="btn-calcular"
+    >
+        HISTORIAL DE SERVICIOS
+    </button>
+
+</div>
+
+</div>
+
         </section>
 
+<!-- ====================================== -->
+<!-- MÓDULO DE RECEPCIÓN DE EQUIPOS -->
+<!-- ====================================== -->
 
+<section
+    class="calculadora"
+    id="seccion-recepcion"
+    style="display:none;"
+>
+
+    <div class="titulo-principal">
+        <h2>Recepción de equipos</h2>
+        <p>Registro y control de equipos recibidos para diagnóstico y reparación.</p>
+    </div>
+
+    <h4>Datos del cliente</h4>
+
+    <div class="campo">
+        <label for="clienteRecepcion">Nombre completo</label>
+        <input type="text" id="clienteRecepcion" placeholder="Nombre y apellidos">
+    </div>
+
+    <div class="campo">
+        <label for="telefonoRecepcion">Teléfono</label>
+        <input type="tel" id="telefonoRecepcion" placeholder="Número de teléfono">
+    </div>
+
+    <div class="campo">
+        <label for="direccionRecepcion">Dirección</label>
+        <textarea id="direccionRecepcion" rows="2" placeholder="Dirección del cliente"></textarea>
+    </div>
+
+    <div class="campo">
+        <label for="correoRecepcion">Correo electrónico</label>
+        <input type="email" id="correoRecepcion" placeholder="Correo electrónico">
+    </div>
+
+    <div class="campo">
+        <label for="fechaRecepcion">Fecha de recepción</label>
+        <input type="date" id="fechaRecepcion">
+    </div>
+
+    <h4>Información del equipo</h4>
+
+    <div class="campo">
+        <label for="tipoEquipoRecepcion">Tipo de equipo</label>
+        <select id="tipoEquipoRecepcion">
+            <option value="">Seleccionar equipo</option>
+            <option value="Laptop">Laptop</option>
+            <option value="PC de escritorio">PC de escritorio</option>
+            <option value="Impresora">Impresora</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Otro">Otro</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label for="marcaRecepcion">Marca</label>
+        <input type="text" id="marcaRecepcion" placeholder="Ejemplo: HP, Dell, Lenovo, Epson">
+    </div>
+
+    <div class="campo">
+        <label for="modeloRecepcion">Modelo</label>
+        <input type="text" id="modeloRecepcion" placeholder="Modelo del equipo">
+    </div>
+
+    <div class="campo">
+        <label for="serieRecepcion">Número de serie</label>
+        <input type="text" id="serieRecepcion" placeholder="Número de serie">
+    </div>
+
+    <div class="campo">
+        <label for="procesadorRecepcion">Procesador</label>
+        <input type="text" id="procesadorRecepcion" placeholder="Si corresponde">
+    </div>
+
+    <div class="campo">
+        <label for="ramRecepcion">Memoria RAM</label>
+        <input type="text" id="ramRecepcion" placeholder="Si corresponde">
+    </div>
+
+    <div class="campo">
+        <label for="almacenamientoRecepcion">Almacenamiento</label>
+        <input type="text" id="almacenamientoRecepcion" placeholder="Si corresponde">
+    </div>
+
+    <div class="campo">
+        <label for="sistemaRecepcion">Sistema operativo</label>
+        <input type="text" id="sistemaRecepcion" placeholder="Si corresponde">
+    </div>
+
+    <h4>Condiciones de recepción</h4>
+
+    <div class="campo">
+        <label for="estadoFisicoRecepcion">Estado físico del equipo</label>
+        <textarea id="estadoFisicoRecepcion" rows="3" placeholder="Describa golpes, rayones, daños o condiciones visibles..."></textarea>
+    </div>
+
+    <div class="campo">
+        <label for="accesoriosRecepcion">Accesorios recibidos</label>
+        <textarea id="accesoriosRecepcion" rows="2" placeholder="Ejemplo: cargador, cable de corriente, maletín..."></textarea>
+    </div>
+
+    <div class="campo">
+        <label for="problemaRecepcion">Problema reportado por el cliente</label>
+        <textarea id="problemaRecepcion" rows="3" placeholder="Describa el problema indicado por el cliente..."></textarea>
+    </div>
+
+    <div class="campo">
+        <label for="observacionesRecepcion">Observaciones iniciales</label>
+        <textarea id="observacionesRecepcion" rows="3" placeholder="Otras observaciones importantes..."></textarea>
+    </div>
+
+    <div class="campo">
+        <label for="estadoRecepcion">Estado de la recepción</label>
+        <select id="estadoRecepcion">
+            <option value="RECIBIDO">RECIBIDO</option>
+            <option value="EN DIAGNÓSTICO">EN DIAGNÓSTICO</option>
+            <option value="PENDIENTE DE AUTORIZACIÓN">PENDIENTE DE AUTORIZACIÓN</option>
+            <option value="EN REPARACIÓN">EN REPARACIÓN</option>
+            <option value="REPARADO">REPARADO</option>
+            <option value="ENTREGADO">ENTREGADO</option>
+        </select>
+    </div>
+
+    <div class="acciones-servicio">
+
+        <button type="button" id="btnGuardarRecepcion" class="btn-calcular">
+            GUARDAR RECEPCIÓN
+        </button>
+
+        <button type="button" id="btnHistorialRecepciones" class="btn-calcular">
+            HISTORIAL DE RECEPCIONES
+        </button>
+
+    </div>
+
+</section>
 
         <!-- SECCIÓN HISTORIAL -->
 
@@ -1007,6 +1599,14 @@
 
         </button>
 
+    <button
+    class="nav-item"
+    data-seccion="recepcion"
+    type="button"
+>
+    <span>📥</span>
+    <small>Recepción</small>
+</button>
 
         <button
             class="nav-item"
