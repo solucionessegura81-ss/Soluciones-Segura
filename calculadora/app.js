@@ -1476,7 +1476,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento confiable y tecnología al mejor precio.`;
+Mantenimiento Confiable y Tecnología al Mejor Precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1830,7 +1830,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento confiable y tecnología al mejor precio.`;
+Mantenimiento Confiable y Tecnología al Mejor Precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1920,7 +1920,7 @@ function compartirWhatsApp(
 
     mensaje +=
         `Soluciones Segura\n` +
-        `Mantenimiento confiable y tecnología al mejor precio.`;
+        `Mantenimiento Confiable y Tecnología al Mejor Precio.`;
 
     const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -2467,7 +2467,7 @@ async function generarPublicidadUSD() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
@@ -2477,7 +2477,7 @@ async function generarPublicidadUSD() {
     ctx.font = "bold 25px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1295
     );
@@ -2748,7 +2748,7 @@ async function generarPublicidadCRC() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
@@ -3018,7 +3018,7 @@ async function generarPublicidadUSA() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento confiable y tecnología al mejor precio",
+        "Mantenimiento Confiable y Tecnología al Mejor Precio",
         540,
         1290
     );
@@ -3249,7 +3249,7 @@ function generarCotizacion() {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
 
             <hr>
 
@@ -3479,7 +3479,7 @@ if (recibido >= total - 0.01) {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
 
             <hr>
 
@@ -3753,7 +3753,7 @@ pdf.setFont("DejaVuSans");
         pdf.setFontSize(10);
 
         pdf.text(
-            "Mantenimiento confiable y tecnología al mejor precio",
+            "Mantenimiento Confiable y Tecnología al Mejor Precio",
             margen,
             27
         );
@@ -4255,7 +4255,7 @@ function generarComprobanteServicio() {
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
 
-            <p>Mantenimiento confiable y tecnología al mejor precio</p>
+            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
 
             <hr>
 
@@ -4575,7 +4575,7 @@ const estado = servicioGuardado.estado || "PENDIENTE";
         pdf.setFont("DejaVuSans", "normal");
         pdf.setFontSize(8);
         pdf.text(
-            "Mantenimiento confiable y tecnología al mejor precio",
+            "Mantenimiento Confiable y Tecnología al Mejor Precio",
             margen,
             23
         );
@@ -5727,7 +5727,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         pdf.setFontSize(8);
 
         pdf.text(
-            "Mantenimiento confiable y tecnología al mejor precio",
+            "Mantenimiento Confiable y Tecnología al Mejor Precio",
             margen,
             23
         );
