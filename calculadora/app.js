@@ -2464,16 +2464,6 @@ async function generarPublicidadUSD() {
 
     // ESLOGAN
     ctx.fillStyle = "#64748b";
-    ctx.font = "bold 22px Arial";
-
-    ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
-        540,
-        1290
-    );
-
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
     ctx.font = "bold 25px Arial";
 
     ctx.fillText(
