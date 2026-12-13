@@ -722,3 +722,46 @@ body {
     border-color: #285b91;
     box-shadow: 0 0 0 3px rgba(40,91,145,0.12);
 }
+
+/* ==========================================
+   ESTILO DE ÁREAS DE TEXTO Y LISTAS DESPLEGABLES
+========================================== */
+
+/* Áreas para escribir varias líneas */
+.campo textarea {
+    width: 100%;
+    min-height: 95px;
+    padding: 13px;
+    border: 1px solid #cbd3dd;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #333333;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    outline: none;
+    resize: vertical;
+    transition: 0.2s;
+}
+
+/* Listas desplegables */
+.campo select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd3dd;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #333333;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Efecto al seleccionar los campos */
+.campo textarea:focus,
+.campo select:focus {
+    border-color: #285b91;
+    box-shadow: 0 0 0 3px rgba(40,91,145,0.12);
+}
