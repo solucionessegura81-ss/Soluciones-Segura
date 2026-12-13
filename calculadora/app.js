@@ -2461,7 +2461,17 @@ async function generarPublicidadUSD() {
         );
 
     }
-    
+
+    // ESLOGAN
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 22px Arial";
+
+    ctx.fillText(
+        "Mantenimiento confiable y tecnología al mejor precio",
+        540,
+        1290
+    );
+
     // ESLOGAN
     ctx.fillStyle = "#64748b";
     ctx.font = "bold 25px Arial";
@@ -4376,7 +4386,6 @@ function generarComprobanteServicio() {
 
         trabajo: {
             servicio: document.getElementById("servicioRealizado").value,
-            nombre: document.getElementById("nombreServicio").value,
             descripcion: document.getElementById("descripcionTrabajoServicio").value,
             componentes: document.getElementById("componentesReemplazadosServicio").value,
             resultado: document.getElementById("resultadoTrabajoServicio").value,
@@ -5076,7 +5085,7 @@ document.getElementById("btnAgregarHistorialDocumento")
 
 function calcularPrecioServicio() {
 
-    const nombre = document.getElementById("nombreServicio").value.trim();
+    const nombre = document.getElementById("servicioRealizado").value.trim();
 
 const precio = Number(
     document.getElementById("precioServicioDocumento").value
@@ -5089,7 +5098,7 @@ const descuento = Number(
 const resultado = document.getElementById("resultadoServicio");
 
     if (!nombre) {
-        alert("Ingresá el nombre del servicio.");
+        alert("Ingresá el servicio realizado.");
         return;
     }
 
@@ -5397,7 +5406,6 @@ document.getElementById("recepcionSeleccionadaServicio").textContent =
     // TRABAJO TÉCNICO
 
     document.getElementById("servicioRealizado").value = servicio.trabajo?.servicio || "";
-    document.getElementById("nombreServicio").value = servicio.trabajo?.nombre || "";
     document.getElementById("descripcionTrabajoServicio").value = servicio.trabajo?.descripcion || "";
     document.getElementById("componentesReemplazadosServicio").value = servicio.trabajo?.componentes || "";
     document.getElementById("resultadoTrabajoServicio").value = servicio.trabajo?.resultado || "";
@@ -5405,15 +5413,54 @@ document.getElementById("recepcionSeleccionadaServicio").textContent =
 
     // RECUPERAR DATOS ECONÓMICOS DEL SERVICIO
 
+const precioGuardado = Number(servicio.precio) || 0;
+const descuentoGuardado = Number(servicio.descuento) || 0;
+
+const montoDescuentoGuardado = Math.round(
+    precioGuardado * descuentoGuardado / 100
+);
+
+const totalGuardado = Number(servicio.total) ||
+    (precioGuardado - montoDescuentoGuardado);
+
+const recibidoGuardado = Number(servicio.recibido) || 0;
+
+const saldoGuardado = Math.max(
+    0,
+    totalGuardado - recibidoGuardado
+);
+
+let estadoGuardado = "PENDIENTE";
+
+if (saldoGuardado <= 0.01) {
+    estadoGuardado = "CANCELADO";
+} else if (recibidoGuardado > 0) {
+    estadoGuardado = "ABONO";
+}
+
+// CARGAR PRECIO Y DESCUENTO
+
 document.getElementById("precioServicioDocumento").value =
-    servicio.precio ?? 0;
+    precioGuardado;
 
 document.getElementById("descuentoServicioDocumento").value =
-    servicio.descuento ?? 0;
+    descuentoGuardado;
+
+// CARGAR TOTAL, SALDO Y ESTADO REAL
+
+document.getElementById("totalServicioDocumento").value =
+    totalGuardado;
+
+document.getElementById("saldoServicioDocumento").value =
+    saldoGuardado;
+
+document.getElementById("estadoServicioDocumento").value =
+    estadoGuardado;
 
 // EL NUEVO ABONO SIEMPRE INICIA EN CERO
 
 document.getElementById("recibidoServicioDocumento").value = 0;
+
 }
 
 // ==========================================
