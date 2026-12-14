@@ -2020,6 +2020,8 @@ const botonesNav = document.querySelectorAll(".nav-item");
 const secciones = {
     calculadora: document.getElementById("seccion-calculadora"),
     recepcion: document.getElementById("seccion-recepcion"),
+    encomiendas: document.getElementById("seccion-encomiendas"),
+    garantia: document.getElementById("seccion-garantia"),
     historial: document.getElementById("seccion-historial"),
     documentos: document.getElementById("seccion-documentos"),
     configuracion: document.getElementById("seccion-configuracion")
@@ -6073,3 +6075,815 @@ document.getElementById("btnCerrarModalRecepcion")
 
 document.getElementById("btnSeleccionarRecepcionServicio")
     ?.addEventListener("click", abrirSelectorRecepcionServicio);
+
+
+// ==========================================
+// REPORTES DE ENCOMIENDAS
+// ==========================================
+
+let encomiendaActual = null;
+
+function obtenerHistorialEncomiendas() {
+    try {
+        const historial = JSON.parse(localStorage.getItem("historialEncomiendas") || "[]");
+        return Array.isArray(historial) ? historial : [];
+    } catch {
+        return [];
+    }
+}
+
+function fechaLocalISO() {
+    const ahora = new Date();
+    const zona = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
+    return zona.toISOString().slice(0, 10);
+}
+
+function leerFormularioEncomienda() {
+    const valor = id => document.getElementById(id)?.value.trim() || "";
+    const tipoEnvio = valor("tipoEnvioEncomienda");
+    const empaque = valor("empaqueEncomienda");
+    return {
+        destinatario: valor("destinatarioEncomienda"),
+        telefono: valor("telefonoEncomienda"),
+        direccion: valor("direccionEncomienda"),
+        ciudad: valor("ciudadEncomienda"),
+        fechaEnvio: valor("fechaEncomienda"),
+        empresa: valor("empresaEncomienda"),
+        cantidad: Math.max(1, Number(valor("cantidadEncomienda")) || 1),
+        descripcion: valor("descripcionEncomienda"),
+        marcaModelo: valor("marcaModeloEncomienda"),
+        serie: valor("serieEncomienda"),
+        observaciones: valor("observacionesEncomienda"),
+        tipoEnvio: tipoEnvio === "Otro" ? valor("otroTipoEnvioEncomienda") || "Otro" : tipoEnvio,
+        condicion: valor("condicionEncomienda"),
+        accesorios: valor("accesoriosEncomienda"),
+        empaque: empaque === "Otro" ? valor("otroEmpaqueEncomienda") || "Otro" : empaque
+    };
+}
+
+function guardarEncomienda(silencioso = false) {
+    const datos = leerFormularioEncomienda();
+    if (!datos.destinatario || !datos.fechaEnvio || !datos.empresa || !datos.descripcion) {
+        if (!silencioso) alert("Completá el destinatario, la fecha, la empresa de encomienda y la descripción del producto.");
+        return null;
+    }
+
+    const historial = obtenerHistorialEncomiendas();
+    const referencia = encomiendaActual || (() => {
+        const consecutivo = (Number(localStorage.getItem("consecutivoEncomienda")) || 0) + 1;
+        localStorage.setItem("consecutivoEncomienda", String(consecutivo));
+        return "ENC-" + String(consecutivo).padStart(4, "0");
+    })();
+    const anterior = historial.find(item => item.numeroDocumento === referencia);
+    const registro = {
+        ...datos,
+        numeroDocumento: referencia,
+        fechaRegistro: anterior?.fechaRegistro || new Date().toISOString(),
+        remitente: {
+            nombre: "Erick A. Segura Paniagua",
+            telefono: "6071-1827",
+            web: "solucionesseguracr.com",
+            correo: "soluciones.segura81@gmail.com",
+            direccion: "Puerto Viejo de Sarapiquí, Heredia, Costa Rica"
+        }
+    };
+
+    if (anterior) {
+        historial[historial.findIndex(item => item.numeroDocumento === referencia)] = registro;
+    } else {
+        historial.push(registro);
+    }
+    localStorage.setItem("historialEncomiendas", JSON.stringify(historial));
+    encomiendaActual = referencia;
+    document.getElementById("referenciaEncomienda").value = referencia;
+    document.getElementById("mensajeEncomienda").textContent =
+        `Encomienda ${referencia} guardada correctamente.`;
+    return registro;
+}
+
+function nuevaEncomienda() {
+    encomiendaActual = null;
+    const formulario = document.getElementById("formularioEncomienda");
+    formulario.querySelectorAll("input, textarea").forEach(campo => {
+        if (campo.id === "cantidadEncomienda") campo.value = "1";
+        else campo.value = "";
+    });
+    ["tipoEnvioEncomienda", "condicionEncomienda", "accesoriosEncomienda", "empaqueEncomienda"]
+        .forEach(id => { document.getElementById(id).selectedIndex = 0; });
+    document.getElementById("fechaEncomienda").value = fechaLocalISO();
+    document.getElementById("otroTipoEnvioEncomiendaCampo").style.display = "none";
+    document.getElementById("otroEmpaqueEncomiendaCampo").style.display = "none";
+    document.getElementById("mensajeEncomienda").textContent = "";
+    document.getElementById("formularioEncomienda").style.display = "block";
+    document.getElementById("historialEncomiendas").style.display = "none";
+}
+
+function mostrarFormularioEncomienda() {
+    document.getElementById("historialEncomiendas").style.display = "none";
+    document.getElementById("formularioEncomienda").style.display = "block";
+}
+
+function cargarEncomienda(numeroDocumento) {
+    const registro = obtenerHistorialEncomiendas().find(
+        item => item.numeroDocumento === numeroDocumento
+    );
+    if (!registro) {
+        alert("No se encontró el reporte de encomienda.");
+        mostrarHistorialEncomiendas();
+        return;
+    }
+
+    nuevaEncomienda();
+    encomiendaActual = registro.numeroDocumento;
+    const poner = (id, valor) => { document.getElementById(id).value = valor ?? ""; };
+    poner("destinatarioEncomienda", registro.destinatario);
+    poner("telefonoEncomienda", registro.telefono);
+    poner("direccionEncomienda", registro.direccion);
+    poner("ciudadEncomienda", registro.ciudad);
+    poner("fechaEncomienda", registro.fechaEnvio);
+    poner("empresaEncomienda", registro.empresa);
+    poner("cantidadEncomienda", registro.cantidad || 1);
+    poner("descripcionEncomienda", registro.descripcion);
+    poner("marcaModeloEncomienda", registro.marcaModelo);
+    poner("serieEncomienda", registro.serie);
+    poner("observacionesEncomienda", registro.observaciones);
+    poner("condicionEncomienda", registro.condicion);
+    poner("accesoriosEncomienda", registro.accesorios);
+    poner("referenciaEncomienda", registro.numeroDocumento);
+
+    const opcionesTipo = ["Encomienda por pagar (cliente)", "Encomienda prepagada (Soluciones Segura)"];
+    poner("tipoEnvioEncomienda", opcionesTipo.includes(registro.tipoEnvio) ? registro.tipoEnvio : "Otro");
+    if (!opcionesTipo.includes(registro.tipoEnvio)) {
+        poner("otroTipoEnvioEncomienda", registro.tipoEnvio);
+        document.getElementById("otroTipoEnvioEncomiendaCampo").style.display = "block";
+    }
+    const opcionesEmpaque = ["Caja original", "Caja de seguridad"];
+    poner("empaqueEncomienda", opcionesEmpaque.includes(registro.empaque) ? registro.empaque : "Otro");
+    if (!opcionesEmpaque.includes(registro.empaque)) {
+        poner("otroEmpaqueEncomienda", registro.empaque);
+        document.getElementById("otroEmpaqueEncomiendaCampo").style.display = "block";
+    }
+
+    document.getElementById("mensajeEncomienda").textContent =
+        `Editando encomienda ${registro.numeroDocumento}.`;
+    mostrarFormularioEncomienda();
+}
+
+function mostrarHistorialEncomiendas() {
+    const historial = obtenerHistorialEncomiendas();
+    const panel = document.getElementById("historialEncomiendas");
+    document.getElementById("formularioEncomienda").style.display = "none";
+    panel.style.display = "block";
+
+    if (!historial.length) {
+        panel.innerHTML = `
+            <h2>Historial de encomiendas</h2>
+            <p>No hay reportes de encomienda guardados.</p>
+            <button type="button" class="btn-calcular" onclick="mostrarFormularioEncomienda()">VOLVER AL FORMULARIO</button>`;
+        return;
+    }
+
+    panel.innerHTML = `
+        <h2>Historial de encomiendas</h2>
+        <input type="search" id="buscarHistorialEncomiendas" placeholder="Buscar por número, destinatario, empresa o ciudad" style="width:100%;padding:12px;margin:10px 0 16px;">
+        <div id="listaHistorialEncomiendas">${historial.slice().reverse().map(registro => {
+            const buscar = [registro.numeroDocumento, registro.destinatario, registro.empresa, registro.ciudad, registro.descripcion].join(" ").toLowerCase();
+            return `
+                <article class="registro-recepcion" data-busqueda="${escaparHTML(buscar)}" style="border:1px solid #d1dbe7;padding:14px;margin-bottom:12px;border-radius:10px;">
+                    <h3>${escaparHTML(registro.numeroDocumento)}</h3>
+                    <p><strong>Destinatario:</strong> ${escaparHTML(registro.destinatario)}</p>
+                    <p><strong>Empresa:</strong> ${escaparHTML(registro.empresa)} · <strong>Fecha:</strong> ${escaparHTML(registro.fechaEnvio)}</p>
+                    <p><strong>Producto:</strong> ${escaparHTML(registro.descripcion)}</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" class="btn-calcular" onclick="cargarEncomienda('${registro.numeroDocumento}')">VER / EDITAR</button>
+                        <button type="button" class="btn-calcular" onclick="generarPDFEncomienda('${registro.numeroDocumento}','imprimir')">IMPRIMIR / PDF</button>
+                        <button type="button" class="btn-calcular" onclick="generarPDFEncomienda('${registro.numeroDocumento}','whatsapp')">WHATSAPP</button>
+                    </div>
+                </article>`;
+        }).join("")}</div>
+        <button type="button" class="btn-calcular" onclick="mostrarFormularioEncomienda()">VOLVER AL FORMULARIO</button>`;
+
+    document.getElementById("buscarHistorialEncomiendas").addEventListener("input", function () {
+        const busqueda = this.value.trim().toLowerCase();
+        panel.querySelectorAll("#listaHistorialEncomiendas [data-busqueda]").forEach(tarjeta => {
+            tarjeta.style.display = tarjeta.dataset.busqueda.includes(busqueda) ? "block" : "none";
+        });
+    });
+}
+
+function crearPDFEncomienda(registro) {
+    const { jsPDF } = window.jspdf;
+    // Formato horizontal para conservar todo el reporte en una página.
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    registrarFuentePDF(pdf);
+    const ancho = pdf.internal.pageSize.getWidth();
+    const alto = pdf.internal.pageSize.getHeight();
+    const margen = 9;
+    const util = ancho - margen * 2;
+    const azul = [23, 59, 103];
+    const azulClaro = [232, 242, 250];
+    const rojo = [190, 35, 45];
+    const logo = document.querySelector(".logo img");
+
+    pdf.setFillColor(...azul);
+    pdf.rect(0, 0, ancho, 34, "F");
+    if (logo?.complete && logo.naturalWidth) {
+        const escala = Math.min(61 / logo.naturalWidth, 27 / logo.naturalHeight);
+        const logoAncho = logo.naturalWidth * escala;
+        const logoAlto = logo.naturalHeight * escala;
+        pdf.addImage(logo, "PNG", margen, 3.5 + (27 - logoAlto) / 2, logoAncho, logoAlto);
+    }
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(13);
+    pdf.text("REPORTE DE ENCOMIENDA", ancho - margen, 10, { align: "right" });
+    pdf.setFontSize(9);
+    pdf.text(registro.numeroDocumento, ancho - margen, 18, { align: "right" });
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(7);
+    pdf.text("Soluciones Segura · Mantenimiento confiable y tecnología al mejor precio", ancho - margen, 25, { align: "right" });
+
+    // Aviso de fragilidad visible en el reporte.
+    pdf.setFillColor(...rojo);
+    pdf.roundedRect(ancho - margen - 54, 27, 54, 5, 1.5, 1.5, "F");
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setFontSize(7);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text("FRÁGIL · MANEJAR CON CUIDADO", ancho - margen - 27, 30.5, { align: "center" });
+
+    const tituloSeccion = (texto, x, y, w, color = azul) => {
+        pdf.setFillColor(...color);
+        pdf.roundedRect(x, y, w, 6.5, 1.2, 1.2, "F");
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(255, 255, 255);
+        pdf.text(texto, x + 2, y + 4.5);
+    };
+    const tablaDatos = (filas, x, y, w, etiquetaW = 28) => {
+        pdf.autoTable({
+            startY: y,
+            tableWidth: w,
+            margin: { left: x, right: ancho - x - w, top: 0, bottom: 0 },
+            body: filas,
+            theme: "grid",
+            styles: { font: "DejaVuSans", fontSize: 6.5, cellPadding: 1.35, overflow: "linebreak", textColor: [40, 50, 65], lineColor: [200, 212, 226], minCellHeight: 4.1 },
+            columnStyles: { 0: { cellWidth: etiquetaW, fontStyle: "bold", fillColor: azulClaro } },
+            pageBreak: "avoid",
+            rowPageBreak: "avoid"
+        });
+        return pdf.lastAutoTable.finalY;
+    };
+
+    // Remitente y destinatario en columnas paralelas para ahorrar altura.
+    const mitad = (util - 5) / 2;
+    const xIzq = margen;
+    const xDer = margen + mitad + 5;
+    const yTitulo = 38;
+    tituloSeccion("DATOS DEL REMITENTE · SOLUCIONES SEGURA", xIzq, yTitulo, mitad);
+    tituloSeccion("DATOS DEL DESTINATARIO Y DEL ENVÍO", xDer, yTitulo, mitad);
+    const finRemitente = tablaDatos([
+        ["Nombre", "Erick A. Segura Paniagua"],
+        ["Teléfono", "6071-1827"],
+        ["Sitio web", "solucionesseguracr.com"],
+        ["Correo", "soluciones.segura81@gmail.com"],
+        ["Dirección", "Puerto Viejo de Sarapiquí, Heredia, Costa Rica"]
+    ], xIzq, yTitulo + 7, mitad, 25);
+    const finDestinatario = tablaDatos([
+        ["Destinatario", registro.destinatario],
+        ["Teléfono", registro.telefono || "No indicado"],
+        ["Dirección", registro.direccion || "No indicada"],
+        ["Ciudad / cantón", registro.ciudad || "No indicada"],
+        ["Fecha del envío", registro.fechaEnvio],
+        ["Empresa", registro.empresa]
+    ], xDer, yTitulo + 7, mitad, 29);
+    let y = Math.max(finRemitente, finDestinatario) + 3;
+
+    // Título y distintivo de frágil a la misma altura.
+    const anchoAvisoFragil = 75;
+    tituloSeccion("DETALLE DEL PRODUCTO", margen, y, util - anchoAvisoFragil - 3);
+    pdf.setFillColor(...rojo);
+    pdf.roundedRect(ancho - margen - anchoAvisoFragil, y, anchoAvisoFragil, 6.5, 1.2, 1.2, "F");
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text("FRÁGIL · MANEJAR CON CUIDADO", ancho - margen - anchoAvisoFragil / 2, y + 4.5, { align: "center" });
+    pdf.autoTable({
+        startY: y + 7,
+        tableWidth: util,
+        head: [["CANT.", "DESCRIPCIÓN", "MARCA / MODELO", "SERIE / REFERENCIA", "OBSERVACIONES"]],
+        body: [[registro.cantidad, registro.descripcion, registro.marcaModelo || "-", registro.serie || "-", registro.observaciones || "-"]],
+        theme: "grid",
+        styles: { font: "DejaVuSans", fontSize: 6.5, cellPadding: 1.5, overflow: "linebreak", textColor: [40, 50, 65], lineColor: [180, 198, 218], minCellHeight: 7 },
+        headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
+        columnStyles: { 0: { cellWidth: 13, halign: "center" }, 1: { cellWidth: 62 }, 2: { cellWidth: 52 }, 3: { cellWidth: 48 }, 4: { cellWidth: "auto" } },
+        margin: { left: margen, right: margen, top: 0, bottom: 0 },
+        pageBreak: "avoid",
+        rowPageBreak: "avoid"
+    });
+    y = pdf.lastAutoTable.finalY + 4;
+
+    tituloSeccion("DETALLES DEL ENVÍO", margen, y, util);
+    pdf.autoTable({
+        startY: y + 7,
+        tableWidth: util,
+        head: [["TIPO DE ENVÍO", "CONDICIÓN DEL PRODUCTO", "ACCESORIOS", "EMPAQUE", "REFERENCIA INTERNA"]],
+        body: [[registro.tipoEnvio, registro.condicion, registro.accesorios, registro.empaque, registro.numeroDocumento]],
+        theme: "grid",
+        styles: { font: "DejaVuSans", fontSize: 6.5, cellPadding: 1.5, overflow: "linebreak", halign: "center", textColor: [40, 50, 65], lineColor: [180, 198, 218], minCellHeight: 7 },
+        headStyles: { fillColor: azulClaro, textColor: azul, fontStyle: "bold", halign: "center" },
+        margin: { left: margen, right: margen, top: 0, bottom: 0 },
+        pageBreak: "avoid",
+        rowPageBreak: "avoid"
+    });
+    y = pdf.lastAutoTable.finalY + 5;
+
+    // Firmas al pie, con el remitente identificado sobre su línea.
+    pdf.setDrawColor(120, 135, 150);
+    const firmaY = Math.min(Math.max(y + 17, 177), alto - 23);
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(70, 80, 95);
+    pdf.text("Erick A. Segura Paniagua", margen + 55, firmaY - 1.5, { align: "center" });
+    pdf.setDrawColor(100, 110, 125);
+    pdf.line(margen + 18, firmaY + 1, margen + 92, firmaY + 1);
+    pdf.line(ancho - margen - 92, firmaY + 1, ancho - margen - 18, firmaY + 1);
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(7);
+    pdf.text("Entregado por: Soluciones Segura", margen + 55, firmaY + 6, { align: "center" });
+    pdf.text("Recibido por: Nombre y firma", ancho - margen - 55, firmaY + 6, { align: "center" });
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(115, 125, 138);
+    pdf.text(`${registro.numeroDocumento} · Soluciones Segura`, ancho / 2, alto - 5, { align: "center" });
+    return pdf;
+}
+
+async function generarPDFEncomienda(numeroDocumento = null, accion = "imprimir") {
+    if (!window.jspdf?.jsPDF) {
+        alert("No se encuentra cargada la librería PDF.");
+        return;
+    }
+    let registro = numeroDocumento
+        ? obtenerHistorialEncomiendas().find(item => item.numeroDocumento === numeroDocumento)
+        : guardarEncomienda(true);
+    if (!registro) {
+        if (numeroDocumento) alert("No se encontró el reporte de encomienda.");
+        else alert("Completá los datos obligatorios y guarda la encomienda antes de generar el PDF.");
+        return;
+    }
+
+    try {
+        const pdf = crearPDFEncomienda(registro);
+        const blob = pdf.output("blob");
+        const nombreCliente = (registro.destinatario || "destinatario").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_");
+        const nombreArchivo = `Soluciones-Segura-${registro.numeroDocumento}_${nombreCliente}.pdf`;
+
+        if (accion === "imprimir") {
+            const url = URL.createObjectURL(blob);
+            const ventana = window.open(url, "_blank");
+            if (!ventana) {
+                descargarArchivo(blob, nombreArchivo);
+                alert("El navegador bloqueó la vista de impresión. El PDF se descargó para que puedas imprimirlo.");
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                return;
+            }
+            ventana.addEventListener("load", () => ventana.print());
+            return;
+        }
+
+        const mensaje = `Reporte de encomienda ${registro.numeroDocumento} de Soluciones Segura.`;
+        const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+            try {
+                await navigator.share({ files: [archivo] });
+                return;
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                console.warn("No se pudo compartir el PDF desde el menú del dispositivo:", error);
+            }
+        }
+        descargarArchivo(blob, nombreArchivo);
+        window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank");
+        alert("El PDF se descargó y WhatsApp se abrió con el mensaje. Adjuntá el archivo descargado en el chat.");
+    } catch (error) {
+        console.error("Error al crear el reporte de encomienda:", error);
+        alert("No se pudo generar el reporte. Revisá la consola para más detalles.");
+    }
+}
+
+document.getElementById("tipoEnvioEncomienda").addEventListener("change", evento => {
+    document.getElementById("otroTipoEnvioEncomiendaCampo").style.display = evento.target.value === "Otro" ? "block" : "none";
+});
+document.getElementById("empaqueEncomienda").addEventListener("change", evento => {
+    document.getElementById("otroEmpaqueEncomiendaCampo").style.display = evento.target.value === "Otro" ? "block" : "none";
+});
+document.getElementById("btnGuardarEncomienda").addEventListener("click", () => guardarEncomienda());
+document.getElementById("btnImprimirEncomienda").addEventListener("click", () => generarPDFEncomienda(null, "imprimir"));
+document.getElementById("btnWhatsAppEncomienda").addEventListener("click", () => generarPDFEncomienda(null, "whatsapp"));
+document.getElementById("btnNuevaEncomienda").addEventListener("click", nuevaEncomienda);
+document.getElementById("btnHistorialEncomiendas").addEventListener("click", mostrarHistorialEncomiendas);
+document.getElementById("fechaEncomienda").value = fechaLocalISO();
+
+
+// ==========================================
+// SOLICITUDES DE GARANTÍA
+// ==========================================
+
+let garantiaActual = null;
+
+function obtenerHistorialGarantias() {
+    try {
+        const historial = JSON.parse(localStorage.getItem("historialSolicitudesGarantia") || "[]");
+        return Array.isArray(historial) ? historial : [];
+    } catch {
+        return [];
+    }
+}
+
+function leerFormularioGarantia() {
+    const valor = id => document.getElementById(id)?.value.trim() || "";
+    const checks = nombre => Array.from(document.querySelectorAll(`input[name="${nombre}"]:checked`)).map(campo => campo.value);
+    return {
+        proveedor: valor("proveedorGarantia"),
+        contactoProveedor: valor("contactoProveedorGarantia"),
+        telefonoProveedor: valor("telefonoProveedorGarantia"),
+        correoProveedor: valor("correoProveedorGarantia"),
+        factura: valor("facturaGarantia"),
+        fechaCompra: valor("fechaCompraGarantia"),
+        pedido: valor("pedidoGarantia"),
+        fechaSolicitud: valor("fechaSolicitudGarantia"),
+        tipoProducto: valor("tipoProductoGarantia"),
+        marca: valor("marcaGarantia"),
+        modelo: valor("modeloGarantia"),
+        serie: valor("serieGarantia"),
+        parte: valor("parteGarantia"),
+        imei: valor("imeiGarantia"),
+        cantidad: Math.max(1, Number(valor("cantidadGarantia")) || 1),
+        garantiaFabrica: valor("garantiaFabrica"),
+        tiempoGarantia: valor("tiempoGarantia"),
+        falla: valor("fallaGarantia"),
+        diagnostico: valor("diagnosticoGarantia"),
+        estadoFisico: checks("estadoFisicoGarantia"),
+        detalleEstado: valor("detalleEstadoGarantia"),
+        accesorios: valor("accesoriosGarantia"),
+        evidencia: valor("evidenciaGarantia"),
+        solicitud: checks("solicitudGarantia"),
+        otraSolicitud: valor("otraSolicitudGarantia"),
+        observaciones: valor("observacionesGarantia"),
+        resolucion: valor("resolucionGarantia"),
+        fechaResolucion: valor("fechaResolucionGarantia"),
+        recibidoProveedor: valor("recibidoProveedorGarantia"),
+        responsable: "Erick Segura Paniagua"
+    };
+}
+
+function guardarGarantia(silencioso = false) {
+    const datos = leerFormularioGarantia();
+    if (!datos.proveedor || !datos.factura || !datos.fechaCompra || !datos.tipoProducto) {
+        if (!silencioso) alert("Completá la empresa proveedora, factura, fecha de compra y tipo de producto.");
+        return null;
+    }
+
+    const historial = obtenerHistorialGarantias();
+    const referencia = garantiaActual || (() => {
+        const consecutivo = (Number(localStorage.getItem("consecutivoGarantia")) || 0) + 1;
+        localStorage.setItem("consecutivoGarantia", String(consecutivo));
+        return "GAR-" + String(consecutivo).padStart(4, "0");
+    })();
+    const indice = historial.findIndex(item => item.numeroDocumento === referencia);
+    const registro = {
+        ...datos,
+        numeroDocumento: referencia,
+        fechaRegistro: indice >= 0 ? historial[indice].fechaRegistro : new Date().toISOString()
+    };
+
+    if (indice >= 0) historial[indice] = registro;
+    else historial.push(registro);
+
+    localStorage.setItem("historialSolicitudesGarantia", JSON.stringify(historial));
+    garantiaActual = referencia;
+    document.getElementById("referenciaGarantia").value = referencia;
+    document.getElementById("mensajeGarantia").textContent = `Solicitud ${referencia} guardada correctamente.`;
+    return registro;
+}
+
+function nuevaGarantia() {
+    garantiaActual = null;
+    const formulario = document.getElementById("formularioGarantia");
+    formulario.querySelectorAll("input, textarea").forEach(campo => {
+        if (campo.type === "checkbox") campo.checked = false;
+        else if (campo.id === "cantidadGarantia") campo.value = "1";
+        else if (campo.id === "fechaSolicitudGarantia") campo.value = fechaLocalISO();
+        else campo.value = "";
+    });
+    document.getElementById("garantiaFabrica").selectedIndex = 0;
+    document.getElementById("resolucionGarantia").selectedIndex = 0;
+    document.getElementById("mensajeGarantia").textContent = "";
+    cambiarVistaOtroGarantia();
+    document.getElementById("formularioGarantia").style.display = "block";
+    document.getElementById("historialGarantia").style.display = "none";
+}
+
+function cargarGarantia(numeroDocumento) {
+    const registro = obtenerHistorialGarantias().find(item => item.numeroDocumento === numeroDocumento);
+    if (!registro) {
+        alert("No se encontró la solicitud de garantía.");
+        mostrarHistorialGarantia();
+        return;
+    }
+
+    nuevaGarantia();
+    garantiaActual = registro.numeroDocumento;
+    const poner = (id, dato) => { document.getElementById(id).value = dato ?? ""; };
+    const mapa = {
+        proveedorGarantia: "proveedor", contactoProveedorGarantia: "contactoProveedor",
+        telefonoProveedorGarantia: "telefonoProveedor", correoProveedorGarantia: "correoProveedor",
+        facturaGarantia: "factura", fechaCompraGarantia: "fechaCompra", pedidoGarantia: "pedido",
+        fechaSolicitudGarantia: "fechaSolicitud", tipoProductoGarantia: "tipoProducto", marcaGarantia: "marca",
+        modeloGarantia: "modelo", serieGarantia: "serie", parteGarantia: "parte", imeiGarantia: "imei",
+        cantidadGarantia: "cantidad", tiempoGarantia: "tiempoGarantia", fallaGarantia: "falla",
+        diagnosticoGarantia: "diagnostico", detalleEstadoGarantia: "detalleEstado", accesoriosGarantia: "accesorios",
+        evidenciaGarantia: "evidencia", otraSolicitudGarantia: "otraSolicitud", observacionesGarantia: "observaciones",
+        resolucionGarantia: "resolucion", fechaResolucionGarantia: "fechaResolucion",
+        recibidoProveedorGarantia: "recibidoProveedor", referenciaGarantia: "numeroDocumento"
+    };
+    Object.entries(mapa).forEach(([id, clave]) => poner(id, registro[clave]));
+    poner("garantiaFabrica", registro.garantiaFabrica || "Sí");
+    ["estadoFisicoGarantia", "solicitudGarantia"].forEach(nombre => {
+        const seleccionados = registro[nombre === "estadoFisicoGarantia" ? "estadoFisico" : "solicitud"] || [];
+        document.querySelectorAll(`input[name="${nombre}"]`).forEach(campo => {
+            campo.checked = seleccionados.includes(campo.value);
+        });
+    });
+    cambiarVistaOtroGarantia();
+    document.getElementById("mensajeGarantia").textContent = `Editando solicitud ${registro.numeroDocumento}.`;
+    mostrarFormularioGarantia();
+}
+
+function mostrarFormularioGarantia() {
+    document.getElementById("historialGarantia").style.display = "none";
+    document.getElementById("formularioGarantia").style.display = "block";
+}
+
+function mostrarHistorialGarantia() {
+    const historial = obtenerHistorialGarantias();
+    const panel = document.getElementById("historialGarantia");
+    document.getElementById("formularioGarantia").style.display = "none";
+    panel.style.display = "block";
+    if (!historial.length) {
+        panel.innerHTML = `<h2>Historial de solicitudes de garantía</h2><p>No hay solicitudes guardadas.</p><button type="button" class="btn-calcular" onclick="mostrarFormularioGarantia()">VOLVER AL FORMULARIO</button>`;
+        return;
+    }
+
+    panel.innerHTML = `
+        <h2>Historial de solicitudes de garantía</h2>
+        <input type="search" id="buscarHistorialGarantia" placeholder="Buscar por número, proveedor, factura o producto" style="width:100%;padding:12px;margin:10px 0 16px;">
+        <div id="listaHistorialGarantia">${historial.slice().reverse().map(registro => {
+            const terminos = [registro.numeroDocumento, registro.proveedor, registro.factura, registro.tipoProducto, registro.marca, registro.modelo].join(" ").toLowerCase();
+            return `<article data-busqueda="${escaparHTML(terminos)}" style="border:1px solid #d1dbe7;padding:14px;margin-bottom:12px;border-radius:10px;background:#f8fbfe;">
+                <h3>${escaparHTML(registro.numeroDocumento)}</h3>
+                <p><strong>Proveedor:</strong> ${escaparHTML(registro.proveedor)} · <strong>Factura:</strong> ${escaparHTML(registro.factura)}</p>
+                <p><strong>Producto:</strong> ${escaparHTML([registro.tipoProducto, registro.marca, registro.modelo].filter(Boolean).join(" "))}</p>
+                <p><strong>Resolución:</strong> ${escaparHTML(registro.resolucion || "Pendiente")}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn-calcular" onclick="cargarGarantia('${registro.numeroDocumento}')">VER / EDITAR</button>
+                    <button type="button" class="btn-calcular" onclick="generarPDFGarantia('${registro.numeroDocumento}','imprimir')">IMPRIMIR / PDF</button>
+                    <button type="button" class="btn-calcular" onclick="generarPDFGarantia('${registro.numeroDocumento}','whatsapp')">WHATSAPP</button>
+                </div>
+            </article>`;
+        }).join("")}</div>
+        <button type="button" class="btn-calcular" onclick="mostrarFormularioGarantia()">VOLVER AL FORMULARIO</button>`;
+
+    document.getElementById("buscarHistorialGarantia").addEventListener("input", function () {
+        const busqueda = this.value.trim().toLowerCase();
+        panel.querySelectorAll("#listaHistorialGarantia [data-busqueda]").forEach(tarjeta => {
+            tarjeta.style.display = tarjeta.dataset.busqueda.includes(busqueda) ? "block" : "none";
+        });
+    });
+}
+
+function crearPDFGarantia(registro) {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "letter" });
+    registrarFuentePDF(pdf);
+    const ancho = pdf.internal.pageSize.getWidth();
+    const alto = pdf.internal.pageSize.getHeight();
+    const margen = 8;
+    const azul = [23, 59, 103];
+    const azulClaro = [232, 242, 250];
+    const gris = [55, 65, 80];
+    const logo = document.querySelector(".logo img");
+
+    pdf.setFillColor(...azul);
+    pdf.rect(0, 0, ancho, 24, "F");
+    if (logo?.complete && logo.naturalWidth) {
+        const escala = Math.min(55 / logo.naturalWidth, 20 / logo.naturalHeight);
+        pdf.addImage(logo, "PNG", margen, 2 + (20 - logo.naturalHeight * escala) / 2,
+            logo.naturalWidth * escala, logo.naturalHeight * escala);
+    }
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(13);
+    pdf.text("BOLETA DE SOLICITUD DE GARANTÍA", ancho - margen, 9, { align: "right" });
+    pdf.setFontSize(8.5);
+    pdf.text(`${registro.numeroDocumento}  ·  Fecha: ${registro.fechaSolicitud || "-"}`, ancho - margen, 17, { align: "right" });
+
+    const panel = (titulo, x, y, w, h) => {
+        pdf.setDrawColor(145, 175, 205);
+        pdf.setLineWidth(0.25);
+        pdf.setFillColor(255, 255, 255);
+        pdf.roundedRect(x, y, w, h, 1.4, 1.4, "FD");
+        pdf.setFillColor(...azul);
+        pdf.roundedRect(x, y, w, 5.2, 1.4, 1.4, "F");
+        pdf.rect(x, y + 3.2, w, 2, "F");
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(6.3);
+        pdf.setTextColor(255, 255, 255);
+        pdf.text(titulo.toUpperCase(), x + 2, y + 3.7);
+    };
+    const textoAjustado = (texto, x, y, w, h, tamano = 6.3, negrita = false) => {
+        const valor = String(texto || "-");
+        let lineas = [];
+        let tamanoFinal = tamano;
+        for (let fuente = tamano; fuente >= 4.8; fuente -= 0.3) {
+            pdf.setFont("DejaVuSans", negrita ? "bold" : "normal");
+            pdf.setFontSize(fuente);
+            lineas = pdf.splitTextToSize(valor, w);
+            if (lineas.length * (fuente * 0.42) <= h) {
+                tamanoFinal = fuente;
+                break;
+            }
+            tamanoFinal = fuente;
+        }
+        pdf.setFont("DejaVuSans", negrita ? "bold" : "normal");
+        pdf.setFontSize(tamanoFinal);
+        pdf.setTextColor(...gris);
+        const altoLinea = tamanoFinal * 0.42;
+        const maxLineas = Math.max(1, Math.floor(h / altoLinea));
+        if (lineas.length > maxLineas) {
+            lineas = lineas.slice(0, maxLineas);
+            const ultima = lineas.length - 1;
+            lineas[ultima] = lineas[ultima].replace(/\s+$/, "") + "…";
+        }
+        pdf.text(lineas, x, y);
+    };
+    const campo = (etiqueta, valor, x, y, w, h = 5.2) => {
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(5.2);
+        pdf.setTextColor(...azul);
+        pdf.text(etiqueta, x, y + 1.8);
+        textoAjustado(valor, x + 25, y + 1.8, w - 26, h - 1.6, 6.2);
+    };
+    const opciones = valores => valores?.length ? valores.join(" · ") : "No indicado";
+
+    const margenInterior = 4;
+    const anchoPanel = (ancho - margen * 2 - 4) / 2;
+    const x2 = margen + anchoPanel + 4;
+    let y = 27;
+    panel("Datos del proveedor", margen, y, anchoPanel, 29);
+    panel("Datos de compra", x2, y, anchoPanel, 29);
+    [
+        ["Empresa", registro.proveedor], ["Contacto", registro.contactoProveedor],
+        ["Teléfono", registro.telefonoProveedor], ["Correo", registro.correoProveedor]
+    ].forEach((fila, i) => campo(fila[0], fila[1], margen + margenInterior, y + 7 + i * 5.1, anchoPanel - margenInterior * 2, 4.8));
+    [
+        ["Factura", registro.factura], ["Fecha compra", registro.fechaCompra],
+        ["Pedido / ref.", registro.pedido], ["Solicitud / N.°", `${registro.fechaSolicitud || "-"}  /  ${registro.numeroDocumento}`]
+    ].forEach((fila, i) => campo(fila[0], fila[1], x2 + margenInterior, y + 7 + i * 5.1, anchoPanel - margenInterior * 2, 4.8));
+
+    y = 59;
+    panel("Datos del producto", margen, y, ancho - margen * 2, 38);
+    const anchoCelda = (ancho - margen * 2 - 8) / 2;
+    const filasProducto = [
+        [["Tipo", registro.tipoProducto], ["Marca", registro.marca]],
+        [["Modelo", registro.modelo], ["Serie (S/N)", registro.serie]],
+        [["N.° de parte (P/N)", registro.parte], ["IMEI / MAC / Tag", registro.imei]],
+        [["Cantidad", registro.cantidad], ["Garantía fábrica / tiempo", `${registro.garantiaFabrica || "-"} · ${registro.tiempoGarantia || "No indicado"}`]]
+    ];
+    filasProducto.forEach((fila, i) => fila.forEach((dato, j) => {
+        campo(dato[0], dato[1], margen + 4 + j * (anchoCelda + 4), y + 7 + i * 7.2, anchoCelda, 6.8);
+    }));
+
+    y = 100;
+    panel("Descripción de la falla", margen, y, ancho - margen * 2, 19);
+    textoAjustado(registro.falla, margen + 3, y + 9, ancho - margen * 2 - 6, 9, 6.5);
+
+    y = 122;
+    panel("Diagnóstico y pruebas realizadas", margen, y, anchoPanel, 30);
+    textoAjustado(registro.diagnostico, margen + 3, y + 9, anchoPanel - 6, 17, 6.2);
+    panel("Estado físico del producto", x2, y, anchoPanel, 30);
+    textoAjustado(opciones(registro.estadoFisico) + (registro.detalleEstado ? ` · ${registro.detalleEstado}` : ""), x2 + 3, y + 9, anchoPanel - 6, 17, 6.2);
+
+    y = 155;
+    panel("Accesorios entregados", margen, y, anchoPanel, 21);
+    textoAjustado(registro.accesorios, margen + 3, y + 9, anchoPanel - 6, 9, 6.2);
+    panel("Evidencia adjunta", x2, y, anchoPanel, 21);
+    textoAjustado(registro.evidencia, x2 + 3, y + 9, anchoPanel - 6, 9, 6.2);
+
+    y = 179;
+    panel("Solicitud al proveedor", margen, y, anchoPanel, 25);
+    const solicitudCompleta = [...(registro.solicitud || []), registro.otraSolicitud].filter(Boolean);
+    textoAjustado(opciones(solicitudCompleta), margen + 3, y + 9, anchoPanel - 6, 13, 6.2);
+    panel("Observaciones", x2, y, anchoPanel, 25);
+    textoAjustado(registro.observaciones, x2 + 3, y + 9, anchoPanel - 6, 13, 6.2);
+
+    y = 207;
+    const anchoCol = (ancho - margen * 2 - 6) / 3;
+    const xCol2 = margen + anchoCol + 3;
+    const xCol3 = xCol2 + anchoCol + 3;
+    panel("Responsable de Soluciones Segura", margen, y, anchoCol, 43);
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setFontSize(6.3);
+    pdf.setTextColor(...gris);
+    pdf.text("Erick Segura Paniagua", margen + anchoCol / 2, y + 14, { align: "center" });
+    pdf.setDrawColor(100, 110, 125);
+    pdf.line(margen + 5, y + 18, margen + anchoCol - 5, y + 18);
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(5.7);
+    pdf.text("Nombre y firma", margen + anchoCol / 2, y + 22, { align: "center" });
+    pdf.text(`Fecha: ${registro.fechaSolicitud || "____ / ____ / ______"}`, margen + 3, y + 34);
+
+    panel("Recibido por el proveedor", xCol2, y, anchoCol, 43);
+    textoAjustado(registro.recibidoProveedor || "Nombre: __________________", xCol2 + 3, y + 12, anchoCol - 6, 6, 5.8);
+    pdf.setDrawColor(100, 110, 125);
+    pdf.line(xCol2 + 5, y + 26, xCol2 + anchoCol - 5, y + 26);
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(5.7);
+    pdf.text("Firma", xCol2 + anchoCol / 2, y + 30, { align: "center" });
+    pdf.text("Fecha: ____ / ____ / ______", xCol2 + 3, y + 37);
+
+    panel("Resolución de garantía", xCol3, y, anchoCol, 43);
+    textoAjustado(`${registro.resolucion || "Pendiente"} · Fecha: ${registro.fechaResolucion || "-"}`, xCol3 + 3, y + 12, anchoCol - 6, 8, 5.8, true);
+    textoAjustado(registro.observaciones || "Observaciones: __________________", xCol3 + 3, y + 23, anchoCol - 6, 13, 5.5);
+
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(5.5);
+    pdf.setTextColor(110, 120, 135);
+    pdf.text("Soluciones Segura · 6071-1827 · solucionesseguracr.com", ancho / 2, alto - 5, { align: "center" });
+    return pdf;
+}
+
+async function generarPDFGarantia(numeroDocumento = null, accion = "imprimir") {
+    if (!window.jspdf?.jsPDF) {
+        alert("No se encuentra cargada la librería PDF.");
+        return;
+    }
+    const registro = numeroDocumento
+        ? obtenerHistorialGarantias().find(item => item.numeroDocumento === numeroDocumento)
+        : guardarGarantia(true);
+    if (!registro) {
+        if (numeroDocumento) alert("No se encontró la solicitud de garantía.");
+        else alert("Completá los campos obligatorios y guarda la solicitud antes de generar el PDF.");
+        return;
+    }
+
+    try {
+        const pdf = crearPDFGarantia(registro);
+        const blob = pdf.output("blob");
+        const nombreProveedor = (registro.proveedor || "proveedor").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_");
+        const nombreArchivo = `Soluciones-Segura-${registro.numeroDocumento}_${nombreProveedor}.pdf`;
+        if (accion === "imprimir") {
+            const url = URL.createObjectURL(blob);
+            const ventana = window.open(url, "_blank");
+            if (!ventana) {
+                descargarArchivo(blob, nombreArchivo);
+                alert("El PDF se descargó. Puedes abrirlo e imprimirlo.");
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } else {
+                ventana.addEventListener("load", () => ventana.print());
+            }
+            return;
+        }
+
+        const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+            try {
+                await navigator.share({ files: [archivo] });
+                return;
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                console.warn("No se pudo compartir el PDF:", error);
+            }
+        }
+        descargarArchivo(blob, nombreArchivo);
+        const mensaje = `Solicitud de garantía ${registro.numeroDocumento} de Soluciones Segura.`;
+        window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank");
+        alert("El PDF se descargó y WhatsApp se abrió con el mensaje. Adjuntá el archivo en el chat.");
+    } catch (error) {
+        console.error("Error al generar la solicitud de garantía:", error);
+        alert("No se pudo generar el PDF de garantía. Revisá la consola para más detalles.");
+    }
+}
+
+function cambiarVistaOtroGarantia() {
+    const otro = document.querySelector('input[name="estadoFisicoGarantia"][value="Otro"]')?.checked;
+    document.getElementById("detalleEstadoGarantia").disabled = !otro;
+}
+
+document.querySelectorAll('input[name="estadoFisicoGarantia"]').forEach(campo => campo.addEventListener("change", cambiarVistaOtroGarantia));
+document.getElementById("btnGuardarGarantia").addEventListener("click", () => guardarGarantia());
+document.getElementById("btnImprimirGarantia").addEventListener("click", () => generarPDFGarantia(null, "imprimir"));
+document.getElementById("btnWhatsAppGarantia").addEventListener("click", () => generarPDFGarantia(null, "whatsapp"));
+document.getElementById("btnNuevaGarantia").addEventListener("click", nuevaGarantia);
+document.getElementById("btnHistorialGarantia").addEventListener("click", mostrarHistorialGarantia);
+document.getElementById("fechaSolicitudGarantia").value = fechaLocalISO();
+cambiarVistaOtroGarantia();
