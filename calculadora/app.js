@@ -2492,7 +2492,7 @@ async function generarPublicidadUnificada(datos, modulo) {
         ctx.restore();
         const fotoOriginal = await cargarImagenPublicidad(datos.imagen);
         const foto = prepararFotoPublicidad(fotoOriginal);
-        const escala = Math.min(800 / foto.width, 405 / foto.height);
+        const escala = Math.min(850 / foto.width, 430 / foto.height);
         const fotoAncho = foto.width * escala;
         const fotoAlto = foto.height * escala;
         ctx.drawImage(foto, (1080 - fotoAncho) / 2, 480 + (405 - fotoAlto) / 2, fotoAncho, fotoAlto);
@@ -2540,7 +2540,7 @@ async function generarPublicidadUnificada(datos, modulo) {
         // Pie de marca.
         ctx.fillStyle = "#52677d";
         ctx.font = "bold 22px Arial";
-        ctx.fillText("Mantenimiento Confiable y Tecnología al Mejor Precio", 540, 1290);
+        ctx.fillText("Mantenimiento Confiable y Tecnología al Mejor Precio", 540, 1300);
 
         const imagenGenerada = canvas.toDataURL("image/png");
         const zonaId = `vistaPublicidad${modulo}`;
@@ -4292,11 +4292,11 @@ y = pdf.lastAutoTable.finalY + 10;
         });
 
         pdf.setFontSize(8);
-        pdf.text("del cliente", margen + 32, y + 5, {
+        pdf.text("Firma del cliente", margen + 32, y + 5, {
             align: "center"
         });
 
-        pdf.text("Firma del Técnico", ancho - margen - 32, y + 5, {
+        pdf.text("Firma del técnico", ancho - margen - 32, y + 5, {
             align: "center"
         });
 
@@ -5366,7 +5366,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         );
 
         pdf.text(
-            "Firma del Técnico",
+            "Firma de Soluciones Segura",
             ancho - margen - 37.5,
             y + 5,
             { align: "center" }
