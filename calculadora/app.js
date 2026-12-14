@@ -2574,7 +2574,9 @@ async function generarPublicidadUnificada(datos, modulo) {
 
                 // En móviles y navegadores compatibles se comparte el archivo real.
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-                    await navigator.share({ files: [archivo], title: datos.nombre || "Producto Soluciones Segura", text: textoWhatsApp });
+                    // Compartir solo el archivo: algunos destinos de Web Share
+                    // en Windows descartan files cuando también reciben text.
+                    await navigator.share({ files: [archivo] });
                     return;
                 }
 
@@ -3461,7 +3463,7 @@ pdf.autoTable({
         // COMPARTIR ARCHIVO EN DISPOSITIVOS COMPATIBLES
 
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-            await navigator.share({ files: [archivo], title: tituloDocumento, text: "Documento de Soluciones Segura: " + numeroDocumento });
+            await navigator.share({ files: [archivo] });
         } else {
             // En PC el navegador no permite adjuntar el PDF automáticamente a WhatsApp.
             pdf.save(nombreArchivo);
@@ -4275,6 +4277,12 @@ y = pdf.lastAutoTable.finalY + 10;
         pdf.line(margen, y, margen + 65, y);
         pdf.line(ancho - margen - 65, y, ancho - margen, y);
 
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(8);
+        pdf.text("Erick A. Segura Paniagua", ancho - margen - 32, y - 2, {
+            align: "center"
+        });
+
         pdf.setFontSize(8);
         pdf.text("Firma del cliente", margen + 32, y + 5, {
             align: "center"
@@ -4315,11 +4323,7 @@ if (
     navigator.canShare({ files: [archivo] })
 ) {
 
-    await navigator.share({
-        files: [archivo],
-        title: "Comprobante de servicio técnico",
-        text: "Adjunto el comprobante de servicio técnico de Soluciones Segura."
-    });
+    await navigator.share({ files: [archivo] });
 
 } else {
     pdf.save(nombreArchivo);
@@ -4571,7 +4575,7 @@ function calcularTotalServicioDocumento() {
         document.getElementById("descuentoServicioDocumento").value
     );
 
-    const recibido = Number(
+    const nuevoAbono = Number(
         document.getElementById("recibidoServicioDocumento").value
     );
 
@@ -4585,7 +4589,7 @@ function calcularTotalServicioDocumento() {
         return;
     }
 
-    if (!Number.isFinite(recibido) || recibido < 0) {
+    if (!Number.isFinite(nuevoAbono) || nuevoAbono < 0) {
         alert("Ingresá un monto recibido válido.");
         return;
     }
@@ -4594,18 +4598,44 @@ function calcularTotalServicioDocumento() {
 
     const total = precio - montoDescuento;
 
-    if (recibido > total) {
-        alert("El monto recibido no puede ser mayor que el total del servicio.");
+    // Al recuperar un servicio, el campo de abono contiene solamente el pago
+    // nuevo. El saldo y el estado deben considerar también los pagos previos.
+    const historial = obtenerHistorialServicios();
+    const servicioAnterior = numeroServicioEnEdicion
+        ? historial.find(item => item.numeroDocumento === numeroServicioEnEdicion)
+        : null;
+
+    if (numeroServicioEnEdicion && !servicioAnterior) {
+        alert("No se encontró el servicio que se está actualizando. Recuperalo nuevamente desde el historial.");
         return;
     }
 
-    const saldo = total - recibido;
+    const recibidoAnterior = servicioAnterior
+        ? Number(servicioAnterior.recibido) || 0
+        : 0;
+
+    if (recibidoAnterior > total) {
+        alert("El total del servicio no puede ser menor que los pagos ya registrados.");
+        return;
+    }
+
+    const saldoAnterior = total - recibidoAnterior;
+    if (nuevoAbono > saldoAnterior) {
+        alert(
+            "El abono supera el saldo pendiente.\n\n" +
+            "Saldo disponible: " + formatoColones(saldoAnterior)
+        );
+        return;
+    }
+
+    const recibidoAcumulado = recibidoAnterior + nuevoAbono;
+    const saldo = Math.max(0, total - recibidoAcumulado);
 
     let estado = "PENDIENTE";
 
-    if (saldo === 0) {
+    if (saldo <= 0.01) {
         estado = "CANCELADO";
-    } else if (recibido > 0) {
+    } else if (recibidoAcumulado > 0) {
         estado = "ABONO";
     }
 
@@ -5309,6 +5339,15 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
 
         pdf.line(ancho - margen - 75, y, ancho - margen, y);
 
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setFontSize(8);
+        pdf.text(
+            "Erick A. Segura Paniagua",
+            ancho - margen - 37.5,
+            y - 2,
+            { align: "center" }
+        );
+
         pdf.setFontSize(8);
 
         pdf.text(
@@ -5400,7 +5439,7 @@ if (accion === "whatsapp") {
         navigator.canShare({ files: [archivo] })
     ) {
 
-        await navigator.share({ files: [archivo], title: "Boleta de recepción " + numero, text: "Soluciones Segura - Comprobante de recepción " + numero });
+        await navigator.share({ files: [archivo] });
     } else {
         pdf.save(nombreArchivo);
         const mensaje = `Boleta de Recepción ${numero}\n\nTe comparto el comprobante de recepción de Soluciones Segura. Adjunto el PDF descargado.`;
