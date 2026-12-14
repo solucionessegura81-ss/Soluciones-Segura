@@ -1589,6 +1589,226 @@
 
         </section>
 
+        <!-- SECCIÓN DE ENCOMIENDAS -->
+        <section
+            class="calculadora"
+            id="seccion-encomiendas"
+            style="display:none;"
+        >
+            <div id="formularioEncomienda">
+                <h2>Reporte de encomienda</h2>
+                <p>Completa los datos del envío para guardar, imprimir o compartir el comprobante.</p>
+
+                <h3>Datos del destinatario</h3>
+                <div class="campo">
+                    <label for="destinatarioEncomienda">Nombre del destinatario *</label>
+                    <input id="destinatarioEncomienda" type="text" placeholder="Nombre completo o empresa">
+                </div>
+                <div class="campo">
+                    <label for="telefonoEncomienda">Teléfono</label>
+                    <input id="telefonoEncomienda" type="tel" placeholder="Teléfono del destinatario">
+                </div>
+                <div class="campo">
+                    <label for="direccionEncomienda">Dirección de entrega</label>
+                    <textarea id="direccionEncomienda" rows="2" placeholder="Dirección o bodega de entrega"></textarea>
+                </div>
+                <div class="campo">
+                    <label for="ciudadEncomienda">Ciudad / cantón</label>
+                    <input id="ciudadEncomienda" type="text" placeholder="Ciudad o cantón">
+                </div>
+                <div class="campo">
+                    <label for="fechaEncomienda">Fecha del envío *</label>
+                    <input id="fechaEncomienda" type="date">
+                </div>
+                <div class="campo">
+                    <label for="empresaEncomienda">Empresa de encomienda *</label>
+                    <input id="empresaEncomienda" type="text" placeholder="Ejemplo: Transporte Serrano">
+                </div>
+
+                <h3>Detalle del producto</h3>
+                <div class="campo">
+                    <label for="cantidadEncomienda">Cantidad</label>
+                    <input id="cantidadEncomienda" type="number" min="1" step="1" value="1">
+                </div>
+                <div class="campo">
+                    <label for="descripcionEncomienda">Descripción del producto *</label>
+                    <input id="descripcionEncomienda" type="text" placeholder="Producto enviado">
+                </div>
+                <div class="campo">
+                    <label for="marcaModeloEncomienda">Marca / modelo</label>
+                    <input id="marcaModeloEncomienda" type="text" placeholder="Marca o modelo">
+                </div>
+                <div class="campo">
+                    <label for="serieEncomienda">Número de serie o referencia</label>
+                    <input id="serieEncomienda" type="text" placeholder="Número de serie o referencia">
+                </div>
+                <div class="campo">
+                    <label for="observacionesEncomienda">Observaciones</label>
+                    <textarea id="observacionesEncomienda" rows="3" placeholder="Ejemplo: Frágil, producto delicado"></textarea>
+                </div>
+
+                <h3>Detalles del envío</h3>
+                <div class="campo">
+                    <label for="tipoEnvioEncomienda">Tipo de envío</label>
+                    <select id="tipoEnvioEncomienda">
+                        <option value="Encomienda por pagar (cliente)">Encomienda por pagar (cliente)</option>
+                        <option value="Encomienda prepagada (Soluciones Segura)">Encomienda prepagada (Soluciones Segura)</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="campo" id="otroTipoEnvioEncomiendaCampo" style="display:none;">
+                    <label for="otroTipoEnvioEncomienda">Especificar tipo de envío</label>
+                    <input id="otroTipoEnvioEncomienda" type="text">
+                </div>
+                <div class="campo">
+                    <label for="condicionEncomienda">Condición del producto</label>
+                    <select id="condicionEncomienda">
+                        <option value="Nuevo">Nuevo</option>
+                        <option value="Usado">Usado</option>
+                        <option value="Reparado / Modificado">Reparado / Modificado</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="accesoriosEncomienda">Accesorios</label>
+                    <select id="accesoriosEncomienda">
+                        <option value="Con accesorios">Con accesorios</option>
+                        <option value="Sin accesorios">Sin accesorios</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="empaqueEncomienda">Empaque</label>
+                    <select id="empaqueEncomienda">
+                        <option value="Caja original">Caja original</option>
+                        <option value="Caja de seguridad">Caja de seguridad</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="campo" id="otroEmpaqueEncomiendaCampo" style="display:none;">
+                    <label for="otroEmpaqueEncomienda">Especificar empaque</label>
+                    <input id="otroEmpaqueEncomienda" type="text">
+                </div>
+                <div class="campo">
+                    <label for="referenciaEncomienda">Referencia interna</label>
+                    <input id="referenciaEncomienda" type="text" readonly>
+                </div>
+
+                <div class="acciones-servicio">
+                    <button type="button" id="btnGuardarEncomienda" class="btn-calcular">GUARDAR ENCOMIENDA</button>
+                    <button type="button" id="btnImprimirEncomienda" class="btn-calcular">IMPRIMIR / GUARDAR PDF</button>
+                    <button type="button" id="btnWhatsAppEncomienda" class="btn-calcular">COMPARTIR POR WHATSAPP</button>
+                    <button type="button" id="btnNuevaEncomienda" class="btn-calcular">NUEVA ENCOMIENDA</button>
+                    <button type="button" id="btnHistorialEncomiendas" class="btn-calcular">HISTORIAL DE ENCOMIENDAS</button>
+                </div>
+                <p id="mensajeEncomienda" role="status"></p>
+            </div>
+
+            <div id="historialEncomiendas" style="display:none;"></div>
+        </section>
+
+        <!-- SECCIÓN DE SOLICITUD DE GARANTÍA -->
+        <section
+            class="calculadora"
+            id="seccion-garantia"
+            style="display:none;"
+        >
+            <div id="formularioGarantia">
+                <h2>Solicitud de garantía</h2>
+                <p>Completa los datos del proveedor, la compra y el producto para generar la solicitud.</p>
+
+                <h3>Datos del proveedor</h3>
+                <div class="garantia-grid">
+                    <div class="campo"><label for="proveedorGarantia">Nombre de la empresa *</label><input id="proveedorGarantia" type="text" placeholder="Empresa proveedora"></div>
+                    <div class="campo"><label for="contactoProveedorGarantia">Contacto</label><input id="contactoProveedorGarantia" type="text" placeholder="Persona de contacto"></div>
+                    <div class="campo"><label for="telefonoProveedorGarantia">Teléfono</label><input id="telefonoProveedorGarantia" type="tel"></div>
+                    <div class="campo"><label for="correoProveedorGarantia">Correo electrónico</label><input id="correoProveedorGarantia" type="email"></div>
+                </div>
+
+                <h3>Datos de compra</h3>
+                <div class="garantia-grid">
+                    <div class="campo"><label for="facturaGarantia">Número de factura *</label><input id="facturaGarantia" type="text"></div>
+                    <div class="campo"><label for="fechaCompraGarantia">Fecha de compra *</label><input id="fechaCompraGarantia" type="date"></div>
+                    <div class="campo"><label for="pedidoGarantia">Pedido / referencia</label><input id="pedidoGarantia" type="text"></div>
+                    <div class="campo"><label for="fechaSolicitudGarantia">Fecha de solicitud</label><input id="fechaSolicitudGarantia" type="date"></div>
+                    <div class="campo"><label for="referenciaGarantia">N.° de solicitud</label><input id="referenciaGarantia" type="text" readonly></div>
+                </div>
+
+                <h3>Datos del producto</h3>
+                <div class="garantia-grid">
+                    <div class="campo"><label for="tipoProductoGarantia">Tipo de producto *</label><input id="tipoProductoGarantia" type="text" placeholder="Ejemplo: Smart Watch"></div>
+                    <div class="campo"><label for="marcaGarantia">Marca</label><input id="marcaGarantia" type="text"></div>
+                    <div class="campo"><label for="modeloGarantia">Modelo</label><input id="modeloGarantia" type="text"></div>
+                    <div class="campo"><label for="serieGarantia">Número de serie (S/N)</label><input id="serieGarantia" type="text"></div>
+                    <div class="campo"><label for="parteGarantia">Número de parte (P/N)</label><input id="parteGarantia" type="text"></div>
+                    <div class="campo"><label for="imeiGarantia">IMEI / MAC / Service Tag</label><input id="imeiGarantia" type="text"></div>
+                    <div class="campo"><label for="cantidadGarantia">Cantidad</label><input id="cantidadGarantia" type="number" min="1" step="1" value="1"></div>
+                    <div class="campo"><label for="garantiaFabrica">Incluye garantía de fábrica</label><select id="garantiaFabrica"><option>Sí</option><option>No</option></select></div>
+                    <div class="campo"><label for="tiempoGarantia">Tiempo de garantía</label><input id="tiempoGarantia" type="text" placeholder="Ejemplo: 1 año"></div>
+                </div>
+
+                <h3>Descripción de la falla</h3>
+                <div class="campo"><textarea id="fallaGarantia" rows="3" placeholder="Describe el problema y cuándo ocurre"></textarea></div>
+
+                <h3>Diagnóstico y pruebas realizadas</h3>
+                <div class="campo"><textarea id="diagnosticoGarantia" rows="3" placeholder="Indica las pruebas realizadas y sus resultados"></textarea></div>
+
+                <h3>Estado físico del producto</h3>
+                <div class="garantia-checks">
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Sin daños visibles"> Sin daños visibles</label>
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Rayones"> Rayones</label>
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Daños estéticos"> Daños estéticos</label>
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Humedad"> Humedad</label>
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Golpes"> Golpes</label>
+                    <label><input type="checkbox" name="estadoFisicoGarantia" value="Otro"> Otro</label>
+                </div>
+                <div class="campo"><label for="detalleEstadoGarantia">Detalle del estado físico / otro</label><input id="detalleEstadoGarantia" type="text"></div>
+
+                <div class="garantia-grid">
+                    <div>
+                        <h3>Accesorios entregados</h3>
+                        <div class="campo"><textarea id="accesoriosGarantia" rows="3" placeholder="Cargador, cable, caja, manuales..."></textarea></div>
+                    </div>
+                    <div>
+                        <h3>Evidencia adjunta</h3>
+                        <div class="campo"><textarea id="evidenciaGarantia" rows="3" placeholder="Fotografías, video, factura, informe técnico..."></textarea></div>
+                    </div>
+                </div>
+
+                <div class="garantia-grid">
+                    <div>
+                        <h3>Solicitud al proveedor</h3>
+                        <div class="garantia-checks garantia-checks-columna">
+                            <label><input type="checkbox" name="solicitudGarantia" value="Reparación"> Reparación</label>
+                            <label><input type="checkbox" name="solicitudGarantia" value="Reemplazo de componente"> Reemplazo de componente</label>
+                            <label><input type="checkbox" name="solicitudGarantia" value="Cambio por producto nuevo"> Cambio por producto nuevo</label>
+                            <label><input type="checkbox" name="solicitudGarantia" value="Nota de crédito"> Nota de crédito</label>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Observaciones</h3>
+                        <div class="campo"><textarea id="observacionesGarantia" rows="4" placeholder="Comentarios adicionales para el proveedor"></textarea></div>
+                    </div>
+                </div>
+                <div class="campo"><label for="otraSolicitudGarantia">Otra solicitud (opcional)</label><input id="otraSolicitudGarantia" type="text"></div>
+
+                <h3>Resolución de la garantía</h3>
+                <div class="garantia-grid">
+                    <div class="campo"><label for="resolucionGarantia">Resultado</label><select id="resolucionGarantia"><option value="Pendiente">Pendiente</option><option>Reparado</option><option>Reemplazado</option><option>Nota de crédito</option><option>Otro</option><option>Sin garantía</option></select></div>
+                    <div class="campo"><label for="fechaResolucionGarantia">Fecha de resolución</label><input id="fechaResolucionGarantia" type="date"></div>
+                    <div class="campo"><label for="recibidoProveedorGarantia">Recibido por el proveedor</label><input id="recibidoProveedorGarantia" type="text"></div>
+                </div>
+
+                <div class="acciones-servicio">
+                    <button type="button" id="btnGuardarGarantia" class="btn-calcular">GUARDAR SOLICITUD</button>
+                    <button type="button" id="btnImprimirGarantia" class="btn-calcular">IMPRIMIR / GUARDAR PDF</button>
+                    <button type="button" id="btnWhatsAppGarantia" class="btn-calcular">COMPARTIR POR WHATSAPP</button>
+                    <button type="button" id="btnNuevaGarantia" class="btn-calcular">NUEVA SOLICITUD</button>
+                    <button type="button" id="btnHistorialGarantia" class="btn-calcular">HISTORIAL DE GARANTÍAS</button>
+                </div>
+                <p id="mensajeGarantia" role="status"></p>
+            </div>
+            <div id="historialGarantia" style="display:none;"></div>
+        </section>
+
 
     </main>
 
@@ -1618,6 +1838,24 @@
     <span>📥</span>
     <small>Recepción</small>
 </button>
+
+        <button
+            class="nav-item"
+            data-seccion="encomiendas"
+            type="button"
+        >
+            <span>📦</span>
+            <small>Encomiendas</small>
+        </button>
+
+        <button
+            class="nav-item"
+            data-seccion="garantia"
+            type="button"
+        >
+            <span>🛡️</span>
+            <small>Garantía</small>
+        </button>
 
         <button
             class="nav-item"
