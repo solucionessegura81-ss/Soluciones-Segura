@@ -2811,7 +2811,7 @@ document.getElementById("btnImprimirDocumento")
 
         const texto = contenido.innerText;
 
-        const coincidencia = texto.match(/(COT|VEN|SER)-\d+/);
+        const coincidencia = texto.match(/(COT|VEN|SER|REC)-\d+/);
 
         if (!coincidencia) {
             alert("No se encontró el número del documento.");
@@ -2819,6 +2819,11 @@ document.getElementById("btnImprimirDocumento")
         }
 
         // SERVICIOS TÉCNICOS: GENERAR PDF CON JSPDF
+
+        if (coincidencia[1] === "REC") {
+            await generarBoletaRecepcion(coincidencia[0], "imprimir");
+            return;
+        }
 
         if (coincidencia[1] === "SER") {
 
@@ -3511,7 +3516,10 @@ document.getElementById("btnCompartirDocumento")
         const contenido = document.getElementById("contenidoDocumento");
         const texto = contenido.innerText;
 
-        if (texto.includes("SER-")) {
+        const numeroRecepcion = texto.match(/REC-\d+/);
+        if (numeroRecepcion) {
+            generarBoletaRecepcion(numeroRecepcion[0], "whatsapp");
+        } else if (texto.includes("SER-")) {
             compartirServicioWhatsApp();
         } else {
             compartirDocumentoWhatsApp();
@@ -4288,7 +4296,7 @@ y = pdf.lastAutoTable.finalY + 10;
             align: "center"
         });
 
-        pdf.text("Firma del Técnico", ancho - margen - 32, y + 5, {
+        pdf.text("Firma del técnico", ancho - margen - 32, y + 5, {
             align: "center"
         });
 
@@ -5358,7 +5366,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         );
 
         pdf.text(
-            "Firma del Técnico",
+            "Firma de Soluciones Segura",
             ancho - margen - 37.5,
             y + 5,
             { align: "center" }
@@ -5467,6 +5475,36 @@ if (accion === "whatsapp") {
 // SOLUCIONES SEGURA
 // ==========================================
 
+function eliminarRecepcion(numeroDocumento) {
+    const historial = obtenerHistorialRecepciones();
+    const recepcion = historial.find(
+        item => item.numeroDocumento === numeroDocumento
+    );
+
+    if (!recepcion) {
+        alert("No se encontró la recepción que querés eliminar.");
+        mostrarHistorialRecepciones();
+        return;
+    }
+
+    const serviciosVinculados = obtenerHistorialServicios().filter(
+        servicio => servicio.numeroRecepcion === numeroDocumento
+    ).length;
+
+    const avisoVinculo = serviciosVinculados > 0
+        ? `\n\nHay ${serviciosVinculados} servicio(s) técnico(s) vinculado(s). Se conservarán en el historial de servicios.`
+        : "";
+
+    if (!confirm(`¿Eliminar la recepción ${numeroDocumento} de ${recepcion.cliente}?${avisoVinculo}\n\nEsta acción no se puede deshacer.`)) {
+        return;
+    }
+
+    guardarHistorialRecepciones(
+        historial.filter(item => item.numeroDocumento !== numeroDocumento)
+    );
+    mostrarHistorialRecepciones();
+}
+
 function mostrarHistorialRecepciones() {
 
     const historial = obtenerHistorialRecepciones();
@@ -5555,6 +5593,15 @@ function mostrarHistorialRecepciones() {
 
     </button>
 
+    <button
+        type="button"
+        onclick="eliminarRecepcion('${recepcion.numeroDocumento}')"
+        style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;">
+
+        ELIMINAR RECEPCIÓN
+
+    </button>
+
 </div>
 
             </div>
@@ -5640,6 +5687,25 @@ function verRecepcion(numero) {
 
         <p><strong>Estado:</strong> ${recepcion.estado}</p>
 
+        <div class="campo" style="margin:16px 0;">
+            <label for="estadoRecepcionDetalle"><strong>Actualizar estado del equipo</strong></label>
+            <select id="estadoRecepcionDetalle" style="width:100%;padding:10px;margin-top:6px;">
+                <option value="RECIBIDO">RECIBIDO</option>
+                <option value="EN DIAGNÓSTICO">EN DIAGNÓSTICO</option>
+                <option value="PENDIENTE DE AUTORIZACIÓN">PENDIENTE DE AUTORIZACIÓN</option>
+                <option value="EN REPARACIÓN">EN REPARACIÓN</option>
+                <option value="REPARADO">REPARADO</option>
+                <option value="ENTREGADO">ENTREGADO</option>
+            </select>
+            <button
+                type="button"
+                class="btn-calcular"
+                style="width:100%;margin-top:8px;"
+                onclick="actualizarEstadoRecepcion('${recepcion.numeroDocumento}')">
+                GUARDAR CAMBIO DE ESTADO
+            </button>
+        </div>
+
         <button
             type="button"
             class="btn-calcular"
@@ -5651,6 +5717,46 @@ function verRecepcion(numero) {
 
     `;
 
+    const selectorEstado = document.getElementById("estadoRecepcionDetalle");
+    selectorEstado.value = recepcion.estado || "RECIBIDO";
+
+}
+
+function actualizarEstadoRecepcion(numero) {
+    const selectorEstado = document.getElementById("estadoRecepcionDetalle");
+    const nuevoEstado = selectorEstado?.value;
+    const estadosPermitidos = [
+        "RECIBIDO",
+        "EN DIAGNÓSTICO",
+        "PENDIENTE DE AUTORIZACIÓN",
+        "EN REPARACIÓN",
+        "REPARADO",
+        "ENTREGADO"
+    ];
+
+    if (!estadosPermitidos.includes(nuevoEstado)) {
+        alert("Seleccioná un estado válido para la recepción.");
+        return;
+    }
+
+    const historial = obtenerHistorialRecepciones();
+    const indice = historial.findIndex(
+        item => item.numeroDocumento === numero
+    );
+
+    if (indice === -1) {
+        alert("No se encontró la recepción que querés actualizar.");
+        return;
+    }
+
+    historial[indice] = {
+        ...historial[indice],
+        estado: nuevoEstado
+    };
+
+    guardarHistorialRecepciones(historial);
+    verRecepcion(numero);
+    alert(`El estado de ${numero} se actualizó a ${nuevoEstado}.`);
 }
 
 
