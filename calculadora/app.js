@@ -1476,7 +1476,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+Mantenimiento confiable y tecnología al mejor precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1830,7 +1830,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+Mantenimiento confiable y tecnología al mejor precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1920,7 +1920,7 @@ function compartirWhatsApp(
 
     mensaje +=
         `Soluciones Segura\n` +
-        `Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+        `Mantenimiento confiable y tecnología al mejor precio.`;
 
     const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -2050,6 +2050,22 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarConfiguracion();
 
     mostrarHistorial();
+
+    // PLANTILLAS DE OBSERVACIONES
+    const selectorObservaciones = document.getElementById("plantillaObservaciones");
+    const campoObservaciones = document.getElementById("docObservaciones");
+
+    if (selectorObservaciones && campoObservaciones) {
+
+        selectorObservaciones.addEventListener("change", function() {
+
+            if (this.value !== "") {
+                campoObservaciones.value = this.value;
+            }
+
+        });
+
+    }
 
 
     document
@@ -2467,7 +2483,7 @@ async function generarPublicidadUSD() {
     ctx.font = "bold 25px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1295
     );
@@ -2738,7 +2754,7 @@ async function generarPublicidadCRC() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1290
     );
@@ -3008,7 +3024,7 @@ async function generarPublicidadUSA() {
     ctx.font = "bold 22px Arial";
 
     ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
+        "Mantenimiento confiable y tecnología al mejor precio",
         540,
         1290
     );
@@ -3239,7 +3255,7 @@ function generarCotizacion() {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -3469,7 +3485,7 @@ if (recibido >= total - 0.01) {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -3743,7 +3759,7 @@ pdf.setFont("DejaVuSans");
         pdf.setFontSize(10);
 
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             27
         );
@@ -4245,7 +4261,7 @@ function generarComprobanteServicio() {
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
 
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -4565,7 +4581,7 @@ const estado = servicioGuardado.estado || "PENDIENTE";
         pdf.setFont("DejaVuSans", "normal");
         pdf.setFontSize(8);
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             23
         );
@@ -5717,7 +5733,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         pdf.setFontSize(8);
 
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             23
         );
