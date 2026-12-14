@@ -4292,11 +4292,11 @@ y = pdf.lastAutoTable.finalY + 10;
         });
 
         pdf.setFontSize(8);
-        pdf.text("Firma del cliente", margen + 32, y + 5, {
+        pdf.text("del cliente", margen + 32, y + 5, {
             align: "center"
         });
 
-        pdf.text("Firma del técnico", ancho - margen - 32, y + 5, {
+        pdf.text("Firma del Técnico", ancho - margen - 32, y + 5, {
             align: "center"
         });
 
@@ -5366,7 +5366,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         );
 
         pdf.text(
-            "Firma de Soluciones Segura",
+            "Firma del Técnico",
             ancho - margen - 37.5,
             y + 5,
             { align: "center" }
