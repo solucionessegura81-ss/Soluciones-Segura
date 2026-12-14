@@ -5,6 +5,57 @@
 
 
 // ==========================================
+// COMPARTIR: UTILIDADES Y FUENTE PDF PRE-CARGADA
+// ==========================================
+// La fuente se descarga al cargar la aplicación, no al pulsar "Compartir".
+// Así se conserva la activación del usuario que requieren navigator.share().
+let fuentePDFBase64 = null;
+let errorCargaFuentePDF = null;
+
+const promesaCargaFuentePDF = fetch("./DejaVuSans.ttf")
+    .then(respuesta => {
+        if (!respuesta.ok) throw new Error("No se pudo cargar DejaVuSans.ttf");
+        return respuesta.arrayBuffer();
+    })
+    .then(buffer => {
+        const bytes = new Uint8Array(buffer);
+        let binario = "";
+        const tamanoBloque = 0x8000;
+        for (let i = 0; i < bytes.length; i += tamanoBloque) {
+            binario += String.fromCharCode(...bytes.subarray(i, i + tamanoBloque));
+        }
+        fuentePDFBase64 = btoa(binario);
+        return fuentePDFBase64;
+    })
+    .catch(error => {
+        errorCargaFuentePDF = error;
+        console.error("Error al precargar la fuente PDF:", error);
+        return null;
+    });
+
+function registrarFuentePDF(pdf) {
+    if (!fuentePDFBase64) {
+        throw new Error(errorCargaFuentePDF
+            ? "No se pudo cargar la fuente PDF. Verificá que DejaVuSans.ttf esté junto a app.js."
+            : "La fuente PDF todavía se está cargando. Esperá unos segundos y volvé a compartir.");
+    }
+    pdf.addFileToVFS("DejaVuSans.ttf", fuentePDFBase64);
+    pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
+    pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+    pdf.setFont("DejaVuSans", "normal");
+}
+
+function dataURLaBlob(dataURL) {
+    const partes = dataURL.split(",");
+    const coincidencia = partes[0].match(/data:(.*?);base64/);
+    if (!coincidencia || !partes[1]) throw new Error("La imagen generada no tiene un formato válido.");
+    const binario = atob(partes[1]);
+    const bytes = new Uint8Array(binario.length);
+    for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return new Blob([bytes], { type: coincidencia[1] });
+}
+
+// ==========================================
 // 1. ELEMENTOS DE LA PANTALLA
 // ==========================================
 
@@ -2514,17 +2565,15 @@ async function generarPublicidadUnificada(datos, modulo) {
         document.getElementById(`btnCompartirImagen${modulo}`).addEventListener("click", async () => {
             const botonCompartir = document.getElementById(`btnCompartirImagen${modulo}`);
             botonCompartir.disabled = true;
-            const ventanaWhatsApp = window.open("about:blank", "_blank");
             const textoWhatsApp = `¡Conocé este producto de Soluciones Segura! ${datos.nombre || ""}`.trim();
             try {
-                const blob = await new Promise((resolve, reject) => {
-                    canvas.toBlob(resultado => resultado ? resolve(resultado) : reject(new Error("No se pudo preparar la imagen.")), "image/png");
-                });
+                // Convertir el dataURL ya generado de forma síncrona. No usar toBlob()
+                // ni ningún await antes de invocar navigator.share().
+                const blob = dataURLaBlob(imagenGenerada);
                 const archivo = new File([blob], nombreArchivo, { type: "image/png" });
 
                 // En móviles y navegadores compatibles se comparte el archivo real.
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-                    if (ventanaWhatsApp) ventanaWhatsApp.close();
                     await navigator.share({ files: [archivo], title: datos.nombre || "Producto Soluciones Segura", text: textoWhatsApp });
                     return;
                 }
@@ -2539,8 +2588,7 @@ async function generarPublicidadUnificada(datos, modulo) {
                 enlace.click();
                 enlace.remove();
                 const urlWhatsApp = `https://web.whatsapp.com/send?text=${encodeURIComponent(textoWhatsApp)}`;
-                if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
-                else window.open(urlWhatsApp, "_blank");
+                window.open(urlWhatsApp, "_blank");
                 alert("La imagen se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá la imagen descargada en el chat.");
                 setTimeout(() => URL.revokeObjectURL(urlTemporal), 60000);
             } catch (error) {
@@ -3008,8 +3056,7 @@ document.getElementById("btnGenerarVenta")
 
 async function compartirDocumentoWhatsApp() {
 
-    // Abrir la pestaña durante el clic del usuario para evitar bloqueos del navegador.
-    const ventanaWhatsApp = window.open("about:blank", "_blank");
+    // No abrir ventanas antes de navigator.share(): preserva la activación del clic.
 
     // VERIFICAR DOCUMENTO
 
@@ -3142,32 +3189,8 @@ async function compartirDocumentoWhatsApp() {
             format: "a4"
         });
 
-// REGISTRAR FUENTE UNICODE DEJAVU SANS
-
-const respuestaFuente = await fetch("./DejaVuSans.ttf");
-
-if (!respuestaFuente.ok) {
-    throw new Error("No se pudo cargar la fuente DejaVuSans.ttf");
-}
-
-const fuenteBuffer = await respuestaFuente.arrayBuffer();
-
-const bytesFuente = new Uint8Array(fuenteBuffer);
-
-let fuenteBase64 = "";
-
-for (let i = 0; i < bytesFuente.length; i++) {
-    fuenteBase64 += String.fromCharCode(bytesFuente[i]);
-}
-
-fuenteBase64 = btoa(fuenteBase64);
-
-pdf.addFileToVFS("DejaVuSans.ttf", fuenteBase64);
-
-pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
-pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
-
-pdf.setFont("DejaVuSans");
+        // Fuente precargada: no hacer await antes de compartir.
+        registrarFuentePDF(pdf);
 
         const ancho = pdf.internal.pageSize.getWidth();
         const margen = 15;
@@ -3438,15 +3461,13 @@ pdf.autoTable({
         // COMPARTIR ARCHIVO EN DISPOSITIVOS COMPATIBLES
 
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-            if (ventanaWhatsApp) ventanaWhatsApp.close();
             await navigator.share({ files: [archivo], title: tituloDocumento, text: "Documento de Soluciones Segura: " + numeroDocumento });
         } else {
             // En PC el navegador no permite adjuntar el PDF automáticamente a WhatsApp.
             pdf.save(nombreArchivo);
             const mensaje = `${tituloDocumento} ${numeroDocumento}\n\nTe comparto el documento de Soluciones Segura. Adjunto el PDF descargado.\n\nMantenimiento Confiable y Tecnología al Mejor Precio.`;
             const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
-            if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
-            else window.open(urlWhatsApp, "_blank");
+            window.open(urlWhatsApp, "_blank");
             alert("El PDF se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado en ese chat.");
         }
 
@@ -3866,7 +3887,7 @@ function generarComprobanteServicio() {
 
 async function generarPDFServicio(compartir = false) {
 
-    const ventanaWhatsApp = compartir ? window.open("about:blank", "_blank") : null;
+    // No abrir pestañas antes de compartir: conserva el gesto del usuario.
 
     const contenido = document.getElementById("contenidoDocumento");
 
@@ -3951,26 +3972,8 @@ const estado = servicioGuardado.estado || "PENDIENTE";
             format: "a4"
         });
 
-        // CARGAR FUENTE UNICODE
-
-        const respuestaFuente = await fetch("./DejaVuSans.ttf");
-
-        if (!respuestaFuente.ok) {
-            throw new Error("No se pudo cargar DejaVuSans.ttf");
-        }
-
-        const buffer = await respuestaFuente.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-
-        let base64 = "";
-
-        for (let i = 0; i < bytes.length; i++) {
-            base64 += String.fromCharCode(bytes[i]);
-        }
-
-        pdf.addFileToVFS("DejaVuSans.ttf", btoa(base64));
-        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
-        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+        // Fuente precargada: no hacer await antes de compartir.
+        registrarFuentePDF(pdf);
 
         const ancho = pdf.internal.pageSize.getWidth();
         const margen = 15;
@@ -4312,7 +4315,6 @@ if (
     navigator.canShare({ files: [archivo] })
 ) {
 
-    if (ventanaWhatsApp) ventanaWhatsApp.close();
     await navigator.share({
         files: [archivo],
         title: "Comprobante de servicio técnico",
@@ -4324,8 +4326,7 @@ if (
     if (compartir) {
         const mensaje = `Comprobante de Servicio Técnico ${numeroDocumento}\n\nTe comparto el comprobante de servicio técnico de Soluciones Segura. Adjunto el PDF descargado.`;
         const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
-        if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
-        else window.open(urlWhatsApp, "_blank");
+        window.open(urlWhatsApp, "_blank");
         alert("El comprobante se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
     } else {
         alert("El comprobante PDF se descargó correctamente.");
@@ -5067,7 +5068,7 @@ document.getElementById("btnGuardarRecepcion")
 
 async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
 
-    const ventanaWhatsApp = accion === "whatsapp" ? window.open("about:blank", "_blank") : null;
+    // No abrir pestañas antes de compartir: conserva el gesto del usuario.
 
     if (!numeroSeleccionado) {
         alert("Seleccioná una recepción del historial.");
@@ -5102,26 +5103,8 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
             format: "a4"
         });
 
-        // CARGAR FUENTE UNICODE
-
-        const respuestaFuente = await fetch("./DejaVuSans.ttf");
-
-        if (!respuestaFuente.ok) {
-            throw new Error("No se pudo cargar la fuente.");
-        }
-
-        const buffer = await respuestaFuente.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-
-        let base64 = "";
-
-        for (let i = 0; i < bytes.length; i++) {
-            base64 += String.fromCharCode(bytes[i]);
-        }
-
-        pdf.addFileToVFS("DejaVuSans.ttf", btoa(base64));
-        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
-        pdf.addFont("DejaVuSans.ttf", "DejaVuSans", "bold");
+        // Fuente precargada: no hacer await antes de compartir.
+        registrarFuentePDF(pdf);
 
         const ancho = pdf.internal.pageSize.getWidth();
         const margen = 15;
@@ -5417,14 +5400,12 @@ if (accion === "whatsapp") {
         navigator.canShare({ files: [archivo] })
     ) {
 
-        if (ventanaWhatsApp) ventanaWhatsApp.close();
         await navigator.share({ files: [archivo], title: "Boleta de recepción " + numero, text: "Soluciones Segura - Comprobante de recepción " + numero });
     } else {
         pdf.save(nombreArchivo);
         const mensaje = `Boleta de Recepción ${numero}\n\nTe comparto el comprobante de recepción de Soluciones Segura. Adjunto el PDF descargado.`;
         const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
-        if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
-        else window.open(urlWhatsApp, "_blank");
+        window.open(urlWhatsApp, "_blank");
         alert("La boleta se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
     }
 
