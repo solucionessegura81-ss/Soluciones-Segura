@@ -1341,14 +1341,13 @@
             <h3>Condiciones</h3>
 
             <div class="campo">
-                <label for="docGarantia">Garantía</label>
-                <input
-                    type="text"
-                    id="docGarantia"
-                    placeholder="Ejemplo: 30 días"
-                    value="30 días"
-                >
-            </div>
+    <label for="docGarantia">Garantía</label>
+    <select id="docGarantia">
+        <option value="1 mes">1 mes</option>
+        <option value="6 meses">6 meses</option>
+        <option value="12 meses">12 meses</option>
+    </select>
+</div>
 
             <div class="campo">
                 <label for="docVigencia">Vigencia de la cotización (días)</label>
@@ -1361,13 +1360,32 @@
             </div>
 
             <div class="campo">
-                <label for="docObservaciones">Observaciones</label>
-                <textarea
-                    id="docObservaciones"
-                    rows="3"
-                    placeholder="Información adicional para el cliente"
-                ></textarea>
-            </div>
+    <label for="plantillaObservaciones">Seleccionar observación</label>
+    <select id="plantillaObservaciones">
+        <option value="">Seleccionar una opción...</option>
+        <option value="La presente cotización tiene una vigencia de 15 días naturales a partir de su emisión.">
+            Vigencia de cotización (15 días)
+        </option>
+        <option value="El producto cuenta con una garantía de 12 meses, según las condiciones establecidas por el proveedor.">
+            Garantía de 12 meses
+        </option>
+        <option value="El producto cuenta con una garantía de 6 meses, según las condiciones establecidas por el proveedor.">
+            Garantía de 6 meses
+        </option>
+        <option value="Los productos importados desde Estados Unidos cuentan con un plazo de garantía sujeto a los tiempos de gestión y traslado correspondientes.">
+            Garantía de productos importados de USA
+        </option>
+    </select>
+</div>
+
+<div class="campo">
+    <label for="docObservaciones">Observaciones (puede editar el texto)</label>
+    <textarea
+        id="docObservaciones"
+        rows="3"
+        placeholder="Seleccione una opción o escriba sus propias observaciones"
+    ></textarea>
+</div>
 
             <hr style="margin:25px 0;">
 
