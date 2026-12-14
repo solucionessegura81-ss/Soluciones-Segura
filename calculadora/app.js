@@ -1886,6 +1886,29 @@ async function copiarPrecio(precio) {
 
 
 // ==========================================
+// COMPARTIR ARCHIVOS Y TEXTO POR WHATSAPP
+// Fallback compatible con navegadores de escritorio
+// ==========================================
+function crearVentanaWhatsApp(texto) {
+    const url = "https://wa.me/?text=" + encodeURIComponent(texto || "Hola, te comparto un documento de Soluciones Segura.");
+    const ventana = window.open("about:blank", "_blank");
+    if (ventana) ventana.location.href = url;
+    else window.location.href = url;
+    return ventana;
+}
+
+function descargarArchivo(blob, nombre) {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// ==========================================
 // 7. COMPARTIR POR WHATSAPP
 // ==========================================
 
@@ -2491,6 +2514,7 @@ async function generarPublicidadUnificada(datos, modulo) {
         document.getElementById(`btnCompartirImagen${modulo}`).addEventListener("click", async () => {
             const botonCompartir = document.getElementById(`btnCompartirImagen${modulo}`);
             botonCompartir.disabled = true;
+            const ventanaWhatsApp = window.open("about:blank", "_blank");
             const textoWhatsApp = `¡Conocé este producto de Soluciones Segura! ${datos.nombre || ""}`.trim();
             try {
                 const blob = await new Promise((resolve, reject) => {
@@ -2500,6 +2524,7 @@ async function generarPublicidadUnificada(datos, modulo) {
 
                 // En móviles y navegadores compatibles se comparte el archivo real.
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                    if (ventanaWhatsApp) ventanaWhatsApp.close();
                     await navigator.share({ files: [archivo], title: datos.nombre || "Producto Soluciones Segura", text: textoWhatsApp });
                     return;
                 }
@@ -2513,8 +2538,10 @@ async function generarPublicidadUnificada(datos, modulo) {
                 document.body.appendChild(enlace);
                 enlace.click();
                 enlace.remove();
-                window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(textoWhatsApp)}`, "_blank", "noopener,noreferrer");
-                alert("La imagen se descargó y WhatsApp se abrió. En el chat, presioná el clip (📎), elegí Fotos y videos o Documento, y adjuntá el archivo descargado. WhatsApp Web no permite que la página adjunte la imagen automáticamente.");
+                const urlWhatsApp = `https://web.whatsapp.com/send?text=${encodeURIComponent(textoWhatsApp)}`;
+                if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
+                else window.open(urlWhatsApp, "_blank");
+                alert("La imagen se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá la imagen descargada en el chat.");
                 setTimeout(() => URL.revokeObjectURL(urlTemporal), 60000);
             } catch (error) {
                 if (error.name !== "AbortError") {
@@ -2981,6 +3008,9 @@ document.getElementById("btnGenerarVenta")
 
 async function compartirDocumentoWhatsApp() {
 
+    // Abrir la pestaña durante el clic del usuario para evitar bloqueos del navegador.
+    const ventanaWhatsApp = window.open("about:blank", "_blank");
+
     // VERIFICAR DOCUMENTO
 
     if (!productosDocumento || productosDocumento.length === 0) {
@@ -3407,31 +3437,17 @@ pdf.autoTable({
 
         // COMPARTIR ARCHIVO EN DISPOSITIVOS COMPATIBLES
 
-        if (
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare({ files: [archivo] })
-        ) {
-
-            await navigator.share({
-                files: [archivo],
-                title: tituloDocumento,
-                text: "Documento de Soluciones Segura: " + numeroDocumento
-            });
-
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+            if (ventanaWhatsApp) ventanaWhatsApp.close();
+            await navigator.share({ files: [archivo], title: tituloDocumento, text: "Documento de Soluciones Segura: " + numeroDocumento });
         } else {
-
-            // DESCARGAR PDF EN WINDOWS U OTROS NAVEGADORES
-            console.log("Nombre del PDF:", nombreArchivo);
-            console.log("Número del documento:", numeroDocumento);
-
-            pdf.save(
-                "Soluciones-Segura-" + numeroDocumento + ".pdf"
-            );
-
-            alert(
-                "El PDF se descargó correctamente. Ahora podés adjuntarlo manualmente en el chat de WhatsApp que elijas."
-            );
+            // En PC el navegador no permite adjuntar el PDF automáticamente a WhatsApp.
+            pdf.save(nombreArchivo);
+            const mensaje = `${tituloDocumento} ${numeroDocumento}\n\nTe comparto el documento de Soluciones Segura. Adjunto el PDF descargado.\n\nMantenimiento Confiable y Tecnología al Mejor Precio.`;
+            const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+            if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
+            else window.open(urlWhatsApp, "_blank");
+            alert("El PDF se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado en ese chat.");
         }
 
     } catch (error) {
@@ -3849,6 +3865,8 @@ function generarComprobanteServicio() {
 // ==========================================
 
 async function generarPDFServicio(compartir = false) {
+
+    const ventanaWhatsApp = compartir ? window.open("about:blank", "_blank") : null;
 
     const contenido = document.getElementById("contenidoDocumento");
 
@@ -4294,6 +4312,7 @@ if (
     navigator.canShare({ files: [archivo] })
 ) {
 
+    if (ventanaWhatsApp) ventanaWhatsApp.close();
     await navigator.share({
         files: [archivo],
         title: "Comprobante de servicio técnico",
@@ -4301,15 +4320,13 @@ if (
     });
 
 } else {
-
-    // DESCARGAR PDF
-
     pdf.save(nombreArchivo);
-
     if (compartir) {
-        alert(
-            "El PDF se descargó. Podés adjuntarlo manualmente en WhatsApp."
-        );
+        const mensaje = `Comprobante de Servicio Técnico ${numeroDocumento}\n\nTe comparto el comprobante de servicio técnico de Soluciones Segura. Adjunto el PDF descargado.`;
+        const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+        if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
+        else window.open(urlWhatsApp, "_blank");
+        alert("El comprobante se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
     } else {
         alert("El comprobante PDF se descargó correctamente.");
     }
@@ -5050,6 +5067,8 @@ document.getElementById("btnGuardarRecepcion")
 
 async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
 
+    const ventanaWhatsApp = accion === "whatsapp" ? window.open("about:blank", "_blank") : null;
+
     if (!numeroSeleccionado) {
         alert("Seleccioná una recepción del historial.");
         return;
@@ -5398,20 +5417,15 @@ if (accion === "whatsapp") {
         navigator.canShare({ files: [archivo] })
     ) {
 
-        await navigator.share({
-            files: [archivo],
-            title: "Boleta de recepción " + numero,
-            text: "Soluciones Segura - Comprobante de recepción " + numero
-        });
-
+        if (ventanaWhatsApp) ventanaWhatsApp.close();
+        await navigator.share({ files: [archivo], title: "Boleta de recepción " + numero, text: "Soluciones Segura - Comprobante de recepción " + numero });
     } else {
-
         pdf.save(nombreArchivo);
-
-        alert(
-            "El PDF se descargó. Podés adjuntarlo manualmente en el chat de WhatsApp del cliente."
-        );
-
+        const mensaje = `Boleta de Recepción ${numero}\n\nTe comparto el comprobante de recepción de Soluciones Segura. Adjunto el PDF descargado.`;
+        const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+        if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
+        else window.open(urlWhatsApp, "_blank");
+        alert("La boleta se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
     }
 
 }
