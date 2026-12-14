@@ -4768,7 +4768,12 @@ function mostrarHistorialServicios() {
     const historial = obtenerHistorialServicios();
 
     if (historial.length === 0) {
-        alert("Todavía no hay servicios técnicos registrados.");
+        document.getElementById("contenidoDocumento").innerHTML = `
+            <div style="padding:15px;">
+                <h2>HISTORIAL DE SERVICIOS TÉCNICOS</h2>
+                <p>Todavía no hay servicios técnicos registrados.</p>
+            </div>`;
+        document.getElementById("modalDocumento").style.display = "block";
         return;
     }
 
@@ -4821,6 +4826,14 @@ function mostrarHistorialServicios() {
                     RECUPERAR SERVICIO
                 </button>
 
+                <button
+                    type="button"
+                    onclick="eliminarServicio('${servicio.numeroDocumento}')"
+                    style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin-left:8px;font-weight:700;cursor:pointer;"
+                >
+                    ELIMINAR SERVICIO
+                </button>
+
             </div>
         `;
     });
@@ -4855,6 +4868,33 @@ function mostrarHistorialServicios() {
 
         });
 
+}
+
+function eliminarServicio(numeroDocumento) {
+    const historial = obtenerHistorialServicios();
+    const servicio = historial.find(item => item.numeroDocumento === numeroDocumento);
+
+    if (!servicio) {
+        alert("No se encontró el servicio que querés eliminar.");
+        mostrarHistorialServicios();
+        return;
+    }
+
+    const recepcionVinculada = servicio.numeroRecepcion
+        ? `\n\nLa recepción ${servicio.numeroRecepcion} se conservará en su historial.`
+        : "";
+    const confirmar = confirm(
+        `¿Eliminar el servicio ${numeroDocumento} de ${servicio.cliente || "este cliente"}?\n\nSe eliminarán también los pagos y abonos registrados dentro de este servicio.${recepcionVinculada}\n\nEsta acción no se puede deshacer.`
+    );
+    if (!confirmar) return;
+
+    guardarHistorialServicios(
+        historial.filter(item => item.numeroDocumento !== numeroDocumento)
+    );
+    if (numeroServicioEnEdicion === numeroDocumento) {
+        numeroServicioEnEdicion = null;
+    }
+    mostrarHistorialServicios();
 }
 
 // ==========================================
