@@ -1476,7 +1476,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+Mantenimiento confiable y tecnología al mejor precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1830,7 +1830,7 @@ Precio final con descuento: ${formatoColones(precioConDescuento)}`;
             mensaje += `
 
 Gracias por preferir Soluciones Segura.
-Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+Mantenimiento confiable y tecnología al mejor precio.`;
 
             const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -1920,7 +1920,7 @@ function compartirWhatsApp(
 
     mensaje +=
         `Soluciones Segura\n` +
-        `Mantenimiento Confiable y Tecnología al Mejor Precio.`;
+        `Mantenimiento confiable y tecnología al mejor precio.`;
 
     const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
 
@@ -2245,909 +2245,305 @@ document.getElementById("btnGenerarPublicidadUSA")
     }
 });
 // ==========================================
-// GENERADOR DE PUBLICIDAD - PROVEEDOR USD
+// GENERADOR DE PUBLICIDAD - DISEÑO UNIFICADO
+// Soluciones Segura | USD, CRC e importaciones USA
 // ==========================================
 
+function cargarImagenPublicidad(src) {
+    return new Promise((resolve, reject) => {
+        const imagen = new Image();
+        imagen.onload = () => resolve(imagen);
+        imagen.onerror = () => reject(new Error("No se pudo cargar una imagen de la publicidad."));
+        imagen.src = src;
+    });
+}
+
+// Elimina únicamente el fondo blanco/gris muy claro conectado a los bordes.
+// Conserva las zonas blancas internas del producto que no tocan los bordes.
+function prepararFotoPublicidad(imagen) {
+    const lienzo = document.createElement("canvas");
+    lienzo.width = imagen.naturalWidth || imagen.width;
+    lienzo.height = imagen.naturalHeight || imagen.height;
+    const contexto = lienzo.getContext("2d", { willReadFrequently: true });
+    contexto.drawImage(imagen, 0, 0);
+
+    const ancho = lienzo.width, alto = lienzo.height;
+    const datos = contexto.getImageData(0, 0, ancho, alto);
+    const pixeles = datos.data;
+    const visitados = new Uint8Array(ancho * alto);
+    const cola = new Int32Array(ancho * alto);
+    let inicio = 0, fin = 0;
+
+    const esFondoClaro = (indice) => {
+        const pos = indice * 4;
+        const r = pixeles[pos], g = pixeles[pos + 1], b = pixeles[pos + 2];
+        return Math.min(r, g, b) >= 220 && (Math.max(r, g, b) - Math.min(r, g, b)) <= 28;
+    };
+    const agregar = (indice) => {
+        if (!visitados[indice] && esFondoClaro(indice)) {
+            visitados[indice] = 1;
+            cola[fin++] = indice;
+        }
+    };
+
+    for (let x = 0; x < ancho; x++) {
+        agregar(x); agregar((alto - 1) * ancho + x);
+    }
+    for (let y = 0; y < alto; y++) {
+        agregar(y * ancho); agregar(y * ancho + ancho - 1);
+    }
+    while (inicio < fin) {
+        const indice = cola[inicio++];
+        const x = indice % ancho, y = (indice / ancho) | 0;
+        if (x > 0) agregar(indice - 1);
+        if (x < ancho - 1) agregar(indice + 1);
+        if (y > 0) agregar(indice - ancho);
+        if (y < alto - 1) agregar(indice + ancho);
+    }
+    for (let i = 0; i < fin; i++) {
+        const pos = cola[i] * 4;
+        const claridad = Math.min(pixeles[pos], pixeles[pos + 1], pixeles[pos + 2]);
+        pixeles[pos + 3] = Math.max(0, Math.min(255, Math.round((245 - claridad) * 10.2)));
+    }
+    contexto.putImageData(datos, 0, 0);
+    return lienzo;
+}
+
+function dibujarCajaRedondeada(ctx, x, y, ancho, alto, radio, color) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, ancho, alto, radio);
+    ctx.fillStyle = color;
+    ctx.fill();
+}
 
 function dibujarNombreProducto(ctx, nombre) {
-
+    const texto = String(nombre || "Producto").trim();
     const anchoMaximo = 900;
-    const maxLineas = 2;
-
     let lineas = [];
-    let tamanoFuente = 38;
+    let tamanoFuente = 48;
 
-    // Buscar un tamaño de letra que permita mostrar
-    // el nombre en un máximo de dos líneas.
-    for (let tamano = 38; tamano >= 24; tamano--) {
-
-        ctx.font = `bold ${tamano}px Arial`;
-
-        const palabras = nombre.trim().split(/\s+/);
+    for (let tamano = 48; tamano >= 30; tamano -= 1) {
+        ctx.font = `800 ${tamano}px Arial`;
+        const palabras = texto.split(/\s+/);
         const resultado = [];
         let linea = "";
 
         for (const palabra of palabras) {
-
-            const prueba = linea
-                ? linea + " " + palabra
-                : palabra;
-
-            if (
-                ctx.measureText(prueba).width <= anchoMaximo ||
-                linea === ""
-            ) {
+            const prueba = linea ? `${linea} ${palabra}` : palabra;
+            if (ctx.measureText(prueba).width <= anchoMaximo || !linea) {
                 linea = prueba;
             } else {
                 resultado.push(linea);
                 linea = palabra;
             }
-
         }
-
-        if (linea) {
-            resultado.push(linea);
-        }
-
+        if (linea) resultado.push(linea);
         lineas = resultado;
         tamanoFuente = tamano;
-
-        if (lineas.length <= maxLineas) {
-            break;
-        }
-
+        if (lineas.length <= 2) break;
     }
 
-    ctx.font = `bold ${tamanoFuente}px Arial`;
-    ctx.fillStyle = "#173b67";
-    ctx.textAlign = "center";
-
-    // Si el nombre supera dos líneas,
-    // conservar la mayor cantidad posible de texto.
+    ctx.font = `800 ${tamanoFuente}px Arial`;
     if (lineas.length > 2) {
-
-        let segundaLinea = lineas.slice(1).join(" ");
-
-        while (
-            segundaLinea.length > 0 &&
-            ctx.measureText(segundaLinea + "…").width > anchoMaximo
-        ) {
-            segundaLinea = segundaLinea.slice(0, -1);
+        let segunda = lineas.slice(1).join(" ");
+        while (segunda && ctx.measureText(`${segunda}…`).width > anchoMaximo) {
+            segunda = segunda.slice(0, -1);
         }
-
-        lineas = [
-            lineas[0],
-            segundaLinea.trim() + "…"
-        ];
-
+        lineas = [lineas[0], `${segunda.trim()}…`];
     }
 
-    // Centrar el nombre según la cantidad de líneas.
+    ctx.fillStyle = "#102b4e";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
     if (lineas.length === 1) {
-
-        ctx.fillText(lineas[0], 540, 390);
-
+        ctx.fillText(lineas[0], 540, 405);
     } else {
-
-        ctx.fillText(lineas[0], 540, 372);
-        ctx.fillText(lineas[1], 540, 405);
-
+        ctx.fillText(lineas[0], 540, 385);
+        ctx.fillText(lineas[1], 540, 430);
     }
-
 }
 
-
-async function generarPublicidadUSD() {
-
-    if (!datosPublicidadUSD || !datosPublicidadUSD.imagen) {
+async function generarPublicidadUnificada(datos, modulo) {
+    if (!datos || !datos.imagen) {
         alert("Primero calcula el precio y agrega una fotografía.");
         return;
     }
 
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+    try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 1080;
+        canvas.height = 1350;
 
-    canvas.width = 1080;
-    canvas.height = 1350;
+        // Fondo corporativo azul profundo con acento tecnológico.
+        const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
+        fondo.addColorStop(0, "#102f55");
+        fondo.addColorStop(0.55, "#0b1d34");
+        fondo.addColorStop(1, "#071525");
+        ctx.fillStyle = fondo;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // FONDO
-    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
-    fondo.addColorStop(0, "#173b67");
-    fondo.addColorStop(1, "#0b1e35");
+        // Panel principal y detalle superior.
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,.22)";
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        dibujarCajaRedondeada(ctx, 42, 42, 996, 1266, 38, "#ffffff");
+        ctx.restore();
+        dibujarCajaRedondeada(ctx, 42, 42, 996, 15, 8, "#1598e8");
 
-    ctx.fillStyle = fondo;
-    ctx.fillRect(0, 0, 1080, 1350);
+        // Logo de la marca.
+        const logo = await cargarImagenPublicidad("logo.png");
+        const logoEscala = Math.min(790 / logo.width, 225 / logo.height);
+        const logoAncho = logo.width * logoEscala;
+        const logoAlto = logo.height * logoEscala;
+        ctx.drawImage(logo, (1080 - logoAncho) / 2, 65 + (225 - logoAlto) / 2, logoAncho, logoAlto);
 
-    // PANEL PRINCIPAL
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(45, 45, 990, 1260, 35);
-    ctx.fill();
+        // Etiqueta de categoría: el contenedor se ajusta al texto completo.
+        const textoCategoria = "TECNOLOGÍA  •  CALIDAD  •  PRECIO JUSTO";
+        ctx.font = "bold 20px Arial";
+        const anchoCategoria = Math.min(850, Math.ceil(ctx.measureText(textoCategoria).width + 56));
+        dibujarCajaRedondeada(ctx, (1080 - anchoCategoria) / 2, 302, anchoCategoria, 42, 21, "#e8f4fc");
+        ctx.fillStyle = "#1478bd";
+        ctx.textAlign = "center";
+        ctx.fillText(textoCategoria, 540, 330);
+        dibujarNombreProducto(ctx, datos.nombre);
 
-    // CARGAR LOGO
-    const logo = new Image();
-    logo.src = "logo.png";
+        // Fotografía dentro de un marco limpio, manteniendo su proporción.
+        ctx.save();
+        ctx.shadowColor = "rgba(16,43,78,.12)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 5;
+        dibujarCajaRedondeada(ctx, 105, 455, 870, 455, 26, "#f5f8fb");
+        ctx.restore();
+        const fotoOriginal = await cargarImagenPublicidad(datos.imagen);
+        const foto = prepararFotoPublicidad(fotoOriginal);
+        const escala = Math.min(800 / foto.width, 405 / foto.height);
+        const fotoAncho = foto.width * escala;
+        const fotoAlto = foto.height * escala;
+        ctx.drawImage(foto, (1080 - fotoAncho) / 2, 480 + (405 - fotoAlto) / 2, fotoAncho, fotoAlto);
 
-    await new Promise((resolve, reject) => {
-        logo.onload = resolve;
-        logo.onerror = reject;
-    });
+        // Separador visual.
+        ctx.fillStyle = "#e5edf5";
+        ctx.fillRect(130, 935, 820, 2);
+        ctx.textAlign = "center";
 
-    // LOGO
-    ctx.drawImage(logo, 100, 75, 880, 260);
+        const tieneDescuento = Number(datos.porcentajeDescuento) > 0;
+        if (tieneDescuento) {
+            ctx.fillStyle = "#64748b";
+            ctx.font = "bold 25px Arial";
+            ctx.fillText("PRECIO REGULAR", 540, 985);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "bold 46px Arial";
+            ctx.fillText(formatoColones(datos.precioFinal), 540, 1035);
 
-    // NOMBRE DEL PRODUCTO
-    dibujarNombreProducto(ctx, datosPublicidadUSD.nombre);
+            dibujarCajaRedondeada(ctx, 330, 1055, 420, 55, 27, "#fff0f0");
+            ctx.fillStyle = "#d52d36";
+            ctx.font = "bold 32px Arial";
+            ctx.fillText(`${datos.porcentajeDescuento}% DE DESCUENTO`, 540, 1092);
 
-    // FOTOGRAFÍA DEL PRODUCTO
-    const foto = new Image();
-    foto.src = datosPublicidadUSD.imagen;
+            ctx.fillStyle = "#16834a";
+            ctx.font = "bold 24px Arial";
+            ctx.fillText(`AHORRÁS ${formatoColones(datos.montoDescuento)}`, 540, 1140);
 
-    await new Promise((resolve, reject) => {
-        foto.onload = resolve;
-        foto.onerror = reject;
-    });
-
-    const maxAncho = 800;
-    const maxAlto = 480;
-
-    const escala = Math.min(
-        maxAncho / foto.width,
-        maxAlto / foto.height
-    );
-
-    const ancho = foto.width * escala;
-    const alto = foto.height * escala;
-
-    ctx.drawImage(
-        foto,
-        (1080 - ancho) / 2,
-        420 + (480 - alto) / 2,
-        ancho,
-        alto
-    );
-
-    // PRECIOS DE LA PUBLICIDAD
-    ctx.textAlign = "center";
-
-    if (datosPublicidadUSD.porcentajeDescuento > 0) {
-
-        // PRECIO NORMAL
-        ctx.fillStyle = "#64748b";
-        ctx.font = "bold 30px Arial";
-
-        ctx.fillText("PRECIO NORMAL", 540, 955);
-
-        ctx.font = "bold 48px Arial";
-        ctx.fillText(
-            formatoColones(datosPublicidadUSD.precioFinal),
-            540,
-            1015
-        );
-
-        // DESCUENTO
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 36px Arial";
-
-        ctx.fillText(
-            `${datosPublicidadUSD.porcentajeDescuento}% DE DESCUENTO`,
-            540,
-            1080
-        );
-
-        // AHORRO
-        ctx.fillStyle = "#15803d";
-        ctx.font = "bold 25px Arial";
-
-        ctx.fillText(
-            `AHORRÁS ${formatoColones(datosPublicidadUSD.montoDescuento)}`,
-            540,
-            1125
-        );
-
-        // PRECIO FINAL
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 48px Arial";
-
-        ctx.fillText("PRECIO FINAL", 540, 1170);
-
-        // IMPORTE DEL PRECIO FINAL
-        ctx.font = "bold 60px Arial";
-
-        ctx.fillText(
-            formatoColones(datosPublicidadUSD.precioACobrar),
-            540,
-            1240
-        );
-
-    } else {
-
-        // SIN DESCUENTO: UN SOLO PRECIO
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 38px Arial";
-
-        ctx.fillText("PRECIO FINAL", 540, 1060);
-
-        ctx.font = "bold 75px Arial";
-
-        ctx.fillText(
-            formatoColones(datosPublicidadUSD.precioACobrar),
-            540,
-            1150
-        );
-
-    }
-
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 25px Arial";
-
-    ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
-        540,
-        1295
-    );
-
-    // MOSTRAR PUBLICIDAD
-    let zonaPublicidad = document.getElementById("vistaPublicidadUSD");
-
-    if (!zonaPublicidad) {
-
-        zonaPublicidad = document.createElement("div");
-        zonaPublicidad.id = "vistaPublicidadUSD";
-
-        document.getElementById("btnGenerarPublicidadUSD")
-            .insertAdjacentElement("afterend", zonaPublicidad);
-    }
-
-    const imagenGenerada = canvas.toDataURL("image/png");
-
-    zonaPublicidad.innerHTML = `
-    <div style="margin-top:20px; text-align:center;">
-
-        <h3>PUBLICIDAD GENERADA</h3>
-
-        <img
-            src="${imagenGenerada}"
-            alt="Publicidad del producto"
-            style="width:100%; border-radius:10px;"
-        />
-
-        <a
-            href="${imagenGenerada}"
-            download="Publicidad-Soluciones-Segura.png"
-            style="
-                display:block;
-                padding:15px;
-                margin-top:12px;
-                background:#173b67;
-                color:white;
-                border-radius:8px;
-                text-decoration:none;
-                font-weight:bold;
-            "
-        >
-            DESCARGAR PUBLICIDAD
-        </a>
-
-        <button
-            type="button"
-            id="btnCompartirImagenUSD"
-            style="
-                width:100%;
-                padding:15px;
-                margin-top:10px;
-                background:#187a45;
-                color:white;
-                border:none;
-                border-radius:8px;
-                font-weight:bold;
-                cursor:pointer;
-            "
-        >
-            COMPARTIR IMAGEN POR WHATSAPP
-        </button>
-
-    </div>
-`;
-// COMPARTIR IMAGEN POR WHATSAPP
-document.getElementById("btnCompartirImagenUSD")
-.addEventListener("click", async () => {
-
-    canvas.toBlob(async (blob) => {
-
-        if (!blob) {
-            alert("No se pudo preparar la imagen.");
-            return;
+            ctx.fillStyle = "#102f55";
+            ctx.font = "bold 27px Arial";
+            ctx.fillText("PRECIO ESPECIAL", 540, 1180);
+            dibujarCajaRedondeada(ctx, 245, 1192, 590, 78, 22, "#eaf5fc");
+            ctx.fillStyle = "#075b9b";
+            ctx.font = "800 62px Arial";
+            ctx.fillText(formatoColones(datos.precioACobrar), 540, 1250);
+        } else {
+            ctx.fillStyle = "#64748b";
+            ctx.font = "bold 29px Arial";
+            ctx.fillText("PRECIO FINAL", 540, 1065);
+            dibujarCajaRedondeada(ctx, 225, 1085, 630, 112, 25, "#eaf5fc");
+            ctx.fillStyle = "#075b9b";
+            ctx.font = "800 78px Arial";
+            ctx.fillText(formatoColones(datos.precioACobrar), 540, 1165);
         }
 
-        const archivo = new File(
-            [blob],
-            "Publicidad-Soluciones-Segura.png",
-            { type: "image/png" }
-        );
+        // Pie de marca.
+        ctx.fillStyle = "#52677d";
+        ctx.font = "bold 22px Arial";
+        ctx.fillText("Mantenimiento Confiable y Tecnología al Mejor Precio", 540, 1290);
 
-        // COMPARTIR DIRECTAMENTE SI EL NAVEGADOR LO PERMITE
-        if (
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare({ files: [archivo] })
-        ) {
+        const imagenGenerada = canvas.toDataURL("image/png");
+        const zonaId = `vistaPublicidad${modulo}`;
+        let zona = document.getElementById(zonaId);
+        if (!zona) {
+            zona = document.createElement("div");
+            zona.id = zonaId;
+            const boton = document.getElementById(`btnGenerarPublicidad${modulo}`);
+            if (!boton) throw new Error("No se encontró el botón para mostrar la publicidad.");
+            boton.insertAdjacentElement("afterend", zona);
+        }
 
+        const nombreArchivo = `Publicidad-Soluciones-Segura-${modulo}.png`;
+        zona.innerHTML = `
+            <div class="publicidad-generada" style="margin:24px auto 0;max-width:560px;text-align:center;padding:20px;background:#f4f7fb;border:1px solid #dce6f0;border-radius:18px;box-shadow:0 8px 24px rgba(16,43,78,.08);">
+                <h3 style="margin:0 0 16px;color:#102f55;font-size:1.15rem;">PUBLICIDAD GENERADA</h3>
+                <img src="${imagenGenerada}" alt="Publicidad de ${String(datos.nombre || "producto").replace(/[<>]/g, "")}" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);">
+                <a href="${imagenGenerada}" download="${nombreArchivo}" style="display:block;padding:15px;margin-top:16px;background:#126eae;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">DESCARGAR PUBLICIDAD</a>
+                <button type="button" id="btnCompartirImagen${modulo}" style="width:100%;padding:15px;margin-top:10px;background:#16834a;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer;">COMPARTIR IMAGEN POR WHATSAPP</button>
+            </div>`;
+
+        document.getElementById(`btnCompartirImagen${modulo}`).addEventListener("click", async () => {
+            const botonCompartir = document.getElementById(`btnCompartirImagen${modulo}`);
+            botonCompartir.disabled = true;
+            const textoWhatsApp = `¡Conocé este producto de Soluciones Segura! ${datos.nombre || ""}`.trim();
             try {
-
-                await navigator.share({
-                    files: [archivo],
-                    title: datosPublicidadUSD.nombre,
-                    text: "¡Conocé este producto de Soluciones Segura!"
+                const blob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(resultado => resultado ? resolve(resultado) : reject(new Error("No se pudo preparar la imagen.")), "image/png");
                 });
+                const archivo = new File([blob], nombreArchivo, { type: "image/png" });
 
-            } catch (error) {
-
-                if (error.name !== "AbortError") {
-                    alert("No se pudo compartir la imagen.");
+                // En móviles y navegadores compatibles se comparte el archivo real.
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                    await navigator.share({ files: [archivo], title: datos.nombre || "Producto Soluciones Segura", text: textoWhatsApp });
+                    return;
                 }
 
+                // En escritorio se descarga la imagen y se abre WhatsApp con el texto.
+                // WhatsApp Web no permite adjuntar automáticamente archivos desde otra página.
+                const urlTemporal = URL.createObjectURL(blob);
+                const enlace = document.createElement("a");
+                enlace.href = urlTemporal;
+                enlace.download = nombreArchivo;
+                document.body.appendChild(enlace);
+                enlace.click();
+                enlace.remove();
+                window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(textoWhatsApp)}`, "_blank", "noopener,noreferrer");
+                alert("La imagen se descargó y WhatsApp se abrió. En el chat, presioná el clip (📎), elegí Fotos y videos o Documento, y adjuntá el archivo descargado. WhatsApp Web no permite que la página adjunte la imagen automáticamente.");
+                setTimeout(() => URL.revokeObjectURL(urlTemporal), 60000);
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Error al compartir publicidad:", error);
+                    alert("No se pudo compartir automáticamente. Usá DESCARGAR PUBLICIDAD y adjuntá el archivo en WhatsApp.");
+                }
+            } finally {
+                botonCompartir.disabled = false;
             }
-
-        } else {
-
-            // ALTERNATIVA PARA NAVEGADORES SIN ENVÍO DE ARCHIVOS
-            const enlace = document.createElement("a");
-
-            enlace.href = URL.createObjectURL(blob);
-            enlace.download = "Publicidad-Soluciones-Segura.png";
-            enlace.click();
-
-            setTimeout(() => {
-                URL.revokeObjectURL(enlace.href);
-            }, 1000);
-
-            alert(
-                "La imagen se descargó. Abrí WhatsApp, seleccioná el contacto y adjuntá la imagen descargada."
-            );
-
-        }
-
-    }, "image/png");
-
-});
+        });
+    } catch (error) {
+        console.error(`Error al generar publicidad ${modulo}:`, error);
+        alert("No se pudo generar la publicidad. Verifica que el logo y la fotografía estén disponibles.");
+    }
 }
 
-
-// ==========================================
-// GENERADOR DE PUBLICIDAD - PROVEEDOR CRC
-// ==========================================
+// Se conservan los nombres de función que ya utiliza cada módulo y sus botones.
+async function generarPublicidadUSD() {
+    return generarPublicidadUnificada(datosPublicidadUSD, "USD");
+}
 
 async function generarPublicidadCRC() {
-
-    if (!datosPublicidadCRC || !datosPublicidadCRC.imagen) {
-        alert("Primero calcula el precio y agrega una fotografía.");
-        return;
-    }
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    canvas.width = 1080;
-    canvas.height = 1350;
-
-    // FONDO
-    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
-    fondo.addColorStop(0, "#173b67");
-    fondo.addColorStop(1, "#0b1e35");
-
-    ctx.fillStyle = fondo;
-    ctx.fillRect(0, 0, 1080, 1350);
-
-    // PANEL PRINCIPAL
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(45, 45, 990, 1260, 35);
-    ctx.fill();
-
-    // LOGO
-    const logo = new Image();
-    logo.src = "logo.png";
-
-    await new Promise((resolve, reject) => {
-        logo.onload = resolve;
-        logo.onerror = reject;
-    });
-
-    ctx.drawImage(logo, 100, 75, 880, 260);
-
-    // NOMBRE DEL PRODUCTO
-    dibujarNombreProducto(ctx, datosPublicidadCRC.nombre);
-
-    // FOTOGRAFÍA
-    const foto = new Image();
-    foto.src = datosPublicidadCRC.imagen;
-
-    await new Promise((resolve, reject) => {
-        foto.onload = resolve;
-        foto.onerror = reject;
-    });
-
-    const escala = Math.min(
-        800 / foto.width,
-        480 / foto.height
-    );
-
-    const ancho = foto.width * escala;
-    const alto = foto.height * escala;
-
-    ctx.drawImage(
-        foto,
-        (1080 - ancho) / 2,
-        420 + (480 - alto) / 2,
-        ancho,
-        alto
-    );
-
-    // PRECIOS
-    ctx.textAlign = "center";
-
-    if (datosPublicidadCRC.porcentajeDescuento > 0) {
-
-        // PRECIO NORMAL
-        ctx.fillStyle = "#64748b";
-        ctx.font = "bold 30px Arial";
-        ctx.fillText("PRECIO NORMAL", 540, 955);
-
-        ctx.font = "bold 48px Arial";
-        ctx.fillText(
-            formatoColones(datosPublicidadCRC.precioFinal),
-            540,
-            1015
-        );
-
-        // DESCUENTO
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 36px Arial";
-        ctx.fillText(
-            `${datosPublicidadCRC.porcentajeDescuento}% DE DESCUENTO`,
-            540,
-            1080
-        );
-
-        // AHORRO
-        ctx.fillStyle = "#15803d";
-        ctx.font = "bold 25px Arial";
-        ctx.fillText(
-            `AHORRÁS ${formatoColones(datosPublicidadCRC.montoDescuento)}`,
-            540,
-            1125
-        );
-
-        // PRECIO FINAL
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 48px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1170);
-
-        // IMPORTE DEL PRECIO FINAL
-        ctx.font = "bold 60px Arial";
-        ctx.fillText(
-            formatoColones(datosPublicidadCRC.precioACobrar),
-            540,
-            1240
-        );
-
-    } else {
-
-        // SIN DESCUENTO: UN SOLO PRECIO
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 38px Arial";
-        ctx.fillText("PRECIO FINAL", 540, 1060);
-
-        ctx.font = "bold 75px Arial";
-        ctx.fillText(
-            formatoColones(datosPublicidadCRC.precioACobrar),
-            540,
-            1150
-        );
-
-    }
-
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 22px Arial";
-
-    ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
-        540,
-        1290
-    );
-
-    // MOSTRAR PUBLICIDAD
-    let zonaPublicidad = document.getElementById("vistaPublicidadCRC");
-
-    if (!zonaPublicidad) {
-        zonaPublicidad = document.createElement("div");
-        zonaPublicidad.id = "vistaPublicidadCRC";
-
-        document.getElementById("btnGenerarPublicidadCRC")
-            .insertAdjacentElement("afterend", zonaPublicidad);
-    }
-
-    const imagenGenerada = canvas.toDataURL("image/png");
-
-    zonaPublicidad.innerHTML = `
-        <div style="margin-top:20px; text-align:center;">
-
-            <h3>PUBLICIDAD GENERADA</h3>
-
-            <img
-                src="${imagenGenerada}"
-                alt="Publicidad del producto"
-                style="width:100%; border-radius:10px;"
-            />
-
-            <a
-                href="${imagenGenerada}"
-                download="Publicidad-Soluciones-Segura.png"
-                style="
-                    display:block;
-                    padding:15px;
-                    margin-top:12px;
-                    background:#173b67;
-                    color:white;
-                    border-radius:8px;
-                    text-decoration:none;
-                    font-weight:bold;
-                "
-            >
-                DESCARGAR PUBLICIDAD
-            </a>
-
-            <button
-                type="button"
-                id="btnCompartirImagenCRC"
-                style="
-                    width:100%;
-                    padding:15px;
-                    margin-top:10px;
-                    background:#187a45;
-                    color:white;
-                    border:none;
-                    border-radius:8px;
-                    font-weight:bold;
-                    cursor:pointer;
-                "
-            >
-                COMPARTIR IMAGEN POR WHATSAPP
-            </button>
-
-        </div>
-    `;
-
-    // COMPARTIR IMAGEN
-    document.getElementById("btnCompartirImagenCRC")
-    .addEventListener("click", async () => {
-
-        canvas.toBlob(async (blob) => {
-
-            if (!blob) {
-                alert("No se pudo preparar la imagen.");
-                return;
-            }
-
-            const archivo = new File(
-                [blob],
-                "Publicidad-Soluciones-Segura.png",
-                { type: "image/png" }
-            );
-
-            if (
-                navigator.share &&
-                navigator.canShare &&
-                navigator.canShare({ files: [archivo] })
-            ) {
-                try {
-                    await navigator.share({
-                        files: [archivo],
-                        title: datosPublicidadCRC.nombre,
-                        text: "¡Conocé este producto de Soluciones Segura!"
-                    });
-
-                } catch (error) {
-                    if (error.name !== "AbortError") {
-                        alert("No se pudo compartir la imagen.");
-                    }
-                }
-
-            } else {
-
-                const enlace = document.createElement("a");
-                enlace.href = URL.createObjectURL(blob);
-                enlace.download = "Publicidad-Soluciones-Segura.png";
-                enlace.click();
-
-                setTimeout(() => {
-                    URL.revokeObjectURL(enlace.href);
-                }, 1000);
-
-                alert(
-                    "La imagen se descargó. Abrí WhatsApp y adjuntala manualmente."
-                );
-            }
-
-        }, "image/png");
-
-    });
+    return generarPublicidadUnificada(datosPublicidadCRC, "CRC");
 }
-
-
-// ==========================================
-// GENERADOR DE PUBLICIDAD - IMPORTACIONES USA
-// ==========================================
 
 async function generarPublicidadUSA() {
-
-    if (!datosPublicidadUSA || !datosPublicidadUSA.imagen) {
-        alert("Primero calcula el precio y agrega una fotografía.");
-        return;
-    }
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    canvas.width = 1080;
-    canvas.height = 1350;
-
-    // FONDO
-    const fondo = ctx.createLinearGradient(0, 0, 1080, 1350);
-    fondo.addColorStop(0, "#173b67");
-    fondo.addColorStop(1, "#0b1e35");
-
-    ctx.fillStyle = fondo;
-    ctx.fillRect(0, 0, 1080, 1350);
-
-    // PANEL PRINCIPAL
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(45, 45, 990, 1260, 35);
-    ctx.fill();
-
-    // CARGAR LOGO
-    const logo = new Image();
-    logo.src = "logo.png";
-
-    await new Promise((resolve, reject) => {
-        logo.onload = resolve;
-        logo.onerror = reject;
-    });
-
-    ctx.drawImage(logo, 100, 75, 880, 260);
-
-    // NOMBRE DEL PRODUCTO
-    dibujarNombreProducto(ctx, datosPublicidadUSA.nombre);
-
-    // FOTOGRAFÍA DEL PRODUCTO
-    const foto = new Image();
-    foto.src = datosPublicidadUSA.imagen;
-
-    await new Promise((resolve, reject) => {
-        foto.onload = resolve;
-        foto.onerror = reject;
-    });
-
-    const escala = Math.min(
-        800 / foto.width,
-        480 / foto.height
-    );
-
-    const ancho = foto.width * escala;
-    const alto = foto.height * escala;
-
-    ctx.drawImage(
-        foto,
-        (1080 - ancho) / 2,
-        420 + (480 - alto) / 2,
-        ancho,
-        alto
-    );
-
-    // PRECIOS DE LA PUBLICIDAD
-    ctx.textAlign = "center";
-
-    if (datosPublicidadUSA.porcentajeDescuento > 0) {
-
-        // PRECIO NORMAL
-        ctx.fillStyle = "#64748b";
-        ctx.font = "bold 30px Arial";
-
-        ctx.fillText("PRECIO NORMAL", 540, 955);
-
-        ctx.font = "bold 48px Arial";
-
-        ctx.fillText(
-            formatoColones(datosPublicidadUSA.precioFinal),
-            540,
-            1015
-        );
-
-        // DESCUENTO
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 36px Arial";
-
-        ctx.fillText(
-            `${datosPublicidadUSA.porcentajeDescuento}% DE DESCUENTO`,
-            540,
-            1080
-        );
-
-        // AHORRO
-        ctx.fillStyle = "#15803d";
-        ctx.font = "bold 25px Arial";
-
-        ctx.fillText(
-            `AHORRÁS ${formatoColones(datosPublicidadUSA.montoDescuento)}`,
-            540,
-            1125
-        );
-
-        // PRECIO FINAL
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 48px Arial";
-
-        ctx.fillText("PRECIO FINAL", 540, 1170);
-
-        // IMPORTE DEL PRECIO FINAL
-        ctx.font = "bold 60px Arial";
-
-        ctx.fillText(
-            formatoColones(datosPublicidadUSA.precioACobrar),
-            540,
-            1240
-        );
-
-    } else {
-
-        // SIN DESCUENTO: UN SOLO PRECIO
-        ctx.fillStyle = "#173b67";
-        ctx.font = "bold 38px Arial";
-
-        ctx.fillText("PRECIO FINAL", 540, 1060);
-
-        ctx.font = "bold 75px Arial";
-
-        ctx.fillText(
-            formatoColones(datosPublicidadUSA.precioACobrar),
-            540,
-            1150
-        );
-    }
-
-    // ESLOGAN
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 22px Arial";
-
-    ctx.fillText(
-        "Mantenimiento Confiable y Tecnología al Mejor Precio",
-        540,
-        1290
-    );
-
-    // MOSTRAR PUBLICIDAD
-    let zonaPublicidad = document.getElementById("vistaPublicidadUSA");
-
-    if (!zonaPublicidad) {
-        zonaPublicidad = document.createElement("div");
-        zonaPublicidad.id = "vistaPublicidadUSA";
-
-        document.getElementById("btnGenerarPublicidadUSA")
-            .insertAdjacentElement("afterend", zonaPublicidad);
-    }
-
-    const imagenGenerada = canvas.toDataURL("image/png");
-
-    zonaPublicidad.innerHTML = `
-        <div style="margin-top:20px; text-align:center;">
-
-            <h3>PUBLICIDAD GENERADA</h3>
-
-            <img
-                src="${imagenGenerada}"
-                alt="Publicidad del producto"
-                style="width:100%; border-radius:10px;"
-            />
-
-            <a
-                href="${imagenGenerada}"
-                download="Publicidad-Soluciones-Segura-USA.png"
-                style="
-                    display:block;
-                    padding:15px;
-                    margin-top:12px;
-                    background:#173b67;
-                    color:white;
-                    border-radius:8px;
-                    text-decoration:none;
-                    font-weight:bold;
-                "
-            >
-                DESCARGAR PUBLICIDAD
-            </a>
-
-            <button
-                type="button"
-                id="btnCompartirImagenUSA"
-                style="
-                    width:100%;
-                    padding:15px;
-                    margin-top:10px;
-                    background:#187a45;
-                    color:white;
-                    border:none;
-                    border-radius:8px;
-                    font-weight:bold;
-                    cursor:pointer;
-                "
-            >
-                COMPARTIR IMAGEN POR WHATSAPP
-            </button>
-
-        </div>
-    `;
-
-    // COMPARTIR IMAGEN
-    document.getElementById("btnCompartirImagenUSA")
-    .addEventListener("click", async () => {
-
-        canvas.toBlob(async (blob) => {
-
-            if (!blob) {
-                alert("No se pudo preparar la imagen.");
-                return;
-            }
-
-            const archivo = new File(
-                [blob],
-                "Publicidad-Soluciones-Segura-USA.png",
-                { type: "image/png" }
-            );
-
-            if (
-                navigator.share &&
-                navigator.canShare &&
-                navigator.canShare({ files: [archivo] })
-            ) {
-
-                try {
-                    await navigator.share({
-                        files: [archivo],
-                        title: datosPublicidadUSA.nombre,
-                        text: "¡Conocé este producto de Soluciones Segura!"
-                    });
-
-                } catch (error) {
-                    if (error.name !== "AbortError") {
-                        alert("No se pudo compartir la imagen.");
-                    }
-                }
-
-            } else {
-
-                const enlace = document.createElement("a");
-
-                enlace.href = URL.createObjectURL(blob);
-                enlace.download = "Publicidad-Soluciones-Segura-USA.png";
-                enlace.click();
-
-                setTimeout(() => {
-                    URL.revokeObjectURL(enlace.href);
-                }, 1000);
-
-                alert(
-                    "La imagen se descargó. Abrí WhatsApp y adjuntala manualmente."
-                );
-            }
-
-        }, "image/png");
-
-    });
+    return generarPublicidadUnificada(datosPublicidadUSA, "USA");
 }
+
 
 // ==========================================
 // 11. REGISTRO PWA
@@ -3255,7 +2651,7 @@ function generarCotizacion() {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -3485,7 +2881,7 @@ if (recibido >= total - 0.01) {
         <div style="font-family:Arial,sans-serif;color:#222;">
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -3759,7 +3155,7 @@ pdf.setFont("DejaVuSans");
         pdf.setFontSize(10);
 
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             27
         );
@@ -4261,7 +3657,7 @@ function generarComprobanteServicio() {
 
             <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
 
-            <p>Mantenimiento Confiable y Tecnología al Mejor Precio</p>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p>
 
             <hr>
 
@@ -4581,7 +3977,7 @@ const estado = servicioGuardado.estado || "PENDIENTE";
         pdf.setFont("DejaVuSans", "normal");
         pdf.setFontSize(8);
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             23
         );
@@ -5733,7 +5129,7 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         pdf.setFontSize(8);
 
         pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
+            "Mantenimiento confiable y tecnología al mejor precio",
             margen,
             23
         );
