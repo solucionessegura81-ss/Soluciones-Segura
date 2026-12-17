@@ -624,6 +624,36 @@ function escaparHTML(texto) {
 // 4. MOSTRAR HISTORIAL DETALLADO
 // ==========================================
 
+function normalizarTextoBusqueda(texto) {
+    return String(texto ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es-CR");
+}
+
+function filtrarHistorialProductos() {
+    const entrada = document.getElementById("buscarHistorialProductos");
+    const lista = document.getElementById("listaHistorial");
+    const contador = document.getElementById("contadorHistorialProductos");
+    if (!entrada || !lista) return;
+
+    const busqueda = normalizarTextoBusqueda(entrada.value.trim());
+    const tarjetas = Array.from(lista.querySelectorAll(".registro-historial"));
+    let visibles = 0;
+    tarjetas.forEach(tarjeta => {
+        const coincide = !busqueda || tarjeta.dataset.busqueda.includes(busqueda);
+        tarjeta.style.display = coincide ? "" : "none";
+        if (coincide) visibles++;
+    });
+
+    if (contador) {
+        contador.textContent = busqueda
+            ? (visibles
+                ? `Se muestran ${visibles} de ${tarjetas.length} productos.`
+                : "No hay productos que coincidan con la búsqueda.")
+            : (tarjetas.length ? `${tarjetas.length} productos en el historial.` : "");
+    }
+}
 
 async function mostrarHistorial() {
 
@@ -645,6 +675,9 @@ async function mostrarHistorial() {
             const nombre = escaparHTML(
                 producto.nombre || "Producto sin nombre"
             );
+            const textoBusqueda = escaparHTML(normalizarTextoBusqueda(
+                `${JSON.stringify(producto)} ${modalidad}`
+            ));
 
             const porcentaje = Number(producto.porcentaje) || 0;
             const utilidad = Number(producto.utilidad) || 0;
@@ -895,7 +928,7 @@ async function mostrarHistorial() {
             `;
 
             return `
-                <div class="registro-historial">
+                <div class="registro-historial" data-busqueda="${textoBusqueda}">
 
                     <h3 style="
     color:#173b67;
@@ -945,6 +978,7 @@ async function mostrarHistorial() {
     );
 
     lista.innerHTML = registros.join("");
+    filtrarHistorialProductos();
 
     // ACTIVAR BOTONES PARA ELIMINAR REGISTROS
     lista.querySelectorAll(".btn-eliminar").forEach(boton => {
@@ -2509,6 +2543,8 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarConfiguracion();
 
     mostrarHistorial();
+    document.getElementById("buscarHistorialProductos")
+        ?.addEventListener("input", filtrarHistorialProductos);
 
     // PLANTILLAS DE OBSERVACIONES
     const selectorObservaciones = document.getElementById("plantillaObservaciones");
