@@ -2136,6 +2136,7 @@ function limpiarFormularioModalidad(nombre) {
     if (nombre === "servicios") {
         numeroServicioEnEdicion = null;
         numeroRecepcionServicioSeleccionada = null;
+        reiniciarLineasServicio();
         const recepcionSeleccionada = document.getElementById("recepcionSeleccionadaServicio");
         if (recepcionSeleccionada) {
             recepcionSeleccionada.textContent = "No se ha seleccionado ninguna boleta de recepción.";
@@ -3604,7 +3605,10 @@ document.getElementById("btnCompartirDocumento")
     // ACTIVAR GENERACIÓN DEL COMPROBANTE DE SERVICIO
 
 document.getElementById("btnGenerarComprobanteServicio")
-    ?.addEventListener("click", generarComprobanteServicio);
+    ?.addEventListener("click", () => generarComprobanteServicio(false));
+
+document.getElementById("btnGuardarServicio")
+    ?.addEventListener("click", () => generarComprobanteServicio(true));
 
 // ACTIVAR BOTÓN HISTORIAL DE SERVICIOS
 
@@ -3616,7 +3620,11 @@ document.getElementById("btnHistorialServicios")
 // SOLUCIONES SEGURA
 // ==========================================
 
-function generarComprobanteServicio() {
+function generarComprobanteServicio(soloGuardar = false) {
+
+    // Solo el botón de guardado puede activar este modo; los eventos de clic
+    // del navegador no deben interpretarse como una orden para guardar.
+    soloGuardar = soloGuardar === true;
 
     // DATOS DEL CLIENTE
 
@@ -3633,27 +3641,20 @@ function generarComprobanteServicio() {
 
     // DATOS ECONÓMICOS
 
-    const precio = Number(document.getElementById("precioServicioDocumento").value);
-    const descuento = Number(document.getElementById("descuentoServicioDocumento").value);
+    let servicios;
+    try {
+        servicios = leerLineasServicio();
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+    const { precio, descuento, montoDescuento, total } = resumirLineasServicio(servicios);
     const nuevoAbono = Number(document.getElementById("recibidoServicioDocumento").value) || 0;
-
-    if (!Number.isFinite(precio) || precio <= 0) {
-        alert("Ingresá un precio válido.");
-        return;
-    }
-
-    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
-        alert("El descuento debe estar entre 0% y 100%.");
-        return;
-    }
 
     if (!Number.isFinite(nuevoAbono) || nuevoAbono < 0) {
         alert("Ingresá un monto de abono válido.");
         return;
     }
-
-    const montoDescuento = Math.round(precio * descuento / 100);
-    const total = precio - montoDescuento;
 
     // RECUPERAR REGISTRO EXISTENTE
 
@@ -3669,6 +3670,41 @@ function generarComprobanteServicio() {
         alert("No se encontró el servicio que se intenta actualizar.");
         numeroServicioEnEdicion = null;
         return;
+    }
+
+    // Generar comprobante es una acción de vista/impresión/compartir; no debe
+    // crear ni actualizar registros. El guardado y los abonos se confirman con
+    // el botón independiente "Guardar servicio técnico".
+    if (!soloGuardar) {
+        if (!servicioAnterior) {
+            alert("Primero guardá el servicio técnico en el historial y luego generá el comprobante.");
+            return;
+        }
+        if (nuevoAbono > 0) {
+            alert("Hay un abono nuevo sin guardar. Presioná “Guardar servicio técnico” antes de generar el comprobante.");
+            return;
+        }
+        const detalleGuardado = Array.isArray(servicioAnterior.servicios) && servicioAnterior.servicios.length
+            ? servicioAnterior.servicios
+            : [{
+                nombre: servicioAnterior.trabajo?.servicio || "Servicio técnico",
+                precio: Number(servicioAnterior.precio) || 0,
+                descuento: Number(servicioAnterior.descuento) || 0
+            }];
+        const serviciosGuardados = detalleGuardado.map(item => ({
+                nombre: item.nombre || item.servicio || "Servicio técnico",
+                precio: Number(item.precio) || 0,
+                descuento: Number(item.descuento) || 0
+            }));
+        const serviciosActuales = servicios.map(item => ({
+            nombre: item.nombre,
+            precio: Number(item.precio) || 0,
+            descuento: Number(item.descuento) || 0
+        }));
+        if (JSON.stringify(serviciosActuales) !== JSON.stringify(serviciosGuardados)) {
+            alert("Los servicios o sus precios cambiaron después del último guardado. Guardá los cambios antes de generar el comprobante.");
+            return;
+        }
     }
     // EXIGIR RECEPCIÓN PARA SERVICIOS NUEVOS
 
@@ -3821,7 +3857,6 @@ function generarComprobanteServicio() {
 
             <h3>Trabajo técnico realizado</h3>
 
-            <p><strong>Servicio realizado:</strong><br>${valor("servicioRealizado")}</p>
             <p><strong>Descripción del trabajo:</strong><br>${valor("descripcionTrabajoServicio")}</p>
             <p><strong>Componentes reemplazados:</strong><br>${valor("componentesReemplazadosServicio")}</p>
             <p><strong>Resultado:</strong><br>${valor("resultadoTrabajoServicio")}</p>
@@ -3830,9 +3865,21 @@ function generarComprobanteServicio() {
                         <hr>
 
             <h3>Información económica</h3>
-
-            <p><strong>Precio del servicio:</strong> ${formatoColones(precio)}</p>
-            <p><strong>Descuento (${descuento}%):</strong> -${formatoColones(montoDescuento)}</p>
+            <table style="width:100%;border-collapse:collapse;">
+                <thead><tr style="background:#e8f2fa;">
+                    <th style="padding:7px;text-align:left;">Servicio realizado</th>
+                    <th style="padding:7px;text-align:right;">Precio</th>
+                    <th style="padding:7px;text-align:right;">Descuento</th>
+                    <th style="padding:7px;text-align:right;">Total</th>
+                </tr></thead>
+                <tbody>${servicios.map(item => `<tr>
+                    <td style="padding:7px;border-bottom:1px solid #ddd;">${escaparHTML(item.nombre)}</td>
+                    <td style="padding:7px;text-align:right;border-bottom:1px solid #ddd;">${formatoColones(item.precio)}</td>
+                    <td style="padding:7px;text-align:right;border-bottom:1px solid #ddd;">${item.descuento}% (-${formatoColones(item.montoDescuento)})</td>
+                    <td style="padding:7px;text-align:right;border-bottom:1px solid #ddd;">${formatoColones(item.total)}</td>
+                </tr>`).join("")}</tbody>
+            </table>
+            <p><strong>Subtotal:</strong> ${formatoColones(precio)} · <strong>Descuentos:</strong> -${formatoColones(montoDescuento)}</p>
 
             <h2 style="text-align:right;color:#173b67;">
                 TOTAL: ${formatoColones(total)}
@@ -3868,6 +3915,12 @@ function generarComprobanteServicio() {
 
         </div>
     `;
+
+    // En modo comprobante, mostrar el documento sin tocar el historial.
+    if (!soloGuardar) {
+        document.getElementById("modalDocumento").style.display = "block";
+        return;
+    }
 
     // CONSTRUIR REGISTRO ACTUALIZADO
 
@@ -3908,15 +3961,17 @@ function generarComprobanteServicio() {
         },
 
         trabajo: {
-            servicio: document.getElementById("servicioRealizado").value,
+            servicio: servicios.map(item => item.nombre).join(" · "),
             descripcion: document.getElementById("descripcionTrabajoServicio").value,
             componentes: document.getElementById("componentesReemplazadosServicio").value,
             resultado: document.getElementById("resultadoTrabajoServicio").value,
             observaciones: document.getElementById("observacionesTecnicasServicio").value
         },
 
+        servicios: servicios,
         precio: precio,
         descuento: descuento,
+        montoDescuento: montoDescuento,
         total: total,
         recibido: recibido,
         saldo: saldo,
@@ -3954,13 +4009,15 @@ function generarComprobanteServicio() {
 
     }
 
-    // LIMPIAR MODO DE EDICIÓN
+    // Mantener el registro activo para que los siguientes abonos actualicen
+    // este mismo servicio. El abono recién guardado ya forma parte del saldo.
+    numeroServicioEnEdicion = numeroDocumento;
+    document.getElementById("recibidoServicioDocumento").value = 0;
+    document.getElementById("totalServicioDocumento").value = total;
+    document.getElementById("saldoServicioDocumento").value = saldo;
+    document.getElementById("estadoServicioDocumento").value = estado;
 
-    numeroServicioEnEdicion = null;
-
-    // MOSTRAR DOCUMENTO
-
-    document.getElementById("modalDocumento").style.display = "block";
+    alert(`El servicio técnico ${numeroDocumento} se guardó en el historial.`);
 
 }
 
@@ -4034,11 +4091,34 @@ if (!servicioGuardado) {
     return;
 }
 
-const precio = Number(servicioGuardado.precio) || 0;
-const descuento = Number(servicioGuardado.descuento) || 0;
-const montoDescuento = Math.round(precio * descuento / 100);
+const serviciosPDF = Array.isArray(servicioGuardado.servicios) && servicioGuardado.servicios.length
+    ? servicioGuardado.servicios
+    : [{
+        nombre: servicioGuardado.trabajo?.servicio || "Servicio técnico",
+        precio: Number(servicioGuardado.precio) || 0,
+        descuento: Number(servicioGuardado.descuento) || 0
+    }];
+const serviciosPDFNormalizados = serviciosPDF.map(item => {
+    const precioItem = Number(item.precio) || 0;
+    const descuentoItem = Number(item.descuento) || 0;
+    const montoItem = Number.isFinite(Number(item.montoDescuento))
+        ? Number(item.montoDescuento)
+        : Math.round(precioItem * descuentoItem / 100);
+    return {
+        nombre: item.nombre || item.servicio || "Servicio técnico",
+        precio: precioItem,
+        descuento: descuentoItem,
+        montoDescuento: montoItem,
+        total: Number.isFinite(Number(item.total)) ? Number(item.total) : precioItem - montoItem
+    };
+});
+const precio = Number(servicioGuardado.precio) || serviciosPDFNormalizados.reduce((suma, item) => suma + item.precio, 0);
+const montoDescuento = Number.isFinite(Number(servicioGuardado.montoDescuento))
+    ? Number(servicioGuardado.montoDescuento)
+    : serviciosPDFNormalizados.reduce((suma, item) => suma + item.montoDescuento, 0);
+const descuento = precio ? montoDescuento / precio * 100 : 0;
 
-const total = Number(servicioGuardado.total) || 0;
+const total = Number(servicioGuardado.total) || serviciosPDFNormalizados.reduce((suma, item) => suma + item.total, 0);
 const recibido = Number(servicioGuardado.recibido) || 0;
 const saldo = Number(servicioGuardado.saldo) || 0;
 const estado = servicioGuardado.estado || "PENDIENTE";
@@ -4209,7 +4289,6 @@ const estado = servicioGuardado.estado || "PENDIENTE";
         y += 8;
 
         const trabajos = [
-            ["Servicio realizado", valor("servicioRealizado")],
             ["Descripción del trabajo", valor("descripcionTrabajoServicio")],
             ["Componentes reemplazados", valor("componentesReemplazadosServicio")],
             ["Resultado", valor("resultadoTrabajoServicio")],
@@ -4233,7 +4312,26 @@ const estado = servicioGuardado.estado || "PENDIENTE";
             }
         });
 
-        y = pdf.lastAutoTable.finalY + 10;
+        y = pdf.lastAutoTable.finalY + 8;
+
+        encabezado("DETALLE DE SERVICIOS Y COSTOS", y);
+        y += 8;
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            head: [["Servicio realizado", "Precio", "Descuento", "Total"]],
+            body: serviciosPDFNormalizados.map(item => [
+                item.nombre,
+                moneda(item.precio),
+                `${item.descuento}% (-${moneda(item.montoDescuento)})`,
+                moneda(item.total)
+            ]),
+            theme: "grid",
+            styles: { font: "DejaVuSans", fontSize: 7.5, cellPadding: 2, overflow: "linebreak" },
+            headStyles: { fillColor: azul, textColor: [255, 255, 255], fontStyle: "bold" },
+            columnStyles: { 0: { cellWidth: 65 }, 1: { cellWidth: 34, halign: "right" }, 2: { cellWidth: 47, halign: "right" }, 3: { cellWidth: "auto", halign: "right" } }
+        });
+        y = pdf.lastAutoTable.finalY + 8;
 
         // RESUMEN ECONÓMICO
 
@@ -4246,8 +4344,8 @@ const estado = servicioGuardado.estado || "PENDIENTE";
         y += 10;
 
         const filasEconomicas = [
-            ["Precio del servicio", moneda(precio)],
-            ["Descuento (" + descuento + "%)", "-" + moneda(montoDescuento)],
+            ["Subtotal de servicios", moneda(precio)],
+            ["Descuentos totales", "-" + moneda(montoDescuento)],
             ["TOTAL", moneda(total)],
             ["Monto recibido", moneda(recibido)],
             ["Saldo pendiente", moneda(saldo)],
@@ -4589,53 +4687,87 @@ document.getElementById("btnAgregarHistorialDocumento")
 // CÁLCULO DE SERVICIOS TÉCNICOS
 // ==========================================
 
+function agregarLineaServicio(datos = {}) {
+    const contenedor = document.getElementById("listaServiciosRealizados");
+    if (!contenedor) return;
+    const fila = document.createElement("div");
+    fila.className = "linea-servicio";
+    fila.innerHTML = `
+        <div class="campo"><label>Servicio realizado</label><input type="text" class="servicio-linea-nombre" placeholder="Ejemplo: Formateo completo"></div>
+        <div class="campo"><label>Precio (₡)</label><input type="number" class="servicio-linea-precio" min="0" step="1" placeholder="25000"></div>
+        <div class="campo"><label>Descuento (%)</label><input type="number" class="servicio-linea-descuento" min="0" max="100" step="0.01" value="0"></div>
+        <button type="button" class="btn-quitar-servicio" aria-label="Quitar servicio">Quitar</button>`;
+    fila.querySelector(".servicio-linea-nombre").value = datos.nombre || datos.servicio || "";
+    fila.querySelector(".servicio-linea-precio").value = datos.precio ?? "";
+    fila.querySelector(".servicio-linea-descuento").value = datos.descuento ?? 0;
+    fila.querySelector(".btn-quitar-servicio").addEventListener("click", () => {
+        if (contenedor.children.length > 1) fila.remove();
+        else {
+            fila.querySelector(".servicio-linea-nombre").value = "";
+            fila.querySelector(".servicio-linea-precio").value = "";
+            fila.querySelector(".servicio-linea-descuento").value = "0";
+        }
+        actualizarTotalServicioVisual();
+    });
+    contenedor.appendChild(fila);
+    return fila;
+}
+
+function reiniciarLineasServicio(servicios = [{}]) {
+    const contenedor = document.getElementById("listaServiciosRealizados");
+    if (!contenedor) return;
+    contenedor.innerHTML = "";
+    (servicios.length ? servicios : [{}]).forEach(agregarLineaServicio);
+}
+
+function leerLineasServicio() {
+    const filas = Array.from(document.querySelectorAll("#listaServiciosRealizados .linea-servicio"));
+    const servicios = [];
+    for (let indice = 0; indice < filas.length; indice++) {
+        const fila = filas[indice];
+        const nombre = fila.querySelector(".servicio-linea-nombre").value.trim();
+        const precioTexto = fila.querySelector(".servicio-linea-precio").value.trim();
+        const descuentoTexto = fila.querySelector(".servicio-linea-descuento").value.trim();
+        const descuento = descuentoTexto === "" ? 0 : Number(descuentoTexto);
+        if (!nombre && precioTexto === "" && (!descuentoTexto || descuento === 0)) continue;
+        if (!nombre) throw new Error(`Escribí el nombre del servicio ${indice + 1}.`);
+        const precio = Number(precioTexto);
+        if (!Number.isFinite(precio) || precio <= 0) throw new Error(`Ingresá un precio válido para “${nombre}”.`);
+        if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) throw new Error(`El descuento de “${nombre}” debe estar entre 0 y 100%.`);
+        const montoDescuento = Math.round(precio * descuento / 100);
+        servicios.push({ nombre, precio, descuento, montoDescuento, total: precio - montoDescuento });
+    }
+    if (!servicios.length) throw new Error("Agregá al menos un servicio con nombre y precio.");
+    return servicios;
+}
+
+function resumirLineasServicio(servicios) {
+    const precio = servicios.reduce((suma, item) => suma + item.precio, 0);
+    const montoDescuento = servicios.reduce((suma, item) => suma + item.montoDescuento, 0);
+    const total = servicios.reduce((suma, item) => suma + item.total, 0);
+    return { precio, montoDescuento, total, descuento: precio ? montoDescuento / precio * 100 : 0 };
+}
+
+function actualizarTotalServicioVisual() {
+    try {
+        document.getElementById("totalServicioDocumento").value = resumirLineasServicio(leerLineasServicio()).total;
+    } catch {
+        document.getElementById("totalServicioDocumento").value = "";
+    }
+}
+
 function calcularPrecioServicio() {
-
-    const nombre = document.getElementById("servicioRealizado").value.trim();
-
-const precio = Number(
-    document.getElementById("precioServicioDocumento").value
-);
-
-const descuento = Number(
-    document.getElementById("descuentoServicioDocumento").value
-);
-
-const resultado = document.getElementById("resultadoServicio");
-
-    if (!nombre) {
-        alert("Ingresá el servicio realizado.");
-        return;
+    try {
+        const servicios = leerLineasServicio();
+        const resumen = resumirLineasServicio(servicios);
+        document.getElementById("totalServicioDocumento").value = resumen.total;
+        document.getElementById("resultadoServicio").innerHTML = `
+            <h3>Servicios agregados</h3>
+            ${servicios.map(item => `<p><strong>${escaparHTML(item.nombre)}</strong>: ${formatoColones(item.total)}${item.descuento > 0 ? ` <small>(descuento ${item.descuento}%: -${formatoColones(item.montoDescuento)})</small>` : ""}</p>`).join("")}
+            <hr><h3>Total de los servicios: ${formatoColones(resumen.total)}</h3>`;
+    } catch (error) {
+        alert(error.message);
     }
-
-    if (!Number.isFinite(precio) || precio <= 0) {
-        alert("Ingresá un precio válido para el servicio.");
-        return;
-    }
-
-    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
-        alert("El descuento debe estar entre 0% y 100%.");
-        return;
-    }
-
-    const montoDescuento = precio * (descuento / 100);
-
-    const total = precio - montoDescuento;
-
-    resultado.innerHTML = `
-        <h3>Resultado del servicio</h3>
-
-        <p><strong>Servicio:</strong> ${escaparHTML(nombre)}</p>
-
-        <p>Precio del servicio: ${formatoColones(precio)}</p>
-
-        <p>Descuento (${descuento}%): ${formatoColones(montoDescuento)}</p>
-
-        <hr>
-
-        <h3>Total a cobrar: ${formatoColones(total)}</h3>
-    `;
-
 }
 
 // ACTIVAR BOTÓN DE CÁLCULO
@@ -4643,42 +4775,39 @@ const resultado = document.getElementById("resultadoServicio");
 document.getElementById("btnCalcularServicio")
     ?.addEventListener("click", calcularPrecioServicio);
 
+// Delegación para que el botón siga funcionando aunque el formulario se
+// oculte, se vuelva a mostrar o cambie durante la navegación entre módulos.
+document.addEventListener("click", evento => {
+    const botonAgregar = evento.target.closest("#btnAgregarServicioRealizado");
+    if (!botonAgregar) return;
+    evento.preventDefault();
+    const nuevaFila = agregarLineaServicio();
+    nuevaFila?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    nuevaFila?.querySelector(".servicio-linea-nombre")?.focus({ preventScroll: true });
+});
+
+reiniciarLineasServicio();
+
 // ==========================================
 // CÁLCULO ECONÓMICO DEL COMPROBANTE DE SERVICIO
 // ==========================================
 
 function calcularTotalServicioDocumento() {
 
-    const precio = Number(
-        document.getElementById("precioServicioDocumento").value
-    );
-
-    const descuento = Number(
-        document.getElementById("descuentoServicioDocumento").value
-    );
-
-    const nuevoAbono = Number(
-        document.getElementById("recibidoServicioDocumento").value
-    );
-
-    if (!Number.isFinite(precio) || precio <= 0) {
-        alert("Ingresá un precio válido para el servicio.");
+    let resumen;
+    try {
+        resumen = resumirLineasServicio(leerLineasServicio());
+    } catch (error) {
+        alert(error.message);
         return;
     }
-
-    if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
-        alert("El descuento debe estar entre 0% y 100%.");
-        return;
-    }
+    const total = resumen.total;
+    const nuevoAbono = Number(document.getElementById("recibidoServicioDocumento").value) || 0;
 
     if (!Number.isFinite(nuevoAbono) || nuevoAbono < 0) {
         alert("Ingresá un monto recibido válido.");
         return;
     }
-
-    const montoDescuento = Math.round(precio * descuento / 100);
-
-    const total = precio - montoDescuento;
 
     // Al recuperar un servicio, el campo de abono contiene solamente el pago
     // nuevo. El saldo y el estado deben considerar también los pagos previos.
@@ -4805,6 +4934,10 @@ function mostrarHistorialServicios() {
                 <strong>${escaparHTML(servicio.numeroDocumento || "")}</strong>
 
                 <p>Cliente: ${escaparHTML(servicio.cliente || "")}</p>
+
+                <p>Servicios: ${escaparHTML(Array.isArray(servicio.servicios) && servicio.servicios.length
+                    ? servicio.servicios.map(item => item.nombre).join(", ")
+                    : servicio.trabajo?.servicio || "Servicio técnico")}</p>
 
                 <p>Fecha: ${escaparHTML(servicio.fechaRecepcion || "No indicada")}</p>
 
@@ -4977,7 +5110,6 @@ document.getElementById("recepcionSeleccionadaServicio").textContent =
 
     // TRABAJO TÉCNICO
 
-    document.getElementById("servicioRealizado").value = servicio.trabajo?.servicio || "";
     document.getElementById("descripcionTrabajoServicio").value = servicio.trabajo?.descripcion || "";
     document.getElementById("componentesReemplazadosServicio").value = servicio.trabajo?.componentes || "";
     document.getElementById("resultadoTrabajoServicio").value = servicio.trabajo?.resultado || "";
@@ -4985,15 +5117,31 @@ document.getElementById("recepcionSeleccionadaServicio").textContent =
 
     // RECUPERAR DATOS ECONÓMICOS DEL SERVICIO
 
-const precioGuardado = Number(servicio.precio) || 0;
-const descuentoGuardado = Number(servicio.descuento) || 0;
+const serviciosGuardados = Array.isArray(servicio.servicios) && servicio.servicios.length
+    ? servicio.servicios
+    : [{
+        nombre: servicio.trabajo?.servicio || "Servicio técnico",
+        precio: Number(servicio.precio) || 0,
+        descuento: Number(servicio.descuento) || 0
+    }];
+reiniciarLineasServicio(serviciosGuardados);
 
-const montoDescuentoGuardado = Math.round(
-    precioGuardado * descuentoGuardado / 100
-);
+const resumenGuardado = resumirLineasServicio(serviciosGuardados.map(item => {
+    const precioItem = Number(item.precio) || 0;
+    const descuentoItem = Number(item.descuento) || 0;
+    const montoItem = Number.isFinite(Number(item.montoDescuento))
+        ? Number(item.montoDescuento)
+        : Math.round(precioItem * descuentoItem / 100);
+    return {
+        nombre: item.nombre || item.servicio || "Servicio técnico",
+        precio: precioItem,
+        descuento: descuentoItem,
+        montoDescuento: montoItem,
+        total: Number.isFinite(Number(item.total)) ? Number(item.total) : precioItem - montoItem
+    };
+}));
 
-const totalGuardado = Number(servicio.total) ||
-    (precioGuardado - montoDescuentoGuardado);
+const totalGuardado = Number(servicio.total) || resumenGuardado.total;
 
 const recibidoGuardado = Number(servicio.recibido) || 0;
 
@@ -5009,14 +5157,6 @@ if (saldoGuardado <= 0.01) {
 } else if (recibidoGuardado > 0) {
     estadoGuardado = "ABONO";
 }
-
-// CARGAR PRECIO Y DESCUENTO
-
-document.getElementById("precioServicioDocumento").value =
-    precioGuardado;
-
-document.getElementById("descuentoServicioDocumento").value =
-    descuentoGuardado;
 
 // CARGAR TOTAL, SALDO Y ESTADO REAL
 
