@@ -851,18 +851,6 @@
 <h4>Trabajo técnico realizado</h4>
 
 <div class="campo">
-    <label for="servicioRealizado">
-        Servicio realizado
-    </label>
-
-    <input
-        type="text"
-        id="servicioRealizado"
-        placeholder="Ejemplo: Mantenimiento preventivo"
-    >
-</div>
-
-<div class="campo">
     <label for="descripcionTrabajoServicio">
         Descripción del trabajo realizado
     </label>
@@ -914,36 +902,11 @@
 
 <h4>Información económica</h4>
 
-<!-- NOMBRE Y PRECIO DEL SERVICIO -->
-
-<div class="campo">
-    <label for="precioServicioDocumento">
-        Precio del servicio (₡)
-    </label>
-
-    <input
-        type="number"
-        id="precioServicioDocumento"
-        min="0"
-        step="1"
-        placeholder="Ejemplo: 25000"
-    >
-</div>
-
-<div class="campo">
-    <label for="descuentoServicioDocumento">
-        Descuento aplicado (%)
-    </label>
-
-    <input
-        type="number"
-        id="descuentoServicioDocumento"
-        min="0"
-        max="100"
-        step="1"
-        value="0"
-    >
-</div>
+<p>Agrega cada trabajo con su precio y descuento. El total se calcula con todos los servicios.</p>
+<div id="listaServiciosRealizados"></div>
+<button type="button" id="btnAgregarServicioRealizado" class="btn-calcular">
+    AGREGAR OTRO SERVICIO
+</button>
 
 <button
     type="button"
@@ -1030,6 +993,14 @@
         class="btn-calcular"
     >
         CALCULAR TOTAL Y SALDO
+    </button>
+
+    <button
+        type="button"
+        id="btnGuardarServicio"
+        class="btn-calcular"
+    >
+        GUARDAR SERVICIO TÉCNICO
     </button>
 
     <button
