@@ -255,6 +255,10 @@
 
             <!-- BOTÓN CALCULAR -->
 
+            <button id="btnVerHistorialUSD" type="button" class="btn-calcular">
+                VER PRODUCTOS DEL HISTORIAL
+            </button>
+
             <button id="btnCalcular" type="button">
 
                 CALCULAR PRECIO DE VENTA
@@ -415,6 +419,10 @@
         >
 
     </div>
+
+    <button id="btnVerHistorialCRC" type="button" class="btn-calcular">
+        VER PRODUCTOS DEL HISTORIAL
+    </button>
 
     <button
         id="btnCalcularCRC"
@@ -590,6 +598,10 @@
             step="0.01"
         >
     </div>
+
+    <button id="btnVerHistorialUSA" type="button" class="btn-calcular">
+        VER PRODUCTOS DEL HISTORIAL
+    </button>
 
     <button id="btnCalcularUSA" type="button">
         CALCULAR PRECIO DE VENTA
@@ -1343,8 +1355,8 @@
         <option value="El producto cuenta con una garantía de 6 meses, según las condiciones establecidas por el proveedor.">
             Garantía de 6 meses
         </option>
-        <option value="Los productos importados desde Estados Unidos cuentan con un plazo de garantía sujeto a los tiempos de gestión y traslado correspondientes.">
-            Garantía de productos importados de USA
+        <option value="Los productos importados desde Estados Unidos cuentan con un plazo de garantía sujeto a los tiempos de gestión y traslado correspondientes. Los artículos adquiridos en Estados Unidos tienen un tiempo estimado de entrega de aproximadamente 10 días hábiles, contados a partir de la fecha en que se realiza la compra. Este plazo corresponde al proceso de envío y traslado hasta SOLUCIONES SEGURA, Costa Rica. El pedido se realiza con el 50% del valor del artículo.">
+            Garantía, entrega y pedido de productos importados de USA
         </option>
     </select>
 </div>
@@ -1362,12 +1374,12 @@
 
             <!-- DATOS DE PAGO -->
 
-            <div id="datosPagoDocumento" style="display:none;">
+            <div id="datosPagoDocumento" style="display:block;">
 
                 <h3>Información del pago</h3>
 
                 <div class="campo">
-                    <label for="docMontoRecibido">Monto recibido (₡)</label>
+                    <label for="docMontoRecibido">Abono recibido para crédito (₡)</label>
                     <input
                         type="number"
                         id="docMontoRecibido"
@@ -1375,6 +1387,10 @@
                         min="0"
                         step="0.01"
                     >
+                </div>
+
+                <div id="resumenPagoDocumento" role="status" aria-live="polite" style="padding:12px 14px;margin:10px 0 18px;border-left:4px solid #159bd7;border-radius:8px;background:#edf6fc;color:#173b67;line-height:1.7;">
+                    Agregá productos para ver el saldo pendiente y el estado del crédito.
                 </div>
 
             </div>
@@ -1394,7 +1410,15 @@
                 id="btnGenerarVenta"
                 class="btn-publicidad"
             >
-                GENERAR COMPROBANTE DE VENTA
+                CONFIRMAR VENTA DE CONTADO
+            </button>
+
+            <button type="button" id="btnGenerarCredito" class="btn-publicidad">
+                CONFIRMAR Y GENERAR COMPROBANTE DE CRÉDITO
+            </button>
+
+            <button type="button" id="btnHistorialDocumentosComerciales" class="btn-publicidad">
+                HISTORIAL DE COTIZACIONES Y CRÉDITOS
             </button>
 
         </section>
