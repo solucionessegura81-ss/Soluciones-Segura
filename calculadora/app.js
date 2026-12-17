@@ -64,6 +64,99 @@ function dataURLaBlob(dataURL) {
 // ==========================================
 
 let productosDocumento = [];
+let numeroCreditoEnEdicion = null;
+
+function bloqueMetodosPagoHTML() {
+    return `<section style="margin-top:22px;padding:14px 16px;border:1px solid #cbd9e8;border-top:4px solid #173b67;border-radius:10px;background:#f4f8fc;page-break-inside:avoid;">
+        <h3 style="margin:0 0 9px;color:#173b67;font-size:15px;">MÉTODOS DE PAGO</h3>
+        <p style="margin:4px 0;"><strong>SINPE MÓVIL:</strong> 6071 1827</p>
+        <p style="margin:4px 0;"><strong>Transferencia bancaria (IBAN):</strong> CR16016111073169954856</p>
+    </section>`;
+}
+
+function agregarMetodosPagoPDF(pdf, x, y, ancho, compacto = false) {
+    const alto = compacto ? 19 : 25;
+    const azul = [23, 59, 103];
+    pdf.setFillColor(244, 248, 252);
+    pdf.setDrawColor(203, 217, 232);
+    pdf.roundedRect(x, y, ancho, alto, 2, 2, "FD");
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setTextColor(...azul);
+    pdf.setFontSize(compacto ? 6.5 : 8);
+    pdf.text("MÉTODOS DE PAGO", x + 3, y + (compacto ? 4.5 : 6));
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setTextColor(55, 65, 80);
+    pdf.setFontSize(compacto ? 5.5 : 7);
+    const primeraY = y + (compacto ? 9 : 12);
+    const sinpeEtiqueta = "SINPE MÓVIL:";
+    const transferenciaEtiqueta = "Transferencia bancaria (IBAN):";
+    pdf.text(sinpeEtiqueta, x + 3, primeraY);
+    const sinpeValorX = x + 3 + pdf.getTextWidth(sinpeEtiqueta) + 2;
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.text("6071 1827", sinpeValorX, primeraY);
+    pdf.setFont("DejaVuSans", "bold");
+    const segundaY = primeraY + (compacto ? 5 : 7);
+    pdf.text(transferenciaEtiqueta, x + 3, segundaY);
+    const ibanValorX = x + 3 + pdf.getTextWidth(transferenciaEtiqueta) + 2;
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.text("CR16016111073169954856", ibanValorX, segundaY);
+    return y + alto;
+}
+
+function obtenerHistorialCotizacionesComerciales() {
+    return JSON.parse(localStorage.getItem("historialCotizacionesComerciales") || "[]");
+}
+
+function guardarHistorialCotizacionesComerciales(historial) {
+    localStorage.setItem("historialCotizacionesComerciales", JSON.stringify(historial));
+}
+
+function obtenerHistorialCreditosComerciales() {
+    return JSON.parse(localStorage.getItem("historialCreditosComerciales") || "[]");
+}
+
+function guardarHistorialCreditosComerciales(historial) {
+    localStorage.setItem("historialCreditosComerciales", JSON.stringify(historial));
+}
+
+function actualizarResumenPagoDocumento() {
+    const resumen = document.getElementById("resumenPagoDocumento");
+    if (!resumen) return;
+    const historial = obtenerHistorialCreditosComerciales();
+    const credito = numeroCreditoEnEdicion
+        ? historial.find(item => item.numeroDocumento === numeroCreditoEnEdicion)
+        : null;
+    const total = credito
+        ? Number(credito.total) || 0
+        : productosDocumento.reduce((suma, producto) =>
+            suma + Number(producto.precioUnitario || 0) * Number(producto.cantidad || 0), 0);
+    const abonado = Number(credito?.recibido) || 0;
+    const pendiente = Math.max(0, total - abonado);
+    const entradaAbono = document.getElementById("docMontoRecibido");
+    const textoAbono = entradaAbono?.value?.trim() || "0";
+    const abono = Number(textoAbono);
+    const abonoValido = Number.isFinite(abono) && abono >= 0 && abono <= pendiente;
+    const saldoProyectado = abonoValido ? Math.max(0, pendiente - abono) : pendiente;
+    const estado = saldoProyectado <= 0.01
+        ? "CANCELADO"
+        : abonado + (abonoValido ? abono : 0) > 0
+            ? "ABONO"
+            : "PENDIENTE";
+    const aviso = abonoValido
+        ? ""
+        : `<div style="color:#b42318;font-weight:700;">El abono ingresado supera el saldo pendiente.</div>`;
+    resumen.innerHTML = `
+        <strong>Total del crédito:</strong> ${formatoColones(total)}<br>
+        <strong>Abonado anteriormente:</strong> ${formatoColones(abonado)}<br>
+        <strong>Saldo pendiente actual:</strong> ${formatoColones(pendiente)}<br>
+        <strong>Nuevo abono:</strong> ${formatoColones(Number.isFinite(abono) ? abono : 0)}<br>
+        <strong>Saldo después del abono:</strong> ${formatoColones(saldoProyectado)}<br>
+        <strong>Estado proyectado:</strong> ${estado}${aviso}`;
+    if (entradaAbono) entradaAbono.max = String(pendiente);
+}
+
+document.getElementById("docMontoRecibido")
+    ?.addEventListener("input", actualizarResumenPagoDocumento);
 
 // ==========================================
 // DOCUMENTOS: AGREGAR Y MOSTRAR PRODUCTOS
@@ -109,6 +202,7 @@ function mostrarProductosDocumento() {
     if (productosDocumento.length === 0) {
         lista.innerHTML = "<p>No hay productos agregados todavía.</p>";
         total.textContent = formatoColones(0);
+        actualizarResumenPagoDocumento();
         return;
     }
 
@@ -196,6 +290,7 @@ function mostrarProductosDocumento() {
     );
 
     total.textContent = formatoColones(suma);
+    actualizarResumenPagoDocumento();
 
     // ACTIVAR BOTONES DE CANTIDAD Y ELIMINACIÓN
 
@@ -371,6 +466,8 @@ function guardarConfiguracion() {
 // ==========================================
 
 let historial = [];
+let productoEnEdicionHistorialId = null;
+const productosCalculadosPendientes = { USD: null, CRC: null, USA: null };
 
 try {
     historial = JSON.parse(
@@ -827,6 +924,13 @@ async function mostrarHistorial() {
 
                     </div>
 
+                    <div class="acciones-historial-producto" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+                        <button type="button" class="btn-calcular" data-accion-historial="editar" data-producto-id="${escaparHTML(producto.id)}">EDITAR PRODUCTO</button>
+                        <button type="button" class="btn-calcular" data-accion-historial="descargar" data-producto-id="${escaparHTML(producto.id)}">DESCARGAR FICHA PDF</button>
+                        <button type="button" class="btn-calcular" data-accion-historial="compartir" data-producto-id="${escaparHTML(producto.id)}">COMPARTIR POR WHATSAPP</button>
+                        <button type="button" class="btn-calcular" data-accion-historial="publicidad" data-producto-id="${escaparHTML(producto.id)}">GENERAR PUBLICIDAD</button>
+                    </div>
+
                     <button
                         type="button"
                         class="btn-eliminar"
@@ -851,6 +955,26 @@ async function mostrarHistorial() {
 
     });
 
+    lista.querySelectorAll("[data-accion-historial]").forEach(boton => {
+        boton.addEventListener("click", () => {
+            const id = boton.dataset.productoId;
+            const accion = boton.dataset.accionHistorial;
+            if (accion === "editar") cargarProductoHistorial(id);
+            if (accion === "descargar") descargarFichaProductoHistorial(id);
+            if (accion === "compartir") compartirProductoHistorial(id);
+            if (accion === "publicidad") generarPublicidadProductoHistorial(id);
+        });
+    });
+
+}
+
+function botonesVerHistorial() {
+    ["btnVerHistorialUSD", "btnVerHistorialCRC", "btnVerHistorialUSA"].forEach(id => {
+        document.getElementById(id)?.addEventListener("click", () => {
+            cambiarSeccion("historial");
+            mostrarHistorial();
+        });
+    });
 }
 
 
@@ -879,6 +1003,186 @@ function limpiarHistorial() {
     guardarHistorial();
     mostrarHistorial();
 
+}
+
+async function guardarProductoCalculado(modalidad) {
+    const producto = productosCalculadosPendientes[modalidad];
+    if (!producto) {
+        alert("Primero calculá el precio del producto.");
+        return;
+    }
+
+    const indiceExistente = historial.findIndex(item => item.id === producto.id);
+    if (indiceExistente >= 0) historial[indiceExistente] = producto;
+    else historial.unshift(producto);
+
+    guardarHistorial();
+    try {
+        if (imagenesProducto[modalidad]) await guardarImagenHistorial(producto.id, imagenesProducto[modalidad]);
+        else if (productoEnEdicionHistorialId) await eliminarImagenHistorial(producto.id);
+    } catch (error) {
+        console.error("No se pudo guardar la imagen del producto:", error);
+    }
+
+    const eraEdicion = indiceExistente >= 0;
+    productoEnEdicionHistorialId = null;
+    productosCalculadosPendientes[modalidad] = null;
+    const boton = document.getElementById(`btnGuardarProducto${modalidad}`);
+    if (boton) {
+        boton.textContent = "PRODUCTO GUARDADO";
+        boton.disabled = true;
+    }
+    await mostrarHistorial();
+    alert(eraEdicion ? "El producto guardado se actualizó correctamente." : "El producto se guardó en el historial.");
+}
+
+function compartirProductoHistorial(id) {
+    const producto = historial.find(item => item.id === id);
+    if (!producto) return alert("No se encontró el producto del historial.");
+    const descuento = Number(producto.porcentajeDescuento) || 0;
+    const precioNormal = Number(producto.precioFinal) || 0;
+    const precioFinal = Number(producto.precioACobrar ?? (descuento > 0 ? producto.precioConDescuento : precioNormal)) || precioNormal;
+    compartirWhatsApp(
+        producto.nombre,
+        precioFinal,
+        precioNormal,
+        descuento,
+        Number(producto.montoDescuento) || 0
+    );
+}
+
+async function descargarFichaProductoHistorial(id) {
+    const producto = historial.find(item => item.id === id);
+    if (!producto) return alert("No se encontró el producto del historial.");
+    if (!window.jspdf?.jsPDF) return alert("No se encuentra cargada la librería PDF.");
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    registrarFuentePDF(pdf);
+    const margen = 18;
+    const ancho = pdf.internal.pageSize.getWidth();
+    const moneda = valor => "₡" + Number(valor || 0).toLocaleString("es-CR");
+    pdf.setFillColor(23, 59, 103);
+    pdf.rect(0, 0, ancho, 32, "F");
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setFontSize(18);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text("SOLUCIONES SEGURA", margen, 15);
+    pdf.setFontSize(11);
+    pdf.text("FICHA DE PRODUCTO", margen, 24);
+
+    let y = 43;
+    pdf.setTextColor(23, 59, 103);
+    pdf.setFontSize(15);
+    pdf.text(String(producto.nombre || "Producto"), margen, y);
+    y += 8;
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(10);
+    pdf.setTextColor(55, 65, 80);
+    pdf.text("Modalidad: " + (producto.modalidad || "USD"), margen, y);
+    pdf.text("Fecha: " + String(producto.fecha || ""), margen, y + 6);
+
+    try {
+        const imagen = await obtenerImagenHistorial(producto.id);
+        if (imagen) {
+            const formato = imagen.startsWith("data:image/png") ? "PNG" : "JPEG";
+            pdf.addImage(imagen, formato, ancho - margen - 48, 40, 48, 42, undefined, "FAST");
+        }
+    } catch (error) {
+        console.warn("No se pudo incorporar la imagen a la ficha:", error);
+    }
+
+    const filas = [
+        ["Precio normal", moneda(producto.precioFinal)],
+        ["Descuento", `${Number(producto.porcentajeDescuento) || 0}% · ${moneda(producto.montoDescuento)}`],
+        ["Precio final", moneda(producto.precioACobrar ?? (producto.porcentajeDescuento > 0 ? producto.precioConDescuento : producto.precioFinal))],
+        ["Costo total", moneda(producto.costoTotal)],
+        ["Ganancia", moneda(producto.utilidad)]
+    ];
+    if (producto.modalidad === "USD") {
+        filas.push(["Precio proveedor", "$" + Number(producto.dolares || 0).toFixed(2)]);
+        filas.push(["Tipo de cambio", moneda(producto.cambio)]);
+    } else if (producto.modalidad === "CRC") {
+        filas.push(["Precio proveedor", moneda(producto.precioProveedorCRC)]);
+    } else if (producto.modalidad === "USA") {
+        filas.push(["Precio de compra", "$" + Number(producto.precioCompraUSD || 0).toFixed(2)]);
+        filas.push(["Peso", Number(producto.peso || 0) + " lb"]);
+        filas.push(["Tipo de cambio", moneda(producto.cambio)]);
+    }
+
+    pdf.autoTable({
+        startY: 88,
+        margin: { left: margen, right: margen },
+        body: filas,
+        theme: "grid",
+        styles: { font: "DejaVuSans", fontSize: 10, cellPadding: 4, textColor: [55, 65, 80] },
+        columnStyles: { 0: { cellWidth: 65, fontStyle: "bold", fillColor: [235, 241, 248] }, 1: { cellWidth: "auto" } }
+    });
+    pdf.setFontSize(8);
+    pdf.setTextColor(100, 110, 125);
+    pdf.text("Soluciones Segura · Mantenimiento confiable y tecnología al mejor precio", ancho / 2, 285, { align: "center" });
+    const nombreSeguro = String(producto.nombre || "producto").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_");
+    pdf.save(`Soluciones-Segura-Ficha-${nombreSeguro}.pdf`);
+}
+
+async function cargarProductoHistorial(id) {
+    const producto = historial.find(item => item.id === id);
+    if (!producto) return alert("No se encontró el producto del historial.");
+    const modalidad = producto.modalidad || "USD";
+    const mapaModalidad = { USD: "dolares", CRC: "colones", USA: "usa" };
+    cambiarSeccion("calculadora");
+    cambiarModalidad(mapaModalidad[modalidad], false);
+    productoEnEdicionHistorialId = producto.id;
+    productosCalculadosPendientes[modalidad] = null;
+
+    const poner = (idCampo, valor) => {
+        const campo = document.getElementById(idCampo);
+        if (campo && valor !== undefined && valor !== null) campo.value = valor;
+    };
+    if (modalidad === "USD") {
+        poner("nombreProducto", producto.nombre); poner("precioUSD", producto.dolares);
+        poner("tipoCambio", producto.cambio); poner("configImpuesto", producto.porcentajeImpuesto ?? 13);
+        poner("envio", producto.envio); poner("ganancia", producto.porcentaje); poner("descuento", producto.porcentajeDescuento);
+    } else if (modalidad === "CRC") {
+        poner("nombreProductoCRC", producto.nombre); poner("precioCRC", producto.precioProveedorCRC);
+        poner("envioCRC", producto.envio); poner("gananciaCRC", producto.porcentaje); poner("descuentoCRC", producto.porcentajeDescuento);
+    } else {
+        poner("nombreProductoUSA", producto.nombre); poner("precioUSA", producto.precioCompraUSD);
+        poner("pesoUSA", producto.peso); poner("tarifaLibraUSA", producto.tarifaLibraUSD);
+        poner("cambioUSA", producto.cambio); poner("envioLocalUSA", producto.envio);
+        poner("gananciaUSA", producto.porcentaje); poner("descuentoUSA", producto.porcentajeDescuento);
+    }
+
+    try {
+        const imagen = await obtenerImagenHistorial(producto.id);
+        imagenesProducto[modalidad] = imagen || null;
+        const vista = document.getElementById(`vistaImagen${modalidad}`);
+        const contenido = document.getElementById(`contenidoImagen${modalidad}`);
+        if (vista && contenido) {
+            vista.src = imagen || "";
+            vista.style.display = imagen ? "block" : "none";
+            contenido.style.display = imagen ? "none" : "block";
+        }
+    } catch (error) {
+        console.warn("No se pudo recuperar la imagen del producto:", error);
+    }
+
+    if (modalidad === "USD") calcularPrecio();
+    else if (modalidad === "CRC") calcularPrecioCRC();
+    else calcularPrecioUSA();
+    const botonGuardar = document.getElementById(`btnGuardarProducto${modalidad}`);
+    if (botonGuardar) {
+        botonGuardar.textContent = "ACTUALIZAR PRODUCTO GUARDADO";
+        botonGuardar.disabled = false;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function generarPublicidadProductoHistorial(id) {
+    const producto = historial.find(item => item.id === id);
+    if (!producto) return alert("No se encontró el producto del historial.");
+    await cargarProductoHistorial(id);
+    document.getElementById(`btnGenerarPublicidad${producto.modalidad || "USD"}`)?.click();
 }
 
 
@@ -991,10 +1295,8 @@ const montoDescuento = precioFinal * (porcentajeDescuento / 100);
 const precioConDescuento = precioFinal - montoDescuento;
 
 
-    // 7. GUARDAR HISTORIAL
-
     const producto = {
-        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        id: productoEnEdicionHistorialId || Date.now().toString() + Math.random().toString(16).slice(2),
         modalidad: "USD",
         nombre: nombre,
         dolares: dolares,
@@ -1016,14 +1318,7 @@ const precioConDescuento = precioFinal - montoDescuento;
         fecha: new Date().toLocaleString("es-CR")
 
     };
-
-    historial.unshift(producto);
-guardarHistorial();
-
-guardarImagenHistorial(producto.id, imagenesProducto.USD)
-    .catch(error => console.error("Error al guardar la imagen USD:", error));
-
-mostrarHistorial();
+    productosCalculadosPendientes.USD = producto;
 
 
     // 8. MOSTRAR RESULTADO
@@ -1127,6 +1422,10 @@ mostrarHistorial();
 
 </div>
 
+<button type="button" id="btnGuardarProductoUSD" class="btn-calcular">
+    ${productoEnEdicionHistorialId ? "ACTUALIZAR PRODUCTO GUARDADO" : "GUARDAR PRODUCTO EN EL HISTORIAL"}
+</button>
+
 <button
     type="button"
     id="btnAgregarDocumentoUSD"
@@ -1183,6 +1482,9 @@ mostrarHistorial();
         </button>
 
     `;
+
+    document.getElementById("btnGuardarProductoUSD")
+        .addEventListener("click", () => guardarProductoCalculado("USD"));
 
     // Mostrar botón para generar publicidad
     document.getElementById("btnGenerarPublicidadUSD").style.display = "block";
@@ -1331,9 +1633,8 @@ datosPublicidadCRC = {
     imagen: imagenesProducto.CRC
 };
 
-// GUARDAR PRODUCTO EN EL HISTORIAL CRC
 const productoHistorialCRC = {
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    id: productoEnEdicionHistorialId || Date.now().toString() + Math.random().toString(16).slice(2),
     modalidad: "CRC",
     nombre: nombre,
     precioProveedorCRC: precio,
@@ -1349,13 +1650,7 @@ const productoHistorialCRC = {
     precioACobrar: precioACobrar,
     fecha: new Date().toISOString()
 };
-
-historial.unshift(productoHistorialCRC);
-guardarHistorial();
-mostrarHistorial();
-
-guardarImagenHistorial(productoHistorialCRC.id, imagenesProducto.CRC)
-    .catch(error => console.error("Error al guardar la imagen CRC:", error));
+productosCalculadosPendientes.CRC = productoHistorialCRC;
 
  // MOSTRAR BOTÓN GENERAR PUBLICIDAD CRC
 document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
@@ -1433,6 +1728,10 @@ document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
 
         </div>
 
+<button type="button" id="btnGuardarProductoCRC" class="btn-calcular">
+    ${productoEnEdicionHistorialId ? "ACTUALIZAR PRODUCTO GUARDADO" : "GUARDAR PRODUCTO EN EL HISTORIAL"}
+</button>
+
 <button
     type="button"
     id="btnAgregarDocumentoCRC"
@@ -1487,6 +1786,9 @@ document.getElementById("btnGenerarPublicidadCRC").style.display = "block";
             COMPARTIR POR WHATSAPP
         </button>
     `;
+
+document.getElementById("btnGuardarProductoCRC")
+    .addEventListener("click", () => guardarProductoCalculado("CRC"));
 
 document.getElementById("btnAgregarDocumentoCRC")
     .addEventListener("click", () => {
@@ -1631,9 +1933,8 @@ function calcularPrecioUSA() {
         ? precioConDescuento
         : precioFinal;
 
-// GUARDAR PRODUCTO EN EL HISTORIAL USA
 const productoHistorialUSA = {
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    id: productoEnEdicionHistorialId || Date.now().toString() + Math.random().toString(16).slice(2),
     modalidad: "USA",
     nombre: nombre,
     precioCompraUSD: precio,
@@ -1655,13 +1956,7 @@ const productoHistorialUSA = {
     precioACobrar: precioACobrar,
     fecha: new Date().toLocaleString("es-CR")
 };
-
-historial.unshift(productoHistorialUSA);
-guardarHistorial();
-mostrarHistorial();
-
-guardarImagenHistorial(productoHistorialUSA.id, imagenesProducto.USA)
-    .catch(error => console.error("Error al guardar la imagen USA:", error));
+productosCalculadosPendientes.USA = productoHistorialUSA;
 
 // GUARDAR DATOS PARA GENERAR PUBLICIDAD USA
 datosPublicidadUSA = {
@@ -1778,6 +2073,10 @@ datosPublicidadUSA = {
        
         </div>
 
+<button type="button" id="btnGuardarProductoUSA" class="btn-calcular">
+    ${productoEnEdicionHistorialId ? "ACTUALIZAR PRODUCTO GUARDADO" : "GUARDAR PRODUCTO EN EL HISTORIAL"}
+</button>
+
 <button
     type="button"
     id="btnAgregarDocumentoUSA"
@@ -1833,6 +2132,9 @@ datosPublicidadUSA = {
         </button>
 
     `;
+
+document.getElementById("btnGuardarProductoUSA")
+    .addEventListener("click", () => guardarProductoCalculado("USA"));
 
 
     // MOSTRAR BOTÓN GENERAR PUBLICIDAD USA
@@ -2067,6 +2369,8 @@ botonesNav.forEach(boton => {
 
 });
 
+botonesVerHistorial();
+
 // ==========================================
 // 10. SELECCIÓN DE MODALIDADES
 // ==========================================
@@ -2083,6 +2387,12 @@ const formulariosModalidad = {
 function limpiarFormularioModalidad(nombre) {
     const formulario = formulariosModalidad[nombre];
     if (!formulario) return;
+
+    const modalidadProducto = { dolares: "USD", colones: "CRC", usa: "USA" }[nombre];
+    if (modalidadProducto) {
+        productoEnEdicionHistorialId = null;
+        productosCalculadosPendientes[modalidadProducto] = null;
+    }
 
     formulario.querySelectorAll("input, textarea, select").forEach(campo => {
         if (campo instanceof HTMLInputElement && campo.type === "file") {
@@ -2845,6 +3155,8 @@ function generarCotizacion() {
             <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
             <p><strong>Observaciones:</strong> ${escaparHTML(observaciones)}</p>
 
+            ${bloqueMetodosPagoHTML()}
+
             <hr>
 
             <p style="text-align:center;font-size:12px;">
@@ -2856,6 +3168,20 @@ function generarCotizacion() {
     `;
 
     localStorage.setItem("consecutivoCotizacion", consecutivo);
+
+    const historialCotizaciones = obtenerHistorialCotizacionesComerciales();
+    historialCotizaciones.push({
+        numeroDocumento,
+        fechaRegistro: new Date().toISOString(),
+        cliente: nombreCliente,
+        telefono: telefonoCliente,
+        garantia,
+        vigencia,
+        observaciones,
+        total,
+        productos: productosDocumento.map(producto => ({ ...producto, imagen: null }))
+    });
+    guardarHistorialCotizacionesComerciales(historialCotizaciones);
 
     document.getElementById("modalDocumento").style.display = "block";
 }
@@ -2886,7 +3212,7 @@ document.getElementById("btnImprimirDocumento")
 
         const texto = contenido.innerText;
 
-        const coincidencia = texto.match(/(COT|VEN|SER|REC)-\d+/);
+        const coincidencia = texto.match(/(COT|VEN|CRE|SER|REC)-\d+/);
 
         if (!coincidencia) {
             alert("No se encontró el número del documento.");
@@ -2961,19 +3287,9 @@ function generarComprobanteVenta() {
     const telefonoCliente = document.getElementById("docTelefonoCliente").value.trim();
     const garantia = document.getElementById("docGarantia").value.trim();
     const observaciones = document.getElementById("docObservaciones").value.trim();
-    const recibido = Number(document.getElementById("docMontoRecibido").value);
 
     if (!nombreCliente) {
         alert("Ingresá el nombre del cliente.");
-        return;
-    }
-
-    if (
-        document.getElementById("docMontoRecibido").value.trim() === "" ||
-        !Number.isFinite(recibido) ||
-        recibido < 0
-    ) {
-        alert("Ingresá un monto recibido válido.");
         return;
     }
 
@@ -2983,20 +3299,9 @@ function generarComprobanteVenta() {
         0
     );
 
-    if (recibido > total) {
-        alert("El monto recibido no puede superar el total del documento.");
-        return;
-    }
-
-    const saldo = total - recibido;
-
-let estadoPago = "PENDIENTE";
-
-if (recibido >= total - 0.01) {
-    estadoPago = "CANCELADO";
-} else if (recibido > 0) {
-    estadoPago = "ABONO";
-}
+    const recibido = total;
+    const saldo = 0;
+    const estadoPago = "CANCELADO";
 
     // CONSECUTIVO INDEPENDIENTE DE VENTAS
 
@@ -3042,7 +3347,7 @@ if (recibido >= total - 0.01) {
 
             <hr>
 
-            <h2 style="text-align:center;">COMPROBANTE DE VENTA</h2>
+            <h2 style="text-align:center;">COMPROBANTE DE VENTA DE CONTADO</h2>
 
             <p><strong>Número:</strong> ${numeroDocumento}</p>
             <p><strong>Fecha:</strong> ${fechaTexto}</p>
@@ -3086,6 +3391,8 @@ if (recibido >= total - 0.01) {
                 ESTADO: ${estadoPago}
             </h3>
 
+            ${bloqueMetodosPagoHTML()}
+
             <hr>
 
             <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
@@ -3110,25 +3417,194 @@ if (recibido >= total - 0.01) {
 // ACTIVAR BOTÓN DE COMPROBANTE DE VENTA
 
 document.getElementById("btnGenerarVenta")
-    .addEventListener("click", () => {
+    .addEventListener("click", () => generarComprobanteVenta());
 
-        const datosPago = document.getElementById("datosPagoDocumento");
-        const boton = document.getElementById("btnGenerarVenta");
+function generarComprobanteCredito() {
+    if (!productosDocumento.length) {
+        alert("Agregá al menos un producto para generar el comprobante de crédito.");
+        return;
+    }
+    const cliente = document.getElementById("docNombreCliente").value.trim();
+    const telefono = document.getElementById("docTelefonoCliente").value.trim();
+    const garantia = document.getElementById("docGarantia").value;
+    const observaciones = document.getElementById("docObservaciones").value.trim();
+    const campoAbono = document.getElementById("docMontoRecibido");
+    const abono = campoAbono.value.trim() === "" ? 0 : Number(campoAbono.value);
+    if (!cliente) {
+        alert("Ingresá el nombre del cliente.");
+        return;
+    }
+    if (!Number.isFinite(abono) || abono < 0) {
+        alert("Ingresá un monto de abono válido.");
+        return;
+    }
 
-        if (datosPago.style.display === "none") {
+    const total = productosDocumento.reduce((suma, producto) =>
+        suma + Number(producto.precioUnitario) * Number(producto.cantidad), 0);
+    const historial = obtenerHistorialCreditosComerciales();
+    const anterior = numeroCreditoEnEdicion
+        ? historial.find(item => item.numeroDocumento === numeroCreditoEnEdicion)
+        : null;
+    if (numeroCreditoEnEdicion && !anterior) {
+        alert("No se encontró el crédito seleccionado. Abrilo nuevamente desde el historial.");
+        numeroCreditoEnEdicion = null;
+        return;
+    }
+    const recibidoAnterior = Number(anterior?.recibido) || 0;
+    const saldoAnterior = Math.max(0, (Number(anterior?.total) || total) - recibidoAnterior);
+    const detalleActual = productosDocumento.map(producto => [
+        producto.nombre,
+        Number(producto.precioUnitario),
+        Number(producto.cantidad)
+    ]);
+    const detalleAnterior = (anterior?.productos || []).map(producto => [
+        producto.nombre,
+        Number(producto.precioUnitario),
+        Number(producto.cantidad)
+    ]);
+    if (anterior && (
+        Math.abs(total - Number(anterior.total)) > 0.01 ||
+        JSON.stringify(detalleActual) !== JSON.stringify(detalleAnterior)
+    )) {
+        alert("El total no puede cambiar al registrar un abono. Recuperá el crédito con sus productos originales.");
+        return;
+    }
+    if (abono > saldoAnterior) {
+        alert(`El abono supera el saldo pendiente de ${formatoColones(saldoAnterior)}.`);
+        return;
+    }
 
-            datosPago.style.display = "block";
+    let numeroDocumento = anterior?.numeroDocumento;
+    let consecutivo = Number(localStorage.getItem("consecutivoCreditoComercial")) || 0;
+    if (!anterior) {
+        consecutivo++;
+        numeroDocumento = "CRE-" + String(consecutivo).padStart(4, "0");
+    }
+    const recibido = recibidoAnterior + abono;
+    const saldo = Math.max(0, total - recibido);
+    const estado = saldo <= 0.01 ? "CANCELADO" : recibido > 0 ? "ABONO" : "PENDIENTE";
+    const pagos = Array.isArray(anterior?.pagos) ? [...anterior.pagos] : [];
+    if (abono > 0) pagos.push({ fecha: new Date().toISOString(), monto: abono });
 
-            boton.textContent = "CONFIRMAR Y GENERAR COMPROBANTE";
+    const registro = {
+        numeroDocumento,
+        fechaRegistro: anterior?.fechaRegistro || new Date().toISOString(),
+        fechaActualizacion: new Date().toISOString(),
+        cliente,
+        telefono,
+        garantia,
+        observaciones,
+        productos: productosDocumento.map(producto => ({ ...producto, imagen: null })),
+        total,
+        recibido,
+        saldo,
+        estado,
+        pagos
+    };
+    const indice = historial.findIndex(item => item.numeroDocumento === numeroDocumento);
+    if (indice >= 0) historial[indice] = registro;
+    else historial.push(registro);
+    guardarHistorialCreditosComerciales(historial);
+    if (!anterior) localStorage.setItem("consecutivoCreditoComercial", consecutivo);
+    numeroCreditoEnEdicion = numeroDocumento;
 
-            alert("Ingresá el monto recibido y presioná nuevamente el botón para generar el comprobante.");
+    const filas = registro.productos.map((producto, indiceProducto) => `
+        <tr><td>${indiceProducto + 1}</td><td>${escaparHTML(producto.nombre)}</td>
+        <td>${producto.cantidad}</td><td>${formatoColones(producto.precioUnitario)}</td>
+        <td>${formatoColones(producto.precioUnitario * producto.cantidad)}</td></tr>`).join("");
+    const movimientos = pagos.length
+        ? pagos.map((pago, i) => `<p><strong>Abono ${i + 1}:</strong> ${formatoColones(pago.monto)} — ${new Date(pago.fecha).toLocaleDateString("es-CR")}</p>`).join("")
+        : "<p>No se han registrado abonos.</p>";
+    document.getElementById("contenidoDocumento").innerHTML = `
+        <div style="font-family:Arial,sans-serif;color:#222;">
+            <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2>
+            <p>Mantenimiento confiable y tecnología al mejor precio</p><hr>
+            <h2 style="text-align:center;color:#173b67;">COMPROBANTE DE CRÉDITO</h2>
+            <p><strong>Número:</strong> ${numeroDocumento}</p>
+            <p><strong>Fecha:</strong> ${new Date().toLocaleDateString("es-CR")}</p><hr>
+            <h3>Datos del cliente</h3><p><strong>Nombre:</strong> ${escaparHTML(cliente)}</p>
+            <p><strong>Teléfono:</strong> ${escaparHTML(telefono || "No indicado")}</p>
+            <h3>Detalle de productos</h3><table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th>#</th><th>Producto</th><th>Cant.</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+            <tbody>${filas}</tbody></table>
+            <h2 style="text-align:right;color:#173b67;">TOTAL: ${formatoColones(total)}</h2>
+            <hr><h3>Información del pago</h3>
+            <p><strong>Total abonado:</strong> ${formatoColones(recibido)}</p>
+            <p><strong>Saldo pendiente:</strong> ${formatoColones(saldo)}</p>
+            <h3 style="color:#173b67;">ESTADO: ${estado}</h3>
+            <h3>Historial de abonos</h3>${movimientos}
+            <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
+            <p><strong>Observaciones:</strong> ${escaparHTML(observaciones || "Sin observaciones")}</p>
+            ${bloqueMetodosPagoHTML()}
+            <hr><p style="text-align:center;font-size:12px;">Comprobante comercial interno; no constituye una factura electrónica tributaria.</p>
+        </div>`;
+    campoAbono.value = "0";
+    actualizarResumenPagoDocumento();
+    document.getElementById("modalDocumento").style.display = "block";
+}
 
-            return;
-        }
+document.getElementById("btnGenerarCredito")
+    .addEventListener("click", generarComprobanteCredito);
 
-        generarComprobanteVenta();
-
+function mostrarHistorialDocumentosComerciales() {
+    const cotizaciones = [...obtenerHistorialCotizacionesComerciales()].reverse();
+    const creditos = [...obtenerHistorialCreditosComerciales()].reverse();
+    const tarjeta = (registro, esCredito) => `
+        <article style="border:1px solid #d5e0eb;border-radius:10px;padding:12px;margin:10px 0;">
+            <strong>${escaparHTML(registro.numeroDocumento)}</strong> · ${escaparHTML(registro.cliente || "Sin cliente")}
+            <p>Total: ${formatoColones(registro.total || 0)}${esCredito ? ` · Abonado: ${formatoColones(registro.recibido || 0)} · Saldo: ${formatoColones(registro.saldo || 0)} · ${escaparHTML(registro.estado || "PENDIENTE")}` : ""}</p>
+            <button type="button" class="btn-calcular" data-cargar-doc-comercial="${escaparHTML(registro.numeroDocumento)}" data-tipo-doc-comercial="${esCredito ? "credito" : "cotizacion"}">
+                ${esCredito ? "RECUPERAR / REGISTRAR ABONO" : "CARGAR PARA EDITAR"}
+            </button>
+        </article>`;
+    document.getElementById("contenidoDocumento").innerHTML = `
+        <div style="padding:15px;">
+            <h2>HISTORIAL DE COTIZACIONES Y CRÉDITOS</h2>
+            <h3>Cotizaciones (${cotizaciones.length})</h3>
+            ${cotizaciones.length ? cotizaciones.map(registro => tarjeta(registro, false)).join("") : "<p>No hay cotizaciones guardadas.</p>"}
+            <hr><h3>Créditos (${creditos.length})</h3>
+            ${creditos.length ? creditos.map(registro => tarjeta(registro, true)).join("") : "<p>No hay créditos guardados.</p>"}
+        </div>`;
+    document.getElementById("modalDocumento").style.display = "block";
+    document.querySelectorAll("[data-cargar-doc-comercial]").forEach(boton => {
+        boton.addEventListener("click", () => {
+            cargarDocumentoComercialDesdeHistorial(boton.dataset.tipoDocComercial, boton.dataset.cargarDocComercial);
+        });
     });
+}
+
+function cargarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
+    const registro = tipo === "credito"
+        ? obtenerHistorialCreditosComerciales().find(item => item.numeroDocumento === numeroDocumento)
+        : obtenerHistorialCotizacionesComerciales().find(item => item.numeroDocumento === numeroDocumento);
+    if (!registro) {
+        alert("No se encontró el documento seleccionado.");
+        return;
+    }
+    productosDocumento = (registro.productos || []).map(producto => ({
+        ...producto,
+        id: producto.id || Date.now().toString() + Math.random().toString(16).slice(2),
+        imagen: null
+    }));
+    document.getElementById("docNombreCliente").value = registro.cliente || "";
+    document.getElementById("docTelefonoCliente").value = registro.telefono || "";
+    document.getElementById("docGarantia").value = registro.garantia || "1 mes";
+    document.getElementById("docObservaciones").value = registro.observaciones || "";
+    if (registro.vigencia) document.getElementById("docVigencia").value = registro.vigencia;
+    numeroCreditoEnEdicion = tipo === "credito" ? registro.numeroDocumento : null;
+    document.getElementById("docMontoRecibido").value = "0";
+    mostrarProductosDocumento();
+    document.getElementById("modalDocumento").style.display = "none";
+    document.getElementById("seccion-documentos").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (tipo === "credito") {
+        alert(`Crédito ${numeroDocumento} cargado. Escribí el nuevo abono y confirmá para actualizar el historial y generar el comprobante.`);
+    } else {
+        alert(`Cotización ${numeroDocumento} cargada. Podés modificarla y generar una nueva cotización o venta.`);
+    }
+}
+
+document.getElementById("btnHistorialDocumentosComerciales")
+    .addEventListener("click", mostrarHistorialDocumentosComerciales);
 
 
 // ==========================================
@@ -3165,7 +3641,7 @@ async function compartirDocumentoWhatsApp() {
 
     const textoDocumento = contenido.innerText;
 
-    const coincidencia = textoDocumento.match(/(COT|VEN)-\d+/);
+    const coincidencia = textoDocumento.match(/(COT|VEN|CRE)-\d+/);
 
     if (!coincidencia) {
         alert("No se pudo identificar el número del documento.");
@@ -3175,28 +3651,31 @@ async function compartirDocumentoWhatsApp() {
     const numeroDocumento = coincidencia[0];
 
     const esCotizacion = numeroDocumento.startsWith("COT");
-
-    const tituloDocumento = esCotizacion
-        ? "COTIZACIÓN"
-        : "COMPROBANTE DE VENTA";
+    const esCredito = numeroDocumento.startsWith("CRE");
+    const creditoGuardado = esCredito
+        ? obtenerHistorialCreditosComerciales().find(item => item.numeroDocumento === numeroDocumento)
+        : null;
+    if (esCredito && !creditoGuardado) {
+        alert("No se encontró el crédito guardado para generar el PDF.");
+        return;
+    }
+    const productosPDF = creditoGuardado?.productos || productosDocumento;
+    const nombreClientePDF = creditoGuardado?.cliente || document.getElementById("docNombreCliente").value.trim();
+    const telefonoPDF = creditoGuardado?.telefono || document.getElementById("docTelefonoCliente").value.trim();
+    const garantiaPDF = creditoGuardado?.garantia || document.getElementById("docGarantia").value.trim();
+    const observacionesPDF = creditoGuardado?.observaciones || document.getElementById("docObservaciones").value.trim();
+    const tituloDocumento = esCredito
+        ? "COMPROBANTE DE CRÉDITO"
+        : esCotizacion
+            ? "COTIZACIÓN"
+            : "COMPROBANTE DE VENTA DE CONTADO";
 
     // DATOS DEL CLIENTE
 
-    const nombreCliente = document
-        .getElementById("docNombreCliente")
-        .value.trim();
-
-    const telefonoCliente = document
-        .getElementById("docTelefonoCliente")
-        .value.trim();
-
-    const garantia = document
-        .getElementById("docGarantia")
-        .value.trim();
-
-    const observaciones = document
-        .getElementById("docObservaciones")
-        .value.trim();
+    const nombreCliente = nombreClientePDF;
+    const telefonoCliente = telefonoPDF;
+    const garantia = garantiaPDF;
+    const observaciones = observacionesPDF;
 
     if (!nombreCliente) {
         alert("No se encontró el nombre del cliente.");
@@ -3229,7 +3708,7 @@ async function compartirDocumentoWhatsApp() {
 
     // CALCULAR TOTAL
 
-    const total = productosDocumento.reduce(
+    const total = creditoGuardado?.total ?? productosPDF.reduce(
         (suma, producto) =>
             suma + producto.precioUnitario * producto.cantidad,
         0
@@ -3241,11 +3720,13 @@ async function compartirDocumentoWhatsApp() {
     let saldo = 0;
     let estadoPago = "";
 
-    if (!esCotizacion) {
+    if (esCredito) {
+        recibido = Number(creditoGuardado.recibido) || 0;
+        saldo = Number(creditoGuardado.saldo) || 0;
+        estadoPago = creditoGuardado.estado || "PENDIENTE";
+    } else if (!esCotizacion) {
 
-        recibido = Number(
-            document.getElementById("docMontoRecibido").value
-        );
+        recibido = total;
 
         if (!Number.isFinite(recibido) || recibido < 0 || recibido > total) {
             alert("El monto recibido no es válido.");
@@ -3352,7 +3833,7 @@ async function compartirDocumentoWhatsApp() {
 
         // TABLA DE PRODUCTOS
 
-        const filas = productosDocumento.map((producto, indice) => {
+        const filas = productosPDF.map((producto, indice) => {
 
             let detalle = producto.nombre;
 
@@ -3466,6 +3947,26 @@ pdf.autoTable({
 
             pdf.text("ESTADO: " + estadoPago, margen, y);
             y += 10;
+
+            if (esCredito) {
+                const pagos = Array.isArray(creditoGuardado.pagos) ? creditoGuardado.pagos : [];
+                pdf.setFont("DejaVuSans", "bold");
+                pdf.setTextColor(40, 40, 40);
+                pdf.text("Historial de abonos", margen, y);
+                y += 5;
+                pdf.autoTable({
+                    startY: y,
+                    margin: { left: margen, right: margen },
+                    head: [["Movimiento", "Fecha", "Monto"]],
+                    body: pagos.length
+                        ? pagos.map((pago, indice) => ["Abono " + (indice + 1), new Date(pago.fecha).toLocaleDateString("es-CR"), moneda(pago.monto)])
+                        : [["Sin abonos registrados", "-", moneda(0)]],
+                    theme: "grid",
+                    styles: { font: "DejaVuSans", fontSize: 8, cellPadding: 2 },
+                    headStyles: { fillColor: [23, 59, 103], textColor: [255, 255, 255] }
+                });
+                y = pdf.lastAutoTable.finalY + 6;
+            }
         }
 
         // GARANTÍA Y OBSERVACIONES
@@ -3497,12 +3998,14 @@ pdf.autoTable({
 
         y += observacionesLineas.length * 5 + 10;
 
-        // AVISO COMERCIAL
+        // MÉTODOS DE PAGO Y AVISO COMERCIAL
 
-        if (y > 275) {
+        if (y + 45 > 278) {
             pdf.addPage();
             y = 20;
         }
+
+        y = agregarMetodosPagoPDF(pdf, margen, y, ancho - margen * 2) + 7;
 
         pdf.setDrawColor(180, 180, 180);
         pdf.line(margen, y, ancho - margen, y);
@@ -3905,6 +4408,8 @@ function generarComprobanteServicio(soloGuardar = false) {
             }
 
             <p><strong>Garantía:</strong><br>${valor("garantiaServicioDocumento")}</p>
+
+            ${bloqueMetodosPagoHTML()}
         
                         <hr>
 
@@ -4472,6 +4977,13 @@ y = pdf.lastAutoTable.finalY + 10;
             align: "center"
         });
 
+        y += 15;
+        if (y + 25 > 278) {
+            pdf.addPage();
+            y = 20;
+        }
+        agregarMetodosPagoPDF(pdf, margen, y, anchoUtil);
+
         // PIE DE PÁGINA
 
         pdf.setFontSize(7);
@@ -4638,6 +5150,9 @@ document.getElementById("btnAgregarHistorialDocumento")
             alert("Seleccioná al menos un producto del historial.");
             return;
         }
+
+        // Ocultar el selector inmediatamente después de confirmar la selección.
+        document.getElementById("selectorHistorialDocumentos").style.display = "none";
 
         for (const casilla of seleccionados) {
 
@@ -5626,6 +6141,13 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
             { align: "center" }
         );
 
+        let yMetodosPago = y + 14;
+        if (yMetodosPago + 25 > 278) {
+            pdf.addPage();
+            yMetodosPago = 20;
+        }
+        agregarMetodosPagoPDF(pdf, margen, yMetodosPago, anchoUtil);
+
         // PIE DE PÁGINA
 
         const paginas = pdf.getNumberOfPages();
@@ -6577,9 +7099,12 @@ function crearPDFEncomienda(registro) {
     });
     y = pdf.lastAutoTable.finalY + 5;
 
+    // Bloque compacto para conservar el formato horizontal de una página.
+    const finMetodosPago = agregarMetodosPagoPDF(pdf, margen, y, util, true);
+
     // Firmas al pie, con el remitente identificado sobre su línea.
     pdf.setDrawColor(120, 135, 150);
-    const firmaY = Math.min(Math.max(y + 17, 177), alto - 23);
+    const firmaY = Math.min(Math.max(finMetodosPago + 12, 177), alto - 23);
     pdf.setFont("DejaVuSans", "bold");
     pdf.setFontSize(7.5);
     pdf.setTextColor(70, 80, 95);
@@ -6994,6 +7519,8 @@ function crearPDFGarantia(registro) {
     panel("Resolución de garantía", xCol3, y, anchoCol, 43);
     textoAjustado(`${registro.resolucion || "Pendiente"} · Fecha: ${registro.fechaResolucion || "-"}`, xCol3 + 3, y + 12, anchoCol - 6, 8, 5.8, true);
     textoAjustado(registro.observaciones || "Observaciones: __________________", xCol3 + 3, y + 23, anchoCol - 6, 13, 5.5);
+
+    agregarMetodosPagoPDF(pdf, margen, 253, ancho - margen * 2, true);
 
     pdf.setFont("DejaVuSans", "normal");
     pdf.setFontSize(5.5);
