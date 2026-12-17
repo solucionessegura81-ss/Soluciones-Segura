@@ -1219,9 +1219,47 @@ footer {
     margin: 0;
 }
 
+.linea-servicio {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(130px, 1fr) minmax(120px, .8fr) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid #dce6ef;
+    border-radius: 12px;
+    background: #f8fbfe;
+}
+
+.linea-servicio .campo {
+    margin: 0;
+}
+
+.btn-quitar-servicio {
+    min-height: 42px;
+    margin-bottom: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #b42318;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 @media (max-width: 480px) {
     .garantia-grid {
         grid-template-columns: 1fr;
+    }
+
+    .linea-servicio {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .linea-servicio .campo:first-child {
+        grid-column: 1 / -1;
     }
 
     .garantia-checks {
