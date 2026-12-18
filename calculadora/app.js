@@ -74,6 +74,15 @@ function bloqueMetodosPagoHTML() {
     </section>`;
 }
 
+function bloqueCierreClienteHTML() {
+    return `<section style="margin-top:18px;padding:13px 15px;border-top:2px solid #173b67;background:#f8fafc;text-align:center;page-break-inside:avoid;color:#344054;">
+        <h3 style="margin:0 0 8px;color:#173b67;font-size:15px;">¡Gracias por escoger nuestros servicios tecnológicos!</h3>
+        <p style="margin:4px 0;font-size:12px;"><strong>SOLUCIONES SEGURA</strong> · Puerto Viejo de Sarapiquí, Heredia</p>
+        <p style="margin:4px 0;font-size:11px;">Tel: 6071 1827 · Erick A. Segura Paniagua · E-mail: soluciones.segura81@gmail.com</p>
+        <p style="margin:4px 0;font-size:11px;color:#173b67;">www.solucionesseguracr.com</p>
+    </section>`;
+}
+
 function agregarMetodosPagoPDF(pdf, x, y, ancho, compacto = false) {
     const alto = compacto ? 19 : 25;
     const azul = [23, 59, 103];
@@ -100,6 +109,49 @@ function agregarMetodosPagoPDF(pdf, x, y, ancho, compacto = false) {
     const ibanValorX = x + 3 + pdf.getTextWidth(transferenciaEtiqueta) + 2;
     pdf.setFont("DejaVuSans", "normal");
     pdf.text("CR16016111073169954856", ibanValorX, segundaY);
+    return y + alto;
+}
+
+function agregarCierreClientePDF(pdf, x, y, ancho, compacto = false, incluirMetodos = false) {
+    const alto = compacto ? (incluirMetodos ? 25 : 21) : (incluirMetodos ? 30 : 25);
+    const azul = [23, 59, 103];
+    const altoPagina = pdf.internal.pageSize.getHeight();
+    if (!Number.isFinite(y)) y = altoPagina - alto - (compacto ? 4 : 7);
+    if (y + alto > altoPagina - (compacto ? 3 : 5)) {
+        pdf.addPage();
+        y = compacto ? 8 : 12;
+    }
+
+    pdf.setFillColor(247, 249, 252);
+    pdf.setDrawColor(203, 217, 232);
+    pdf.roundedRect(x, y, ancho, alto, 2, 2, "FD");
+    pdf.setDrawColor(...azul);
+    pdf.setLineWidth(compacto ? 0.55 : 0.8);
+    pdf.line(x + 3, y + 1.5, x + ancho - 3, y + 1.5);
+
+    pdf.setFont("DejaVuSans", "bold");
+    pdf.setTextColor(...azul);
+    pdf.setFontSize(compacto ? 7 : 9);
+    pdf.text("¡Gracias por escoger nuestros servicios tecnológicos!", x + ancho / 2, y + (compacto ? 5.2 : 6.2), { align: "center" });
+
+    pdf.setFontSize(compacto ? 5.2 : 6.5);
+    pdf.setTextColor(55, 65, 80);
+    pdf.text("SOLUCIONES SEGURA  ·  Puerto Viejo de Sarapiquí, Heredia", x + ancho / 2, y + (compacto ? 9 : 11), { align: "center" });
+
+    pdf.setFont("DejaVuSans", "normal");
+    pdf.setFontSize(compacto ? 4.8 : 6.1);
+    pdf.text("Tel: 6071 1827  |  Erick A. Segura Paniagua  |  E-mail: soluciones.segura81@gmail.com", x + ancho / 2, y + (compacto ? 13 : 15.5), { align: "center" });
+
+    pdf.setTextColor(...azul);
+    pdf.setFontSize(compacto ? 5 : 6.2);
+    pdf.text("www.solucionesseguracr.com", x + ancho / 2, y + (compacto ? 17 : 20), { align: "center" });
+
+    if (incluirMetodos) {
+        pdf.setFont("DejaVuSans", "bold");
+        pdf.setTextColor(55, 65, 80);
+        pdf.setFontSize(compacto ? 4.5 : 5.5);
+        pdf.text("SINPE MÓVIL: 6071 1827   |   TRANSFERENCIA / IBAN: CR16016111073169954856", x + ancho / 2, y + (compacto ? 21.5 : 25.5), { align: "center" });
+    }
     return y + alto;
 }
 
@@ -1152,9 +1204,13 @@ async function descargarFichaProductoHistorial(id) {
         styles: { font: "DejaVuSans", fontSize: 10, cellPadding: 4, textColor: [55, 65, 80] },
         columnStyles: { 0: { cellWidth: 65, fontStyle: "bold", fillColor: [235, 241, 248] }, 1: { cellWidth: "auto" } }
     });
-    pdf.setFontSize(8);
-    pdf.setTextColor(100, 110, 125);
-    pdf.text("Soluciones Segura · Mantenimiento Confiable y Tecnología al Mejor Precio", ancho / 2, 285, { align: "center" });
+    let cierreY = pdf.lastAutoTable.finalY + 7;
+    if (cierreY + 19 + 21 > pdf.internal.pageSize.getHeight() - 5) {
+        pdf.addPage();
+        cierreY = 14;
+    }
+    cierreY = agregarMetodosPagoPDF(pdf, margen, cierreY, ancho - margen * 2, true) + 3;
+    agregarCierreClientePDF(pdf, margen, cierreY, ancho - margen * 2, true);
     const nombreSeguro = String(producto.nombre || "producto").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/g, "_");
     pdf.save(`Soluciones-Segura-Ficha-${nombreSeguro}.pdf`);
 }
@@ -3192,6 +3248,7 @@ function generarCotizacion() {
             <p><strong>Observaciones:</strong> ${escaparHTML(observaciones)}</p>
 
             ${bloqueMetodosPagoHTML()}
+            ${bloqueCierreClienteHTML()}
 
             <hr>
 
@@ -3428,6 +3485,7 @@ function generarComprobanteVenta() {
             </h3>
 
             ${bloqueMetodosPagoHTML()}
+            ${bloqueCierreClienteHTML()}
 
             <hr>
 
@@ -3572,6 +3630,7 @@ function generarComprobanteCredito() {
             <p><strong>Garantía:</strong> ${escaparHTML(garantia)}</p>
             <p><strong>Observaciones:</strong> ${escaparHTML(observaciones || "Sin observaciones")}</p>
             ${bloqueMetodosPagoHTML()}
+            ${bloqueCierreClienteHTML()}
             <hr><p style="text-align:center;font-size:12px;">Comprobante comercial interno; no constituye una factura electrónica tributaria.</p>
         </div>`;
     campoAbono.value = "0";
@@ -4055,12 +4114,15 @@ pdf.autoTable({
             ? "Este documento es una cotización comercial interna. No constituye una factura electrónica tributaria."
             : "Este documento es un comprobante comercial interno. No constituye una factura electrónica tributaria.";
 
+        const avisoLineas = pdf.splitTextToSize(aviso, ancho - margen * 2);
         pdf.text(
-            pdf.splitTextToSize(aviso, ancho - margen * 2),
+            avisoLineas,
             ancho / 2,
             y,
             { align: "center" }
         );
+        const yCierreCliente = y + avisoLineas.length * 4 + 6;
+        agregarCierreClientePDF(pdf, margen, yCierreCliente, ancho - margen * 2, true);
 
         // GENERAR ARCHIVO PDF
 
@@ -4446,6 +4508,7 @@ function generarComprobanteServicio(soloGuardar = false) {
             <p><strong>Garantía:</strong><br>${valor("garantiaServicioDocumento")}</p>
 
             ${bloqueMetodosPagoHTML()}
+            ${bloqueCierreClienteHTML()}
         
                         <hr>
 
@@ -5014,23 +5077,12 @@ y = pdf.lastAutoTable.finalY + 10;
         });
 
         y += 15;
-        if (y + 25 > 278) {
+        if (y + 25 + 21 > pdf.internal.pageSize.getHeight() - 8) {
             pdf.addPage();
             y = 20;
         }
-        agregarMetodosPagoPDF(pdf, margen, y, anchoUtil);
-
-        // PIE DE PÁGINA
-
-        pdf.setFontSize(7);
-        pdf.setTextColor(100, 100, 100);
-
-        pdf.text(
-            "Comprobante comercial interno. No constituye una factura electrónica tributaria.",
-            ancho / 2,
-            285,
-            { align: "center" }
-        );
+        y = agregarMetodosPagoPDF(pdf, margen, y, anchoUtil) + 3;
+        agregarCierreClientePDF(pdf, margen, y, anchoUtil, true);
 
        // PREPARAR ARCHIVO PDF
 
@@ -6178,11 +6230,12 @@ async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
         );
 
         let yMetodosPago = y + 14;
-        if (yMetodosPago + 25 > 278) {
+        if (yMetodosPago + 25 + 3 + 21 > pdf.internal.pageSize.getHeight() - 15) {
             pdf.addPage();
             yMetodosPago = 20;
         }
-        agregarMetodosPagoPDF(pdf, margen, yMetodosPago, anchoUtil);
+        const finMetodosPago = agregarMetodosPagoPDF(pdf, margen, yMetodosPago, anchoUtil);
+        agregarCierreClientePDF(pdf, margen, finMetodosPago + 3, anchoUtil, true);
 
         // PIE DE PÁGINA
 
@@ -7140,7 +7193,7 @@ function crearPDFEncomienda(registro) {
 
     // Firmas al pie, con el remitente identificado sobre su línea.
     pdf.setDrawColor(120, 135, 150);
-    const firmaY = Math.min(Math.max(finMetodosPago + 12, 177), alto - 23);
+    const firmaY = Math.min(Math.max(finMetodosPago + 7, 154), 171);
     pdf.setFont("DejaVuSans", "bold");
     pdf.setFontSize(7.5);
     pdf.setTextColor(70, 80, 95);
@@ -7152,9 +7205,7 @@ function crearPDFEncomienda(registro) {
     pdf.setFontSize(7);
     pdf.text("Entregado por: Soluciones Segura", margen + 55, firmaY + 6, { align: "center" });
     pdf.text("Recibido por: Nombre y firma", ancho - margen - 55, firmaY + 6, { align: "center" });
-    pdf.setFontSize(6.5);
-    pdf.setTextColor(115, 125, 138);
-    pdf.text(`${registro.numeroDocumento} · Soluciones Segura`, ancho / 2, alto - 5, { align: "center" });
+    agregarCierreClientePDF(pdf, margen, alto - 24, util, true);
     return pdf;
 }
 
@@ -7556,12 +7607,7 @@ function crearPDFGarantia(registro) {
     textoAjustado(`${registro.resolucion || "Pendiente"} · Fecha: ${registro.fechaResolucion || "-"}`, xCol3 + 3, y + 12, anchoCol - 6, 8, 5.8, true);
     textoAjustado(registro.observaciones || "Observaciones: __________________", xCol3 + 3, y + 23, anchoCol - 6, 13, 5.5);
 
-    agregarMetodosPagoPDF(pdf, margen, 253, ancho - margen * 2, true);
-
-    pdf.setFont("DejaVuSans", "normal");
-    pdf.setFontSize(5.5);
-    pdf.setTextColor(110, 120, 135);
-    pdf.text("Soluciones Segura · 6071-1827 · solucionesseguracr.com", ancho / 2, alto - 5, { align: "center" });
+    agregarCierreClientePDF(pdf, margen, 253, ancho - margen * 2, true, true);
     return pdf;
 }
 
