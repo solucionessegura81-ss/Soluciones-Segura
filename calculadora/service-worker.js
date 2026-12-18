@@ -1,6 +1,6 @@
 // Incrementar cuando se publique una actualización para evitar que los
 // dispositivos sigan sirviendo app.js y librerías desde una caché anterior.
-const CACHE_NAME = "soluciones-segura-calculadora-v47";
+const CACHE_NAME = "soluciones-segura-calculadora-v48";
 
 const ARCHIVOS = [
     "./",
