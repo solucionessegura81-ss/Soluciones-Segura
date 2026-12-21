@@ -65,6 +65,7 @@ function dataURLaBlob(dataURL) {
 
 let productosDocumento = [];
 let numeroCreditoEnEdicion = null;
+let numeroCotizacionEnEdicion = null;
 
 function bloqueMetodosPagoHTML() {
     return `<section style="margin-top:22px;padding:14px 16px;border:1px solid #cbd9e8;border-top:4px solid #173b67;border-radius:10px;background:#f4f8fc;page-break-inside:avoid;">
@@ -3156,9 +3157,10 @@ function generarCotizacion() {
     // CONSEcutivo independiente de cotizaciones
 
     let consecutivo = Number(localStorage.getItem("consecutivoCotizacion")) || 0;
-    consecutivo++;
-
-    const numeroDocumento = "COT-" + String(consecutivo).padStart(4, "0");
+    const numeroDocumento = numeroCotizacionEnEdicion || (() => {
+        consecutivo++;
+        return "COT-" + String(consecutivo).padStart(4, "0");
+    })();
 
     // Calcular fechas
 
@@ -3260,12 +3262,13 @@ function generarCotizacion() {
         </div>
     `;
 
-    localStorage.setItem("consecutivoCotizacion", consecutivo);
+    if (!numeroCotizacionEnEdicion) localStorage.setItem("consecutivoCotizacion", consecutivo);
 
     const historialCotizaciones = obtenerHistorialCotizacionesComerciales();
-    historialCotizaciones.push({
+    const cotizacionActualizada = {
         numeroDocumento,
-        fechaRegistro: new Date().toISOString(),
+        fechaRegistro: historialCotizaciones.find(item => item.numeroDocumento === numeroDocumento)?.fechaRegistro || new Date().toISOString(),
+        fechaActualizacion: new Date().toISOString(),
         cliente: nombreCliente,
         telefono: telefonoCliente,
         garantia,
@@ -3273,8 +3276,12 @@ function generarCotizacion() {
         observaciones,
         total,
         productos: productosDocumento.map(producto => ({ ...producto, imagen: null }))
-    });
+    };
+    const indiceCotizacion = historialCotizaciones.findIndex(item => item.numeroDocumento === numeroDocumento);
+    if (indiceCotizacion >= 0) historialCotizaciones[indiceCotizacion] = cotizacionActualizada;
+    else historialCotizaciones.push(cotizacionActualizada);
     guardarHistorialCotizacionesComerciales(historialCotizaciones);
+    numeroCotizacionEnEdicion = null;
 
     document.getElementById("modalDocumento").style.display = "block";
 }
@@ -3651,6 +3658,7 @@ function mostrarHistorialDocumentosComerciales() {
             <button type="button" class="btn-calcular" data-cargar-doc-comercial="${escaparHTML(registro.numeroDocumento)}" data-tipo-doc-comercial="${esCredito ? "credito" : "cotizacion"}">
                 ${esCredito ? "RECUPERAR / REGISTRAR ABONO" : "CARGAR PARA EDITAR"}
             </button>
+            <button type="button" class="btn-calcular" data-eliminar-doc-comercial="${escaparHTML(registro.numeroDocumento)}" data-tipo-doc-comercial="${esCredito ? "credito" : "cotizacion"}" style="background:#a52834;margin-top:8px;">ELIMINAR</button>
         </article>`;
     document.getElementById("contenidoDocumento").innerHTML = `
         <div style="padding:15px;">
@@ -3666,6 +3674,19 @@ function mostrarHistorialDocumentosComerciales() {
             cargarDocumentoComercialDesdeHistorial(boton.dataset.tipoDocComercial, boton.dataset.cargarDocComercial);
         });
     });
+    document.querySelectorAll("[data-eliminar-doc-comercial]").forEach(boton => {
+        boton.addEventListener("click", () => eliminarDocumentoComercialDesdeHistorial(boton.dataset.tipoDocComercial, boton.dataset.eliminarDocComercial));
+    });
+}
+
+function eliminarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
+    if (!confirm(`¿Eliminar ${numeroDocumento} del historial? Esta acción no se puede deshacer.`)) return;
+    const obtener = tipo === "credito" ? obtenerHistorialCreditosComerciales : obtenerHistorialCotizacionesComerciales;
+    const guardar = tipo === "credito" ? guardarHistorialCreditosComerciales : guardarHistorialCotizacionesComerciales;
+    guardar(obtener().filter(item => item.numeroDocumento !== numeroDocumento));
+    if (numeroCreditoEnEdicion === numeroDocumento) numeroCreditoEnEdicion = null;
+    if (numeroCotizacionEnEdicion === numeroDocumento) numeroCotizacionEnEdicion = null;
+    mostrarHistorialDocumentosComerciales();
 }
 
 function cargarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
@@ -3687,6 +3708,7 @@ function cargarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
     document.getElementById("docObservaciones").value = registro.observaciones || "";
     if (registro.vigencia) document.getElementById("docVigencia").value = registro.vigencia;
     numeroCreditoEnEdicion = tipo === "credito" ? registro.numeroDocumento : null;
+    numeroCotizacionEnEdicion = tipo === "cotizacion" ? registro.numeroDocumento : null;
     document.getElementById("docMontoRecibido").value = "0";
     mostrarProductosDocumento();
     document.getElementById("modalDocumento").style.display = "none";
@@ -3694,7 +3716,7 @@ function cargarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
     if (tipo === "credito") {
         alert(`Crédito ${numeroDocumento} cargado. Escribí el nuevo abono y confirmá para actualizar el historial y generar el comprobante.`);
     } else {
-        alert(`Cotización ${numeroDocumento} cargada. Podés modificarla y generar una nueva cotización o venta.`);
+        alert(`Cotización ${numeroDocumento} cargada. Al generar la cotización se guardarán los cambios con el mismo número.`);
     }
 }
 
