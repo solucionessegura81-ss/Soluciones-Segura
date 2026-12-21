@@ -5162,7 +5162,15 @@ async function mostrarSelectorHistorialDocumentos() {
 
     if (!selector || !lista) return;
 
+    const boton = document.getElementById("btnAbrirHistorialDocumentos");
+    if (selector.style.display === "block") {
+        selector.style.display = "none";
+        boton?.setAttribute("aria-expanded", "false");
+        return;
+    }
+
     selector.style.display = "block";
+    boton?.setAttribute("aria-expanded", "true");
 
     if (!historial || historial.length === 0) {
         lista.innerHTML = "<p>No hay productos guardados en el historial.</p>";
@@ -5263,6 +5271,7 @@ document.getElementById("btnAgregarHistorialDocumento")
 
         // Ocultar el selector inmediatamente después de confirmar la selección.
         document.getElementById("selectorHistorialDocumentos").style.display = "none";
+        document.getElementById("btnAbrirHistorialDocumentos")?.setAttribute("aria-expanded", "false");
 
         for (const casilla of seleccionados) {
 
@@ -5303,6 +5312,7 @@ document.getElementById("btnAgregarHistorialDocumento")
         mostrarProductosDocumento();
 
         document.getElementById("selectorHistorialDocumentos").style.display = "none";
+        document.getElementById("btnAbrirHistorialDocumentos")?.setAttribute("aria-expanded", "false");
 
         alert("Productos agregados al documento correctamente.");
 
