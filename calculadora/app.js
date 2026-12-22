@@ -5171,6 +5171,8 @@ async function mostrarSelectorHistorialDocumentos() {
 
     selector.style.display = "block";
     boton?.setAttribute("aria-expanded", "true");
+    const busqueda = document.getElementById("buscarHistorialDocumentos");
+    if (busqueda) busqueda.value = "";
 
     if (!historial || historial.length === 0) {
         lista.innerHTML = "<p>No hay productos guardados en el historial.</p>";
@@ -5191,7 +5193,7 @@ async function mostrarSelectorHistorialDocumentos() {
             : precioNormal;
 
         return `
-            <div style="
+            <div data-busqueda-historial="${escaparHTML(`${producto.nombre || ""} ${modalidad}`.toLocaleLowerCase("es"))}" style="
                 border:1px solid #d1d5db;
                 padding:12px;
                 border-radius:8px;
@@ -5245,6 +5247,15 @@ async function mostrarSelectorHistorialDocumentos() {
         `;
 
     }).join("");
+
+    if (busqueda) {
+        busqueda.oninput = () => {
+            const termino = busqueda.value.trim().toLocaleLowerCase("es");
+            lista.querySelectorAll("[data-busqueda-historial]").forEach(elemento => {
+                elemento.style.display = elemento.dataset.busquedaHistorial.includes(termino) ? "" : "none";
+            });
+        };
+    }
 
 }
 
