@@ -3655,6 +3655,7 @@ function mostrarHistorialDocumentosComerciales() {
         <article style="border:1px solid #d5e0eb;border-radius:10px;padding:12px;margin:10px 0;">
             <strong>${escaparHTML(registro.numeroDocumento)}</strong> · ${escaparHTML(registro.cliente || "Sin cliente")}
             <p>Total: ${formatoColones(registro.total || 0)}${esCredito ? ` · Abonado: ${formatoColones(registro.recibido || 0)} · Saldo: ${formatoColones(registro.saldo || 0)} · ${escaparHTML(registro.estado || "PENDIENTE")}` : ""}</p>
+            <button type="button" class="btn-calcular" data-ver-doc-comercial="${escaparHTML(registro.numeroDocumento)}" data-tipo-doc-comercial="${esCredito ? "credito" : "cotizacion"}">VER COMPROBANTE</button>
             <button type="button" class="btn-calcular" data-cargar-doc-comercial="${escaparHTML(registro.numeroDocumento)}" data-tipo-doc-comercial="${esCredito ? "credito" : "cotizacion"}">
                 ${esCredito ? "RECUPERAR / REGISTRAR ABONO" : "CARGAR PARA EDITAR"}
             </button>
@@ -3677,6 +3678,37 @@ function mostrarHistorialDocumentosComerciales() {
     document.querySelectorAll("[data-eliminar-doc-comercial]").forEach(boton => {
         boton.addEventListener("click", () => eliminarDocumentoComercialDesdeHistorial(boton.dataset.tipoDocComercial, boton.dataset.eliminarDocComercial));
     });
+    document.querySelectorAll("[data-ver-doc-comercial]").forEach(boton => {
+        boton.addEventListener("click", () => verDocumentoComercialDesdeHistorial(boton.dataset.tipoDocComercial, boton.dataset.verDocComercial));
+    });
+}
+
+function verDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
+    const registro = tipo === "credito"
+        ? obtenerHistorialCreditosComerciales().find(item => item.numeroDocumento === numeroDocumento)
+        : obtenerHistorialCotizacionesComerciales().find(item => item.numeroDocumento === numeroDocumento);
+    if (!registro) return alert("No se encontró el documento seleccionado.");
+    const filas = (registro.productos || []).map((producto, i) => `
+        <tr><td style="border:1px solid #ccd6e0;padding:8px;">${i + 1}</td>
+        <td style="border:1px solid #ccd6e0;padding:8px;">${escaparHTML(producto.nombre || "Producto")}</td>
+        <td style="border:1px solid #ccd6e0;padding:8px;text-align:center;">${Number(producto.cantidad) || 1}</td>
+        <td style="border:1px solid #ccd6e0;padding:8px;text-align:right;">${formatoColones(producto.precioUnitario || 0)}</td>
+        <td style="border:1px solid #ccd6e0;padding:8px;text-align:right;">${formatoColones((Number(producto.precioUnitario) || 0) * (Number(producto.cantidad) || 1))}</td></tr>`).join("");
+    const esCredito = tipo === "credito";
+    document.getElementById("contenidoDocumento").innerHTML = `
+        <div style="font-family:Arial,sans-serif;color:#26364a;padding:20px;">
+            <h2 style="color:#173b67;">SOLUCIONES SEGURA</h2><p>Mantenimiento Confiable y Tecnología al Mejor Precio</p><hr>
+            <h2 style="text-align:center;">${esCredito ? "COMPROBANTE DE CRÉDITO" : "COTIZACIÓN"}</h2>
+            <p><b>Número:</b> ${escaparHTML(registro.numeroDocumento)} &nbsp; <b>Fecha:</b> ${new Date(registro.fechaRegistro || Date.now()).toLocaleDateString("es-CR")}</p>
+            <p><b>Cliente:</b> ${escaparHTML(registro.cliente || "")}</p><p><b>Teléfono:</b> ${escaparHTML(registro.telefono || "No indicado")}</p>
+            <table style="width:100%;border-collapse:collapse;margin:18px 0;"><thead><tr><th>#</th><th>Producto</th><th>Cant.</th><th>Precio unitario</th><th>Subtotal</th></tr></thead><tbody>${filas}</tbody></table>
+            <h2 style="text-align:right;">TOTAL: ${formatoColones(registro.total || 0)}</h2>
+            ${esCredito ? `<p><b>Abonado:</b> ${formatoColones(registro.recibido || 0)} &nbsp; <b>Saldo:</b> ${formatoColones(registro.saldo || 0)} &nbsp; <b>Estado:</b> ${escaparHTML(registro.estado || "PENDIENTE")}</p>` : `<p><b>Vigencia:</b> ${Number(registro.vigencia) || 0} días</p>`}
+            <p><b>Garantía:</b> ${escaparHTML(registro.garantia || "")}</p><p><b>Observaciones:</b> ${escaparHTML(registro.observaciones || "")}</p>
+        </div>
+        <div style="text-align:center;"><button type="button" class="btn-calcular" id="btnVolverHistorialComercial">VOLVER AL HISTORIAL</button></div>`;
+    document.getElementById("modalDocumento").style.display = "block";
+    document.getElementById("btnVolverHistorialComercial").addEventListener("click", mostrarHistorialDocumentosComerciales);
 }
 
 function eliminarDocumentoComercialDesdeHistorial(tipo, numeroDocumento) {
