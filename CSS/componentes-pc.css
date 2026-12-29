@@ -90,3 +90,6 @@
 .productos-grid .producto-card[id^="componente-"] { scroll-margin-top:24px; }
 @media(max-width:680px) { .componentes-pc-search__form { gap:5px; padding:5px; } .componentes-pc-search__submit,.componentes-pc-search__clear { min-height:40px; padding:9px 11px; } .componentes-pc-search__submit span,.componentes-pc-search__clear span { display:none; } .componentes-pc-search__grid { grid-template-columns:1fr; } .componentes-pc-search__result { gap:10px; padding:11px; } .componentes-pc-search__image { flex-basis:74px; width:74px; height:74px; } }
 @media(prefers-reduced-motion:reduce) { .productos-grid .producto-card[id^="componente-"] { scroll-behavior:auto; } }
+
+.componentes-pc-image-placeholder { display:flex; width:100%; height:100%; flex-direction:column; align-items:center; justify-content:center; gap:9px; color:#526779; background:linear-gradient(145deg,#e8f1f6,#f8fbfd); font-size:.84rem; font-weight:800; text-align:center; }
+.componentes-pc-image-placeholder i { color:#17658f; font-size:2rem; }
