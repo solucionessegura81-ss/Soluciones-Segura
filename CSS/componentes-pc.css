@@ -40,8 +40,8 @@
 .header__btn--components i { color:#fff; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .header__btn--components:focus-visible { outline:3px solid #fff; outline-offset:4px; }
 
-.header__btn--services { border:1px solid rgba(255,255,255,.48); color:#fff; background:linear-gradient(135deg,#1598a3,#08727d); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
-.header__btn--products { border:1px solid rgba(255,255,255,.5); color:#fff; background:linear-gradient(135deg,#7355c8,#4a328f); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
-.header__btn--imports { border:1px solid rgba(255,255,255,.52); color:#fff; background:linear-gradient(135deg,#c45b1d,#923b12); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
+.header .header__btn--services { border:1px solid rgba(255,255,255,.48); color:#fff; background:linear-gradient(135deg,#1598a3,#08727d); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
+.header .header__btn--products { border:1px solid rgba(255,255,255,.5); color:#fff; background:linear-gradient(135deg,#7355c8,#4a328f); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
+.header .header__btn--imports { border:1px solid rgba(255,255,255,.52); color:#fff; background:linear-gradient(135deg,#c45b1d,#923b12); box-shadow:0 12px 24px rgba(0,0,0,.28); text-shadow:0 1px 2px rgba(0,0,0,.32); }
 .header__btn--services i,.header__btn--products i,.header__btn--imports i { color:#fff; filter:drop-shadow(0 1px 2px rgba(0,0,0,.32)); }
 .header__btn--services:hover,.header__btn--products:hover,.header__btn--imports:hover { filter:brightness(1.1); box-shadow:0 15px 28px rgba(0,0,0,.36); }
