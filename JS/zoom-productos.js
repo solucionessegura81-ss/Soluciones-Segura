@@ -1,7 +1,6 @@
 (() => {
   const imageSelector = [
     ".producto-card__img img",
-    ".producto-tech-card__icon",
     ".site-search__card-image img",
     ".summer-search-card__image img",
     ".componentes-pc-search__image img"

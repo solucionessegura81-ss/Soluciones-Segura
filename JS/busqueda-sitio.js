@@ -79,14 +79,16 @@
       const response = await fetch(pageUrl);
       if (!response.ok) throw new Error(`No se pudo cargar ${page}`);
       const sourceDocument = new DOMParser().parseFromString(await response.text(), "text/html");
-      return Array.from(sourceDocument.querySelectorAll(".producto-card")).map((card) => {
+      return Array.from(sourceDocument.querySelectorAll(".producto-card")).map((card, index) => {
         const title = card.querySelector("h2");
         const description = card.querySelector(".producto-card__features, .producto-card__descripcion");
         const image = card.querySelector(".producto-card__img img, img");
         const price = card.querySelector(".producto-card__precio");
         const whatsapp = card.querySelector("a.producto-card__btn");
+        const productName = title?.textContent.trim() || "Producto";
+        const anchor = `producto-${normalize(productName).replace(/\s+/g, "-")}-${index + 1}`;
         return {
-          title: title?.textContent.trim() || "Producto",
+          title: productName,
           type: category,
           href: page,
           description: description?.textContent.replace(/\s+/g, " ").trim() || `Consulta detalles y disponibilidad de ${title?.textContent.trim() || "este producto"}.`,
@@ -96,6 +98,7 @@
           priceText: price?.textContent.trim() || "",
           priceValue: readPrice(price?.textContent),
           whatsapp: whatsapp?.getAttribute("href") || "",
+          anchor,
           product: true
         };
       });
@@ -158,7 +161,8 @@
     }
     const actions = document.createElement("div");
     actions.className = "site-search__card-actions";
-    actions.append(makeLink(item.href, item.product ? "Ver categoría" : (item.type === "Servicio" || item.type === "Asesoría" ? "Ver servicio" : "Ir a la sección"), "fa-arrow-right"));
+    const destination = item.product ? `${item.href}#${item.anchor}` : item.href;
+    actions.append(makeLink(destination, item.product ? "Ver producto" : (item.type === "Servicio" || item.type === "Asesoría" ? "Ver servicio" : "Ir a la sección"), "fa-arrow-right"));
     if (item.whatsapp) actions.append(makeLink(item.whatsapp, "Consultar", "fa-brands fa-whatsapp", "site-search__link--whatsapp"));
     body.append(actions);
     card.append(body);

@@ -3863,3 +3863,21 @@ html, body {
   .producto-card__img { min-height: clamp(210px, 48vw, 280px); }
   .producto-card__img img { min-height: inherit; padding: 14px; }
 }
+.producto-card__features-toggle {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  color: #126d88;
+  background: transparent;
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.producto-card__features-toggle:hover { color: #0b4b66; }
+.producto-card__features-toggle:focus-visible { outline: 2px solid #2589b5; outline-offset: 4px; border-radius: 3px; }
+.producto-card__features[hidden], .producto-card__descripcion[hidden] { display: none; }

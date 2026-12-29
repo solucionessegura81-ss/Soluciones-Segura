@@ -33,7 +33,7 @@
       if (!response.ok) throw new Error(`No se pudo leer ${source.page}`);
       const text = await response.text();
       const documentPage = new DOMParser().parseFromString(text, "text/html");
-      return Array.from(documentPage.querySelectorAll(".producto-card")).map((card) => {
+      return Array.from(documentPage.querySelectorAll(".producto-card")).map((card, index) => {
         const image = card.querySelector(".producto-card__img img");
         const title = card.querySelector("h2");
         const price = card.querySelector(".producto-card__precio");
@@ -42,10 +42,13 @@
         const description = features
           ? Array.from(features.querySelectorAll("li")).map((item) => item.textContent.trim()).join(" ")
           : (card.querySelector(".producto-card__descripcion")?.textContent || "").trim();
+        const productName = title?.textContent.trim() || "Producto";
+        const normalizedName = productName.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, "-");
         return {
           category: source.category,
           page: source.page,
-          name: title?.textContent.trim() || "Producto",
+          name: productName,
+          anchor: `producto-${normalizedName}-${index + 1}`,
           description,
           priceText: price?.textContent.trim() || "Consultar precio",
           priceValue: readPrice(price?.textContent),
@@ -109,8 +112,8 @@
     }
     const categoryLink = document.createElement("a");
     categoryLink.className = "summer-search-card__category-link";
-    categoryLink.href = product.page;
-    categoryLink.textContent = "Ver categoría";
+    categoryLink.href = `${product.page}#${product.anchor}`;
+    categoryLink.textContent = "Ir al producto";
     actions.append(categoryLink);
     body.append(category, title, description, price, actions);
     article.append(imageWrap, body);

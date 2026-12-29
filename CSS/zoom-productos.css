@@ -1,5 +1,5 @@
-.producto-card__img img,.producto-tech-card__icon,.site-search__card-image img,.summer-search-card__image img,.componentes-pc-search__image img { cursor:zoom-in; }
-.producto-card__img img:focus-visible,.producto-tech-card__icon:focus-visible,.site-search__card-image img:focus-visible,.summer-search-card__image img:focus-visible,.componentes-pc-search__image img:focus-visible { outline:3px solid #2b80b5; outline-offset:3px; }
+.producto-card__img img,.site-search__card-image img,.summer-search-card__image img,.componentes-pc-search__image img { cursor:zoom-in; }
+.producto-card__img img:focus-visible,.site-search__card-image img:focus-visible,.summer-search-card__image img:focus-visible,.componentes-pc-search__image img:focus-visible { outline:3px solid #2b80b5; outline-offset:3px; }
 .product-image-zoom[hidden] { display:none !important; }
 .product-image-zoom { position:fixed; z-index:100000; inset:0; display:grid; place-items:center; padding:clamp(16px,3vw,36px); background:rgba(5,13,25,.9); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); animation:productZoomFadeIn .18s ease-out; }
 .product-image-zoom__figure { display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center; gap:12px; width:min(100%,1440px); max-height:92vh; max-height:92dvh; margin:0; }
