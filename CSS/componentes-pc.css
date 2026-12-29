@@ -33,3 +33,8 @@
 .componentes-pc-contact__link:hover { background:#116d3e; }
 .componentes-pc-contact__link:focus-visible { outline:3px solid #e6a934; outline-offset:3px; }
 @media(max-width:680px) { .componentes-pc-contact { align-items:stretch; flex-direction:column; padding:17px; } .componentes-pc-contact__link { width:100%; } }
+
+.header__btn--components { border:1px solid rgba(255,255,255,.65); color:#123b63; background:linear-gradient(135deg,#ffe68a,#f4b740); box-shadow:0 12px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.5); text-shadow:none; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.header__btn--components:hover { transform:translateY(-3px); box-shadow:0 16px 28px rgba(0,0,0,.3),0 0 0 3px rgba(255,230,138,.22); filter:brightness(1.04); }
+.header__btn--components i { color:#123b63; filter:none; }
+.header__btn--components:focus-visible { outline:3px solid #fff; outline-offset:4px; }
