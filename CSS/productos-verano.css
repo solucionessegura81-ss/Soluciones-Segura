@@ -4,7 +4,7 @@
 .catalogo-verano .catalogo-productos__eyebrow { background:#c8f4f1; color:#14516b; }
 .catalogo-verano h1 { color:#123b63; }
 .catalogo-verano .catalogo-productos__wsp,.catalogo-verano .producto-card__btn { background:#16856c; }
-.catalogo-verano .producto-card { display:flex; flex-direction:column; border:1px solid #dcebf0; transition:transform .2s ease,box-shadow .2s ease; }
+.catalogo-verano .producto-card { border:1px solid #dcebf0; transition:transform .2s ease,box-shadow .2s ease; }
 .catalogo-verano .producto-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px #123b6320; }
 .catalogo-verano .producto-card__img { background:linear-gradient(145deg,#f6fbff,#eaf4f8); }
 .catalogo-verano .producto-card__precio { color:#12627a; }
