@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://solucionesseguracr.com/componentes-pc.html">
   <meta property="og:image" content="https://solucionesseguracr.com/IMG/og-soluciones-segura-wsp.jpg">
   <link rel="stylesheet" href="CSS/style.css?v=12">
-  <link rel="stylesheet" href="CSS/componentes-pc.css?v=1">
+  <link rel="stylesheet" href="CSS/componentes-pc.css?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -21,9 +21,32 @@
     <header class="componentes-pc-hero">
       <span class="componentes-pc-kicker"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Arma tu computadora</span>
       <h1>Componentes de PC</h1>
-      <p>Explora las categorías y encuentra las piezas que necesitas para armar o actualizar tu computadora. Estamos preparando los catálogos para que puedas consultar cada producto por WhatsApp.</p>
+      <p>Explora las categorías y encuentra las piezas que necesitas para armar o actualizar tu computadora. Revisa las categorías, encuentra productos y consulta disponibilidad por WhatsApp.</p>
     </header>
-    <nav class="componentes-pc-grid" aria-label="Categorías de componentes de PC">
+    <section class="componentes-pc-search" aria-labelledby="componentesSearchTitle">
+      <div class="componentes-pc-search__intro">
+        <span class="componentes-pc-search__eyebrow"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Búsqueda de componentes</span>
+        <h2 id="componentesSearchTitle">¿Qué pieza estás buscando?</h2>
+        <p>Buscá una categoría, un producto o una característica y te llevamos a la opción que coincide.</p>
+      </div>
+      <form class="componentes-pc-search__form" id="componentesSearchForm" role="search" autocomplete="off">
+        <label class="componentes-pc-search__field" for="componentesSearchInput">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="componentesSearchInput" type="search" placeholder="Ej.: SSD, Ryzen, DDR4, ventilador" aria-describedby="componentesSearchStatus">
+        </label>
+        <button class="componentes-pc-search__clear" id="componentesSearchClear" type="button" aria-label="Limpiar búsqueda" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Limpiar</span></button>
+        <button class="componentes-pc-search__submit" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Buscar</span></button>
+      </form>
+      <div class="componentes-pc-search__suggestions" aria-label="Búsquedas sugeridas">
+        <span>Probá:</span>
+        <button type="button" data-componentes-search-term="ssd">SSD</button>
+        <button type="button" data-componentes-search-term="ryzen">Ryzen</button>
+        <button type="button" data-componentes-search-term="ddr4">DDR4</button>
+        <button type="button" data-componentes-search-term="ventilador">Ventilador</button>
+      </div>
+      <p class="componentes-pc-search__status" id="componentesSearchStatus" role="status" aria-live="polite">Escribe una categoría, producto o característica para buscar.</p>
+      <div class="componentes-pc-search__results" id="componentesSearchResults" aria-live="polite" hidden></div>
+    </section><nav class="componentes-pc-grid" aria-label="Categorías de componentes de PC">
       <a class="componentes-pc-card" href="componentes-almacenamiento.html">
         <span class="componentes-pc-card__icon" aria-hidden="true"><i class="fa-solid fa-hard-drive"></i></span>
         <span class="componentes-pc-card__name">Almacenamiento<span class="componentes-pc-card__description">Discos SSD, unidades de almacenamiento y opciones para ampliar el espacio de tu PC.</span></span>
@@ -86,5 +109,6 @@
       <a class="componentes-pc-back" href="index.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Página principal</a>
     </div>
   </main>
+  <script src="JS/busqueda-componentes-pc.js?v=1"></script>
 </body>
 </html>
