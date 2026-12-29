@@ -25,7 +25,7 @@
     { title: "Punto de venta", type: "Productos tecnológicos", href: "punto-venta.html", description: "Impresoras térmicas, lectores de código, gavetas, rollos y monitores para negocios.", keywords: "punto de venta pos caja registradora impresora térmica lector código barras gaveta dinero rollos recibos comercio negocio" , icon: "fa-cash-register" },
     { title: "Monitores", type: "Productos tecnológicos", href: "monitores.html", description: "Consulta los monitores disponibles para trabajo, estudio o entretenimiento.", keywords: "monitor pantalla display" , icon: "fa-display" },
     { title: "Laptops y computadoras", type: "Productos tecnológicos", href: "laptops.html", description: "Consulta equipos disponibles para trabajo, estudio y uso diario.", keywords: "laptop laptops computadora computadoras notebook portátiles" , icon: "fa-laptop" },
-    { title: "Bases y soportes para laptop", type: "Productos tecnológicos", href: "bases-soportes-laptop.html", description: "Bases enfriadoras y soportes ajustables para laptops, tablets y monitores.", keywords: "bases soporte soportes stand base enfriadora coolerpad laptop tablet monitor holder" , icon: "fa-laptop" },
+    { title: "Bases y Soportes", type: "Productos tecnológicos", href: "bases-soportes-laptop.html", description: "Bases enfriadoras y soportes ajustables para laptops, tablets y monitores.", keywords: "bases soporte soportes stand base enfriadora coolerpad laptop tablet monitor holder" , icon: "fa-laptop" },
     { title: "Consolas", type: "Productos tecnológicos", href: "consolas.html", description: "Explora consolas disponibles para entretenimiento y gaming.", keywords: "consola consolas videojuegos playstation xbox nintendo" , icon: "fa-gamepad" },
     { title: "Controles", type: "Productos tecnológicos", href: "controles.html", description: "Encuentra controles y accesorios para jugar.", keywords: "control controles mando gamepad gaming videojuegos" , icon: "fa-gamepad" },
     { title: "Regletas", type: "Productos tecnológicos", href: "regletas.html", description: "Opciones para conectar y proteger tus dispositivos.", keywords: "regleta regletas extensión corriente electricidad protector" , icon: "fa-plug" },
@@ -40,7 +40,7 @@
 
   const sources = [
     ["teclados.html", "Teclados"], ["mouse.html", "Mouse"], ["auriculares.html", "Auriculares"],
-    ["hubs.html", "Hubs USB"], ["impresoras.html", "Impresoras"], ["monitores.html", "Monitores"], ["laptops.html", "Laptops y computadoras"], ["bases-soportes-laptop.html", "Bases y soportes para laptop"],
+    ["hubs.html", "Hubs USB"], ["impresoras.html", "Impresoras"], ["monitores.html", "Monitores"], ["laptops.html", "Laptops y computadoras"], ["bases-soportes-laptop.html", "Bases y Soportes"],
     ["consolas.html", "Consolas"], ["controles.html", "Controles"], ["regletas.html", "Regletas"],
     ["cables.html", "Cables"], ["memorias-usb.html", "Memorias USB"], ["sillas.html", "Sillas"], ["ups.html", "UPS"], ["punto-venta.html", "Punto de venta"],
     ["maletines-verano.html", "Mochilas y maletines"], ["laptops-verano.html", "Laptops de temporada"],
