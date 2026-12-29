@@ -3857,3 +3857,9 @@ html, body {
   .producto-card__precio { font-size: 1.25rem; }
   .producto-card__btn { min-height: 42px; padding: 10px 11px; font-size: .82rem; }
 }
+/* En móvil, apilar la foto y el contenido sin cambiar el diseño de escritorio. */
+@media (max-width: 768px) {
+  .productos-grid > .producto-card { grid-template-columns: minmax(0, 1fr); }
+  .producto-card__img { min-height: clamp(210px, 48vw, 280px); }
+  .producto-card__img img { min-height: inherit; padding: 14px; }
+}
