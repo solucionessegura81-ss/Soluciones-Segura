@@ -1,0 +1,70 @@
+/* Tema temporal de verano y regreso a clases */
+.summer-active { min-height:100vh; color:#17324d; background:linear-gradient(180deg,#f5fbff 0%,#fff9ed 62%,#eef7fb 100%); }
+.summer-active .promotions-topbar { background:#fff; border-bottom:4px solid #25b9d4; }
+.summer-active .promotions-topbar__banner img { width:100%; aspect-ratio:3/1; object-fit:cover; }
+.summer-hero { position:relative; overflow:hidden; border:1px solid #d0ecf5; background:radial-gradient(circle at 95% 8%,#ffdb7b70,transparent 24%),linear-gradient(135deg,#fff,#eaf8ff); }
+.summer-hero::after { content:"☀"; position:absolute; right:5%; top:5%; color:#ffd26133; font-size:clamp(8rem,17vw,15rem); line-height:1; transform:rotate(-14deg); pointer-events:none; }
+.summer-hero>* { position:relative; z-index:1; }
+.summer-active .promotions-eyebrow { color:#16486b; background:#b9eff3; }
+.summer-active .promotions-hero h1,.summer-active .promotions-catalog__heading h2 { color:#123b63; }
+.summer-active .promotions-hero__description,.summer-active .promotions-catalog__heading p { color:#425b70; }
+.summer-active .promotions-back { color:#fff; background:#137c9c; border-color:#f6c34e; }
+.summer-active .promotions-back:hover { background:#0d617c; transform:translateY(-2px); }
+.summer-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,28px); }
+.summer-category-card { aspect-ratio:2/3; border:2px solid #fff; border-radius:20px; background:#e6f7fa; box-shadow:0 14px 30px #123b6320; }
+.summer-category-card img { width:100%;height:100%;object-fit:cover;transition:transform .35s ease; }
+.summer-category-card:hover { border-color:#f4c550; box-shadow:0 20px 38px #123b6330; }
+.summer-category-card:hover img { transform:scale(1.035); }
+.summer-active .promotions-footer { color:#e9f8ff; border-top:3px solid #f2c34c; background:#123b63; }
+@media(max-width:900px){.summer-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.summer-category-grid{gap:12px;}.summer-category-card{border-radius:14px;}.summer-active .promotions-topbar__banner img{min-height:120px;object-fit:cover;}}
+@media(prefers-reduced-motion:reduce){.summer-hero::after,.summer-category-card img{animation:none;transition:none;}}
+.summer-decoration { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.summer-decoration__item { position:absolute; top:-30px; left:var(--x); color:#f1bd3c99; font-size:var(--size); animation:summer-drift var(--duration) linear var(--delay) infinite; }
+@keyframes summer-drift { to { transform:translate3d(var(--drift),105vh,0) rotate(260deg); } }
+@media(prefers-reduced-motion:reduce){.summer-decoration{display:none;}}
+
+/* Búsqueda de productos de temporada */
+.summer-search { position:relative; z-index:2; width:calc(100% - 32px); max-width:1040px; margin:24px auto 12px; padding:clamp(22px,4vw,38px); border:1px solid #d4e9ed; border-radius:22px; background:linear-gradient(135deg,#ffffff,#f1fbff); box-shadow:0 12px 32px #123b6314; }
+.summer-search h2 { margin:0; color:#123b63; font-family:Montserrat,sans-serif; font-size:clamp(1.55rem,3vw,2rem); text-align:center; }
+.summer-search__intro { margin:8px 0 20px; color:#425b70; text-align:center; }
+.summer-search__label { display:block; margin:0 0 8px; color:#17324d; font-weight:800; }
+.summer-search__controls { position:relative; display:flex; align-items:center; gap:8px; }
+.summer-search__controls>i { position:absolute; left:16px; color:#16829b; pointer-events:none; }
+.summer-search__controls input { width:100%; min-width:0; height:54px; padding:0 104px 0 46px; border:2px solid #b7dce3; border-radius:14px; outline:none; background:#fff; color:#17324d; font:inherit; font-size:1rem; transition:border-color .18s ease,box-shadow .18s ease; }
+.summer-search__controls input:focus { border-color:#16829b; box-shadow:0 0 0 4px #16829b22; }
+.summer-search__clear { position:absolute; right:8px; padding:8px 12px; border:0; border-radius:9px; background:#e6f5f7; color:#14516b; font:inherit; font-size:.88rem; font-weight:800; cursor:pointer; }
+.summer-search__clear[hidden],.summer-search-results[hidden] { display:none; }
+.summer-search__status { min-height:1.4em; margin:10px 2px 0; color:#526b7c; font-size:.9rem; }
+.summer-search-results { margin-top:14px; }
+.summer-search-results__title { margin:0 0 14px; color:#123b63; font-size:1.1rem; }
+.summer-search-results__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.summer-search-card { display:flex; flex-direction:column; overflow:hidden; border:1px solid #dcebf0; border-radius:16px; background:white; box-shadow:0 8px 22px #123b6310; }
+.summer-search-card__image { display:grid; height:160px; place-items:center; background:linear-gradient(145deg,#f6fbff,#eaf4f8); }
+.summer-search-card__image img { width:100%; height:100%; padding:12px; object-fit:contain; }
+.summer-search-card__body { display:flex; flex:1; flex-direction:column; gap:9px; padding:16px; }
+.summer-search-card h3 { margin:0; color:#123b63; font-size:1rem; line-height:1.38; }
+.summer-search-card__category { color:#537286; font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.035em; }
+.summer-search-card__description { display:-webkit-box; overflow:hidden; margin:0; color:#435766; font-size:.88rem; line-height:1.48; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+.summer-search-card__price { margin:auto 0 0; padding-top:3px; color:#12627a; font-size:1.18rem; font-weight:900; }
+.summer-search-card__actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.summer-search-card__actions a { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 12px; border-radius:999px; font-size:.84rem; font-weight:800; text-decoration:none; }
+.summer-search-card__whatsapp { color:#fff; background:#16856c; }
+.summer-search-card__category-link { color:#14516b; background:#e6f5f7; }
+.summer-search-results__empty { margin:0; padding:18px; border:1px dashed #91cbd4; border-radius:14px; color:#425b70; background:#f8fdff; }
+@media(max-width:850px){.summer-search-results__grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:540px){.summer-search{margin-top:16px;padding:20px 15px;border-radius:17px}.summer-search__controls input{height:50px;padding-left:42px}.summer-search-results__grid{grid-template-columns:1fr}.summer-search-card{display:grid;grid-template-columns:105px minmax(0,1fr)}.summer-search-card__image{height:100%;min-height:135px}.summer-search-card__body{padding:12px}.summer-search-card__actions a{font-size:.78rem;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.summer-search__controls input{transition:none}}
+
+
+/* Evita que las descripciones se superpongan a las fotos en resultados */
+.summer-search .summer-search-card { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; isolation:isolate; }
+.summer-search .summer-search-card__image { position:relative; display:flex; flex:0 0 180px; width:100%; height:180px; overflow:hidden; }
+.summer-search .summer-search-card__image img { position:static; display:block; flex:1 1 auto; width:100%; height:100%; max-width:100%; object-fit:contain; }
+.summer-search .summer-search-card__body { position:relative; z-index:1; display:flex; flex:1 1 auto; flex-direction:column; min-width:0; overflow:visible; background:#fff; }
+.summer-search .summer-search-card__description { position:static; min-width:0; }
+@media(max-width:540px) {
+  .summer-search .summer-search-card { display:flex; flex-direction:column; }
+  .summer-search .summer-search-card__image { flex-basis:155px; height:155px; min-height:155px; }
+  .summer-search .summer-search-card__body { padding:14px; }
+}

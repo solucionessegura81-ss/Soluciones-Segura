@@ -1,0 +1,34 @@
+/* Estilo adicional de catálogos de ofertas de verano */
+.catalogo-verano { background:linear-gradient(145deg,#ffffff,#eef9fb); border:1px solid #d0eaf0; }
+.catalogo-verano .catalogo-productos__icon { color:#16829b; }
+.catalogo-verano .catalogo-productos__eyebrow { background:#c8f4f1; color:#14516b; }
+.catalogo-verano h1 { color:#123b63; }
+.catalogo-verano .catalogo-productos__wsp,.catalogo-verano .producto-card__btn { background:#16856c; }
+.catalogo-verano .producto-card { display:flex; flex-direction:column; border:1px solid #dcebf0; transition:transform .2s ease,box-shadow .2s ease; }
+.catalogo-verano .producto-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px #123b6320; }
+.catalogo-verano .producto-card__img { background:linear-gradient(145deg,#f6fbff,#eaf4f8); }
+.catalogo-verano .producto-card__precio { color:#12627a; }
+.catalogo-verano__back { display:inline-flex; align-items:center; gap:9px; margin:30px auto 0; padding:13px 20px; border-radius:999px; color:#fff!important; background:#146b86; font-weight:800; text-decoration:none; }
+.catalogo-verano__back:hover { background:#0f5067; }
+.catalogo-vacio { grid-column:1/-1; max-width:760px; margin:12px auto; padding:clamp(25px,5vw,48px); border:1px dashed #91cbd4; border-radius:22px; background:#f8fdff; text-align:center; }
+.catalogo-vacio__icon { display:inline-grid; width:68px;height:68px;place-items:center;border-radius:50%;color:#167f95;background:#d9f6f5;font-size:1.8rem; }
+.catalogo-vacio h2 { margin:15px 0 8px;color:#123b63; }
+.catalogo-vacio p { color:#4a6171;line-height:1.6; }
+.catalogo-vacio a { display:inline-flex;gap:9px;align-items:center;margin-top:10px;padding:11px 18px;border-radius:999px;background:#16856c;color:white;text-decoration:none;font-weight:800; }
+@media(max-width:768px){.catalogo-verano{margin:18px 12px;padding:24px 12px}.catalogo-verano .productos-grid{grid-template-columns:1fr}.catalogo-verano__back{font-size:.9rem}.catalogo-vacio{padding:25px 17px}}
+.catalogo-verano .producto-card__features { margin:0 auto 14px; padding-left:1.25rem; text-align:left; color:#2e2e2e; }
+.catalogo-verano .producto-card__features li { margin:0 0 8px; line-height:1.48; }
+.catalogo-verano .producto-card__features li:last-child { margin-bottom:0; }
+
+/* Aviso de descuento por método de pago en cada categoría */
+.promo-payment-banner { position:relative; isolation:isolate; display:flex; align-items:center; gap:16px; width:min(100%,920px); margin:12px auto 30px; padding:18px 22px; overflow:hidden; border:1px solid #98e4dc; border-radius:20px; color:#f4fffd; background:radial-gradient(circle at 100% 0%,#44d3c433,transparent 32%),linear-gradient(115deg,#103b60,#137c83 58%,#16856c); box-shadow:0 14px 30px #123b6326; }
+.promo-payment-banner::after { content:"✦"; position:absolute; z-index:-1; right:23%; top:-28px; color:#f8d97770; font-size:5rem; line-height:1; transform:rotate(12deg); }
+.promo-payment-banner__icon { display:grid; flex:0 0 54px; width:54px; height:54px; place-items:center; border:1px solid #ffe08d; border-radius:16px; color:#183c59; background:linear-gradient(145deg,#ffe48a,#ffc94d); font-size:1.45rem; box-shadow:0 6px 14px #001f3740; }
+.promo-payment-banner__copy { display:grid; flex:1; gap:4px; min-width:0; }
+.promo-payment-banner__eyebrow { color:#bcefe9; font-size:.72rem; font-weight:900; letter-spacing:.13em; }
+.promo-payment-banner__copy strong { color:#fff; font-size:clamp(1.15rem,2.5vw,1.55rem); line-height:1.2; }
+.promo-payment-banner__percentage { color:#ffdf74; font-size:1.25em; white-space:nowrap; }
+.promo-payment-banner__copy p { margin:0; color:#e5f8f6; font-size:.94rem; line-height:1.45; }
+.promo-payment-banner__copy b { color:#fff3bd; }
+.promo-payment-banner__tag { display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; padding:9px 12px; border:1px solid #e0f7e9a8; border-radius:999px; color:#f7fffb; background:#ffffff18; font-size:.77rem; font-weight:800; }
+@media(max-width:700px) { .promo-payment-banner { align-items:flex-start; gap:12px; margin:10px auto 24px; padding:16px 14px; border-radius:16px; } .promo-payment-banner__icon { flex-basis:44px; width:44px; height:44px; border-radius:13px; font-size:1.15rem; } .promo-payment-banner__eyebrow { font-size:.63rem; } .promo-payment-banner__copy p { font-size:.86rem; } .promo-payment-banner__tag { display:none; } .promo-payment-banner::after { right:6%; top:-36px; } }

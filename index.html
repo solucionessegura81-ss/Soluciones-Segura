@@ -58,8 +58,7 @@
 
   <!-- Estilos -->
   <link rel="stylesheet" href="CSS/style.css?v=20261017-1">
-
-  <link rel="stylesheet" href="CSS/christmas-home.css?v=1">
+  <link rel="stylesheet" href="CSS/busqueda-sitio.css?v=1">
   
   <!-- Iconos -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -152,6 +151,32 @@
     </div>
   </div>
 </header>
+<section class="site-search" id="busqueda-sitio" aria-labelledby="site-search-title">
+  <div class="site-search__inner">
+    <div class="site-search__intro">
+      <span class="site-search__eyebrow">Encontrá lo que necesitás</span>
+      <h2 id="site-search-title">¿Qué estás buscando?</h2>
+      <p>Buscá un servicio, producto o promoción y te llevamos directamente a la información.</p>
+    </div>
+    <form class="site-search__form" id="siteSearchForm" role="search" autocomplete="off">
+      <label class="site-search__field" for="siteSearchInput">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input class="site-search__input" id="siteSearchInput" name="q" type="search" placeholder="Ej.: mantenimiento, formateo, laptop o teclado" aria-describedby="siteSearchStatus">
+      </label>
+      <button class="site-search__clear" id="siteSearchClear" type="button" aria-label="Limpiar búsqueda" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Limpiar</span></button>
+      <button class="site-search__submit" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Buscar</span></button>
+    </form>
+    <div class="site-search__suggestions" aria-label="Búsquedas sugeridas">
+      <span>Probá:</span>
+      <button type="button" data-site-search-term="mantenimiento">Mantenimiento</button>
+      <button type="button" data-site-search-term="formateo">Formateo</button>
+      <button type="button" data-site-search-term="armar pc">Armar una PC</button>
+      <button type="button" data-site-search-term="laptop">Laptops</button>
+    </div>
+    <p class="site-search__status" id="siteSearchStatus" role="status" aria-live="polite">Escribí un servicio, producto o categoría para buscar.</p>
+    <div class="site-search__results" id="siteSearchResults" aria-live="polite" hidden></div>
+  </div>
+</section>
 
 <section class="servicios" id="servicios">
   <h2 class="titulo-servicios">Nuestros Servicios</h2>
@@ -242,7 +267,19 @@
   <span>Regletas</span>
 </a>
 
-    <a href="cables.html" class="producto-tech-card">
+        <a href="ups.html" class="producto-tech-card">
+      <img class="producto-tech-card__icon" src="IMG/iconos/ups.gif" alt="UPS">
+      <span>UPS</span>
+    </a>
+<a href="impresoras.html" class="producto-tech-card">
+  <img class="producto-tech-card__icon" src="IMG/iconos/impresoras.gif" alt="Impresoras">
+  <span>Impresoras</span>
+</a>
+<a href="punto-venta.html" class="producto-tech-card">
+  <img class="producto-tech-card__icon" src="IMG/iconos/punto-ventas.gif" alt="Punto de venta">
+  <span>Punto de venta</span>
+</a>
+<a href="cables.html" class="producto-tech-card">
   <img class="producto-tech-card__icon" src="IMG/iconos/cables.gif" alt="Cables">
   <span>Cables</span>
 </a>
@@ -478,8 +515,7 @@
 
 <!-- ✅ Script actualizado (misma versión que internas) -->
 <script src="JS/script.js?v=5"></script>
-
-<script src="JS/christmas-home.js?v=1" defer></script>
+<script src="JS/busqueda-sitio.js?v=1" defer></script>
   
 <!-- ===== PROMO FLOTANTE ===== -->
 <div class="promo-flotante" id="promoFlotante">
@@ -489,8 +525,8 @@
   </button>
   
   <a href="promociones.html" aria-label="Ver Promociones de Temporada">
-      <img src="IMG/promo-flotante/christmas.png"
-         alt="Ver promociones de temporada">
+      <img src="IMG/promo-flotante/ofertas-verano.png"
+         alt="Ofertas de verano y regreso a clases">
 
   </a>
 

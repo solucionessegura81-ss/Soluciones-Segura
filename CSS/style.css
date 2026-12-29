@@ -3329,6 +3329,7 @@ html, body {
 
 .producto-card__descripcion {
   color: #2e2e2e;
+  text-align: left;
   line-height: 1.5;
   margin: 0 0 12px;
 }
