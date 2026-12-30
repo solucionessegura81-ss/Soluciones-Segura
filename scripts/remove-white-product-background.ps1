@@ -1,6 +1,7 @@
 param(
     [string]$SiteRoot = (Split-Path -Parent $PSScriptRoot),
-    [int]$Limit = 0
+    [int]$Limit = 0,
+    [string[]]$OnlyFiles = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -110,6 +111,16 @@ foreach ($html in $htmlFiles) {
             [void]$images.Add($path)
         }
     }
+}
+
+if ($OnlyFiles.Count -gt 0) {
+    $selected = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $selectedFiles = if ($OnlyFiles.Count -eq 1) { $OnlyFiles[0] -split '\|' } else { $OnlyFiles }
+    foreach ($file in $selectedFiles) { [void]$selected.Add([IO.Path]::GetFullPath($file)) }
+    $images = [System.Collections.Generic.HashSet[string]]::new(
+        [string[]]@($images | Where-Object { $selected.Contains($_) }),
+        [StringComparer]::OrdinalIgnoreCase
+    )
 }
 
 $processed = 0

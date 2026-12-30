@@ -20,6 +20,7 @@
     { title: "Teclados", type: "Productos tecnológicos", href: "teclados.html", description: "Explora los teclados disponibles para trabajo, estudio y entretenimiento.", keywords: "teclado teclado gamer inalámbrico accesorios" , icon: "fa-keyboard" },
     { title: "Mouse", type: "Productos tecnológicos", href: "mouse.html", description: "Encuentra mouse para computadora, oficina, estudio y gaming.", keywords: "mouse ratón gamer inalámbrico accesorios" , icon: "fa-computer-mouse" },
     { title: "Auriculares", type: "Productos tecnológicos", href: "auriculares.html", description: "Revisa opciones de audio para tu computadora y dispositivos.", keywords: "auriculares audífonos headset sonido audio" , icon: "fa-headphones" },
+    { title: "Parlantes", type: "Productos tecnológicos", href: "parlantes.html", description: "Revisa parlantes para computadora, hogar, música y entretenimiento.", keywords: "parlante parlantes bocina bocinas altavoz altavoces sonido audio speaker", icon: "fa-volume-high" },
     { title: "Hubs USB", type: "Productos tecnológicos", href: "hubs.html", description: "Amplía las conexiones disponibles para tu computadora.", keywords: "hub hubs usb adaptador puertos conexión" , icon: "fa-ethernet" },
     { title: "Impresoras", type: "Productos tecnológicos", href: "impresoras.html", description: "Impresoras de etiquetas, fotográficas y multifuncionales.", keywords: "impresora impresoras imprimir etiquetas fotografía multifuncional escáner tinta" , icon: "fa-print" },
     { title: "Punto de venta", type: "Productos tecnológicos", href: "punto-venta.html", description: "Impresoras térmicas, lectores de código, gavetas, rollos y monitores para negocios.", keywords: "punto de venta pos caja registradora impresora térmica lector código barras gaveta dinero rollos recibos comercio negocio" , icon: "fa-cash-register" },
@@ -52,6 +53,7 @@
 
   const sources = [
     ["teclados.html", "Teclados"], ["mouse.html", "Mouse"], ["auriculares.html", "Auriculares"],
+    ["parlantes.html", "Parlantes"],
     ["hubs.html", "Hubs USB"], ["impresoras.html", "Impresoras"], ["monitores.html", "Monitores"], ["laptops.html", "Laptops y computadoras"], ["bases-soportes-laptop.html", "Bases y Soportes"],
     ["consolas.html", "Consolas"], ["controles.html", "Controles"], ["regletas.html", "Regletas"],
     ["componentes-almacenamiento.html", "Almacenamiento"], ["componentes-abanicos.html", "Abanicos"], ["componentes-case.html", "Case"], ["componentes-enfriamiento-aire.html", "Enfriamiento de aire"], ["componentes-enfriamiento-liquido.html", "Enfriamiento líquido"], ["componentes-fuentes-poder.html", "Fuentes de poder"], ["componentes-procesadores.html", "Procesadores"], ["componentes-tarjetas-red.html", "Tarjetas de red"], ["componentes-tarjetas-video.html", "Tarjetas de video"], ["componentes-tarjetas-madres.html", "Tarjetas madres"], ["componentes-memorias-ram.html", "Memorias RAM"],
