@@ -6037,379 +6037,206 @@ document.getElementById("btnGuardarRecepcion")
 // ==========================================
 
 async function generarBoletaRecepcion(numeroSeleccionado, accion = "imprimir") {
-
-    // No abrir pestañas antes de compartir: conserva el gesto del usuario.
-
     if (!numeroSeleccionado) {
         alert("Seleccioná una recepción del historial.");
         return;
     }
 
     const historial = obtenerHistorialRecepciones();
-
-    const recepcion = historial.find(
-        item => item.numeroDocumento === numeroSeleccionado
-    );
-
+    const recepcion = historial.find(item => item.numeroDocumento === numeroSeleccionado);
     if (!recepcion) {
         alert("No se encontró la recepción seleccionada.");
         return;
     }
 
     const numero = recepcion.numeroDocumento;
-
     if (!window.jspdf || !window.jspdf.jsPDF) {
         alert("No se encuentra cargada la librería PDF.");
         return;
     }
 
     try {
-
         const { jsPDF } = window.jspdf;
-
-        const pdf = new jsPDF({
-            orientation: "portrait",
-            unit: "mm",
-            format: "a4"
-        });
-
-        // Fuente precargada: no hacer await antes de compartir.
+        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
         registrarFuentePDF(pdf);
 
         const ancho = pdf.internal.pageSize.getWidth();
-        const margen = 15;
+        const alto = pdf.internal.pageSize.getHeight();
+        const margen = 10;
         const anchoUtil = ancho - margen * 2;
-
+        const separacion = 7;
+        const anchoColumna = (anchoUtil - separacion) / 2;
+        const xIzquierda = margen;
+        const xDerecha = margen + anchoColumna + separacion;
         const azul = [23, 59, 103];
-        const gris = [75, 75, 75];
+        const gris = [65, 72, 82];
         const claro = [235, 241, 248];
 
-        let y = 15;
-
-        // ENCABEZADO
-
+        // Encabezado compacto para reservar espacio al contenido del reporte.
         pdf.setFillColor(...azul);
-        pdf.rect(0, 0, ancho, 37, "F");
-
+        pdf.rect(0, 0, ancho, 23, "F");
         pdf.setFont("DejaVuSans", "bold");
-        pdf.setFontSize(19);
+        pdf.setFontSize(15);
         pdf.setTextColor(255, 255, 255);
-
-        pdf.text("SOLUCIONES SEGURA", margen, 15);
-
+        pdf.text("SOLUCIONES SEGURA", margen, 10.5);
         pdf.setFont("DejaVuSans", "normal");
-        pdf.setFontSize(8);
-
-        pdf.text(
-            "Mantenimiento Confiable y Tecnología al Mejor Precio",
-            margen,
-            23
-        );
-
+        pdf.setFontSize(6.8);
+        pdf.text("Mantenimiento Confiable y Tecnología al Mejor Precio", margen, 17);
         pdf.setFont("DejaVuSans", "bold");
-        pdf.setFontSize(13);
-
-        pdf.text("BOLETA DE RECEPCIÓN", ancho - margen, 15, {
-            align: "right"
-        });
-
         pdf.setFontSize(11);
+        pdf.text("BOLETA DE RECEPCIÓN", ancho - margen, 10.5, { align: "right" });
+        pdf.setFontSize(9);
+        pdf.text(String(numero), ancho - margen, 17, { align: "right" });
 
-        pdf.text(numero, ancho - margen, 24, {
-            align: "right"
-        });
-
-        y = 47;
-
-        // FUNCIÓN PARA ENCABEZADOS
-
-        function encabezado(titulo) {
-
+        function dibujarSeccion(titulo, x, y, anchoBloque) {
             pdf.setFillColor(...claro);
-            pdf.rect(margen, y - 5, anchoUtil, 8, "F");
-
+            pdf.roundedRect(x, y, anchoBloque, 6, 1, 1, "F");
             pdf.setFont("DejaVuSans", "bold");
-            pdf.setFontSize(10);
+            pdf.setFontSize(7.2);
             pdf.setTextColor(...azul);
-
-            pdf.text(titulo, margen + 2, y);
-
-            y += 7;
+            pdf.text(titulo, x + 2, y + 4.1);
+            return y + 8;
         }
 
-        // FUNCIÓN PARA TABLAS
-
-        function tabla(filas) {
-
+        function dibujarTabla(filas, x, y, anchoBloque, tamano = 6.5) {
             pdf.autoTable({
-
                 startY: y,
-
                 margin: {
-                    left: margen,
-                    right: margen
+                    left: x,
+                    right: ancho - x - anchoBloque
                 },
-
+                tableWidth: anchoBloque,
                 theme: "grid",
-
-                body: filas,
-
+                body: filas.map(([etiqueta, valor]) => [String(etiqueta), String(valor ?? "No indicado")]),
                 styles: {
                     font: "DejaVuSans",
-                    fontSize: 8,
-                    cellPadding: 2.5,
+                    fontSize: tamano,
+                    cellPadding: 1.15,
                     overflow: "linebreak",
-                    textColor: gris
+                    textColor: gris,
+                    valign: "middle",
+                    lineWidth: 0.12,
+                    minCellHeight: 4.2
                 },
-
                 columnStyles: {
                     0: {
-                        cellWidth: 45,
+                        cellWidth: 34,
                         fontStyle: "bold",
                         fillColor: claro
                     },
-
                     1: {
-                        cellWidth: "auto"
+                        cellWidth: anchoBloque - 34
                     }
                 }
-
             });
-
-            y = pdf.lastAutoTable.finalY + 8;
+            return pdf.lastAutoTable.finalY + 2;
         }
 
-        // INFORMACIÓN DEL CLIENTE
-
-        encabezado("INFORMACIÓN DEL CLIENTE");
-
-        tabla([
-
+        const equipo = recepcion.equipo || {};
+        let yIzquierda = dibujarSeccion("INFORMACIÓN DEL CLIENTE", xIzquierda, 28, anchoColumna);
+        yIzquierda = dibujarTabla([
             ["Nombre completo", recepcion.cliente],
             ["Teléfono", recepcion.telefono],
             ["Dirección", recepcion.direccion || "No indicada"],
             ["Correo electrónico", recepcion.correo || "No indicado"],
-            [
-                "Fecha de recepción",
-                recepcion.fechaRecepcion
-                    ? new Date(
-                        recepcion.fechaRecepcion + "T12:00:00"
-                    ).toLocaleDateString("es-CR")
-                    : "No indicada"
-            ]
+            ["Fecha de recepción", recepcion.fechaRecepcion
+                ? new Date(recepcion.fechaRecepcion + "T12:00:00").toLocaleDateString("es-CR")
+                : "No indicada"]
+        ], xIzquierda, yIzquierda, anchoColumna);
 
-        ]);
+        yIzquierda = dibujarSeccion("INFORMACIÓN DEL EQUIPO", xIzquierda, yIzquierda + 1, anchoColumna);
+        yIzquierda = dibujarTabla([
+            ["Tipo de equipo", equipo.tipo],
+            ["Marca", equipo.marca || "No indicada"],
+            ["Modelo", equipo.modelo || "No indicado"],
+            ["Número de serie", equipo.serie || "No indicado"],
+            ["Procesador", equipo.procesador || "No indicado"],
+            ["Memoria RAM", equipo.ram || "No indicada"],
+            ["Almacenamiento", equipo.almacenamiento || "No indicado"],
+            ["Sistema operativo", equipo.sistema || "No indicado"]
+        ], xIzquierda, yIzquierda, anchoColumna, 6.3);
 
-        // INFORMACIÓN DEL EQUIPO
-
-        encabezado("INFORMACIÓN DEL EQUIPO");
-
-        tabla([
-
-            ["Tipo de equipo", recepcion.equipo.tipo],
-            ["Marca", recepcion.equipo.marca || "No indicada"],
-            ["Modelo", recepcion.equipo.modelo || "No indicado"],
-            ["Número de serie", recepcion.equipo.serie || "No indicado"],
-            ["Procesador", recepcion.equipo.procesador || "No indicado"],
-            ["Memoria RAM", recepcion.equipo.ram || "No indicada"],
-            ["Almacenamiento", recepcion.equipo.almacenamiento || "No indicado"],
-            ["Sistema operativo", recepcion.equipo.sistema || "No indicado"]
-
-        ]);
-
-        // CONDICIONES DE RECEPCIÓN
-
-        encabezado("CONDICIONES DE RECEPCIÓN");
-
-        tabla([
-
+        let yDerecha = dibujarSeccion("CONDICIONES DE RECEPCIÓN", xDerecha, 28, anchoColumna);
+        yDerecha = dibujarTabla([
             ["Estado físico", recepcion.estadoFisico || "Sin observaciones"],
             ["Accesorios recibidos", recepcion.accesorios || "Ninguno indicado"],
-            ["Problema reportado", recepcion.problema],
+            ["Problema reportado", recepcion.problema || "No indicado"],
             ["Observaciones iniciales", recepcion.observaciones || "Sin observaciones"]
+        ], xDerecha, yDerecha, anchoColumna, 6.2);
 
-        ]);
-
-        // ESTADO DE LA RECEPCIÓN
-
-        encabezado("ESTADO DEL EQUIPO");
-
+        pdf.setFillColor(244, 248, 252);
+        pdf.setDrawColor(203, 217, 232);
+        pdf.roundedRect(xDerecha, yDerecha, anchoColumna, 9, 1.5, 1.5, "FD");
         pdf.setFont("DejaVuSans", "bold");
-        pdf.setFontSize(10);
+        pdf.setFontSize(7);
         pdf.setTextColor(...azul);
+        pdf.text("ESTADO DEL EQUIPO", xDerecha + 3, yDerecha + 3.6);
+        pdf.setFontSize(7.4);
+        pdf.text(String(recepcion.estado || "RECIBIDO"), xDerecha + anchoColumna - 3, yDerecha + 6.8, { align: "right" });
+        yDerecha += 12;
 
-        pdf.text(
-            recepcion.estado,
-            margen,
-            y + 2
-        );
-
-        y += 12;
-
-        // CONDICIONES Y FIRMAS
-
-        if (y > 245) {
-            pdf.addPage();
-            y = 25;
-        }
-
-        encabezado("CONSTANCIA DE RECEPCIÓN");
-
+        yDerecha = dibujarSeccion("CONSTANCIA DE RECEPCIÓN", xDerecha, yDerecha, anchoColumna);
+        const condiciones = "El cliente declara que la información del equipo y los accesorios indicados en esta boleta corresponden a lo entregado para revisión técnica. La presente boleta acredita únicamente la recepción del equipo y no constituye un diagnóstico técnico ni una garantía de reparación.";
         pdf.setFont("DejaVuSans", "normal");
-        pdf.setFontSize(8);
+        pdf.setFontSize(6.2);
         pdf.setTextColor(...gris);
+        const textoCondiciones = pdf.splitTextToSize(condiciones, anchoColumna - 4);
+        pdf.text(textoCondiciones, xDerecha + 2, yDerecha + 1.5, { lineHeightFactor: 1.15 });
+        yDerecha += textoCondiciones.length * 2.8 + 5;
 
-        const condiciones =
-            "El cliente declara que la información del equipo y los accesorios indicados en esta boleta corresponden a lo entregado para revisión técnica. La presente boleta acredita únicamente la recepción del equipo y no constituye un diagnóstico técnico ni una garantía de reparación.";
-
-        const textoCondiciones = pdf.splitTextToSize(
-            condiciones,
-            anchoUtil
-        );
-
-        pdf.text(textoCondiciones, margen, y);
-
-        y += textoCondiciones.length * 4 + 22;
-
-        // FIRMAS
-
+        const firmaY = yDerecha + 8;
+        const anchoFirma = (anchoColumna - 10) / 2;
+        const firmaClienteX = xDerecha + 2;
+        const firmaTecnicoX = xDerecha + anchoColumna - 2 - anchoFirma;
         pdf.setDrawColor(100, 100, 100);
-
-        pdf.line(margen, y, margen + 75, y);
-
-        pdf.line(ancho - margen - 75, y, ancho - margen, y);
-
+        pdf.setLineWidth(0.25);
+        pdf.line(firmaClienteX, firmaY, firmaClienteX + anchoFirma, firmaY);
+        pdf.line(firmaTecnicoX, firmaY, firmaTecnicoX + anchoFirma, firmaY);
+        pdf.setFont("DejaVuSans", "normal");
+        pdf.setFontSize(5.8);
+        pdf.setTextColor(...gris);
+        pdf.text("Firma del cliente", firmaClienteX + anchoFirma / 2, firmaY + 3.5, { align: "center" });
+        pdf.text("Firma de Soluciones Segura", firmaTecnicoX + anchoFirma / 2, firmaY + 3.5, { align: "center" });
         pdf.setFont("DejaVuSans", "bold");
-        pdf.setFontSize(8);
-        pdf.text(
-            "Erick A. Segura Paniagua",
-            ancho - margen - 37.5,
-            y - 2,
-            { align: "center" }
-        );
+        pdf.text("Erick A. Segura Paniagua", firmaTecnicoX + anchoFirma / 2, firmaY - 1.5, { align: "center" });
 
-        pdf.setFontSize(8);
+        // Los bloques finales siguen el contenido para evitar una zona vacía grande.
+        const finMetodosPago = agregarMetodosPagoPDF(pdf, xIzquierda, yIzquierda + 4, anchoColumna, true);
+        const yCierre = Math.max(finMetodosPago, firmaY + 6) + 3;
+        agregarCierreClientePDF(pdf, margen, yCierre, anchoUtil, true);
 
-        pdf.text(
-            "Firma del cliente",
-            margen + 37.5,
-            y + 5,
-            { align: "center" }
-        );
+        const nombreArchivo = "Soluciones-Segura-" + numero + ".pdf";
+        const archivoPDF = pdf.output("blob");
 
-        pdf.text(
-            "Firma de Soluciones Segura",
-            ancho - margen - 37.5,
-            y + 5,
-            { align: "center" }
-        );
-
-        let yMetodosPago = y + 14;
-        if (yMetodosPago + 25 + 3 + 21 > pdf.internal.pageSize.getHeight() - 15) {
-            pdf.addPage();
-            yMetodosPago = 20;
-        }
-        const finMetodosPago = agregarMetodosPagoPDF(pdf, margen, yMetodosPago, anchoUtil);
-        agregarCierreClientePDF(pdf, margen, finMetodosPago + 3, anchoUtil, true);
-
-        // PIE DE PÁGINA
-
-        const paginas = pdf.getNumberOfPages();
-
-        for (let i = 1; i <= paginas; i++) {
-
-            pdf.setPage(i);
-
-            pdf.setFontSize(7);
-            pdf.setTextColor(120, 120, 120);
-
-            pdf.text(
-                "Soluciones Segura | Comprobante interno de recepción",
-                ancho / 2,
-                287,
-                { align: "center" }
-            );
-
-            pdf.text(
-                "Página " + i + " de " + paginas,
-                ancho - margen,
-                292,
-                { align: "right" }
-            );
-
+        if (accion === "imprimir") {
+            const urlPDF = URL.createObjectURL(archivoPDF);
+            const ventana = window.open(urlPDF, "_blank");
+            if (!ventana) {
+                URL.revokeObjectURL(urlPDF);
+                alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes.");
+                return;
+            }
+            ventana.addEventListener("load", () => ventana.print());
+            return;
         }
 
-        // NOMBRE DEL ARCHIVO
-
-        const nombreArchivo =
-            "Soluciones-Segura-" +
-            numero +
-            ".pdf";
-
-       // GENERAR ARCHIVO PDF
-
-const archivoPDF = pdf.output("blob");
-
-// IMPRIMIR
-
-if (accion === "imprimir") {
-
-    const urlPDF = URL.createObjectURL(archivoPDF);
-
-    const ventana = window.open(urlPDF, "_blank");
-
-    if (!ventana) {
-        URL.revokeObjectURL(urlPDF);
-        alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes.");
-        return;
-    }
-
-    ventana.addEventListener("load", () => {
-        ventana.print();
-    });
-
-    return;
-}
-
-// COMPARTIR POR WHATSAPP
-
-if (accion === "whatsapp") {
-
-    const archivo = new File(
-        [archivoPDF],
-        nombreArchivo,
-        { type: "application/pdf" }
-    );
-
-    if (
-        navigator.share &&
-        navigator.canShare &&
-        navigator.canShare({ files: [archivo] })
-    ) {
-
-        await navigator.share({ files: [archivo] });
-    } else {
-        pdf.save(nombreArchivo);
-        const mensaje = `Boleta de Recepción ${numero}\n\nTe comparto el comprobante de recepción de Soluciones Segura. Adjunto el PDF descargado.`;
-        const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
-        window.open(urlWhatsApp, "_blank");
-        alert("La boleta se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
-    }
-
-}
-
+        if (accion === "whatsapp") {
+            const archivo = new File([archivoPDF], nombreArchivo, { type: "application/pdf" });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                await navigator.share({ files: [archivo] });
+            } else {
+                pdf.save(nombreArchivo);
+                const mensaje = `Boleta de Recepción ${numero}\n\nTe comparto el comprobante de recepción de Soluciones Segura. Adjunto el PDF descargado.`;
+                const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+                window.open(urlWhatsApp, "_blank");
+                alert("La boleta se descargó y WhatsApp se abrió con el mensaje preparado. Adjuntá el PDF descargado.");
+            }
+        }
     } catch (error) {
-
         console.error("Error al generar boleta:", error);
-
-        alert(
-            "Ocurrió un error al generar la boleta PDF. Revisá la consola para más información."
-        );
-
+        alert("Ocurrió un error al generar la boleta PDF. Revisá la consola para más información.");
     }
-
 }
-
 // ==========================================
 // HISTORIAL DE RECEPCIONES
 // SOLUCIONES SEGURA
