@@ -1320,3 +1320,38 @@ footer {
         white-space: normal;
     }
 }
+
+/* Historial de productos: detalles plegables por registro */
+.btn-toggle-historial {
+    align-self: center;
+    min-width: 150px;
+    padding: 10px 18px;
+    border: 1px solid #173b67;
+    border-radius: 999px;
+    background: #173b67;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .18s ease, transform .18s ease;
+}
+
+.btn-toggle-historial:hover {
+    background: #24558a;
+    transform: translateY(-1px);
+}
+
+.btn-toggle-historial:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.contenido-detalles-historial {
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px solid #dce6ef;
+}
+
+.contenido-detalles-historial[hidden] {
+    display: none !important;
+}

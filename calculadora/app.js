@@ -982,49 +982,27 @@ async function mostrarHistorial() {
 
             return `
                 <div class="registro-historial" data-busqueda="${textoBusqueda}">
-
-                    <h3 style="
-    color:#173b67;
-    margin-bottom:12px;
-    width:100%;
-    flex:0 0 100%;
-">
-    ${nombre}
-</h3>
-
+                    <h3 style="color:#173b67;margin-bottom:0;width:100%;flex:0 0 100%;">${nombre}</h3>
                     ${imagenHTML}
+                    <button type="button" class="btn-toggle-historial" aria-expanded="false">Ver más</button>
 
-                    <p style="font-weight:bold; color:#555;">
-                        Modalidad: ${modalidad}
-                    </p>
+                    <div class="contenido-detalles-historial" hidden>
+                        <p style="font-weight:bold; color:#555;">Modalidad: ${modalidad}</p>
+                        <div class="detalles-precio-historial" style="line-height:1.9; text-align:left;">
+                            ${datosCompra}
+                            ${datosPrecio}
+                            <p style="font-size:12px; color:#777;">${escaparHTML(producto.fecha || "")}</p>
+                        </div>
 
-                    <div style="line-height:1.9; text-align:left;">
+                        <div class="acciones-historial-producto" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+                            <button type="button" class="btn-calcular" data-accion-historial="editar" data-producto-id="${escaparHTML(producto.id)}">EDITAR PRODUCTO</button>
+                            <button type="button" class="btn-calcular" data-accion-historial="descargar" data-producto-id="${escaparHTML(producto.id)}">DESCARGAR FICHA PDF</button>
+                            <button type="button" class="btn-calcular" data-accion-historial="compartir" data-producto-id="${escaparHTML(producto.id)}">COMPARTIR POR WHATSAPP</button>
+                            <button type="button" class="btn-calcular" data-accion-historial="publicidad" data-producto-id="${escaparHTML(producto.id)}">GENERAR PUBLICIDAD</button>
+                        </div>
 
-                        ${datosCompra}
-
-                        ${datosPrecio}
-
-                        <p style="font-size:12px; color:#777;">
-                            ${escaparHTML(producto.fecha || "")}
-                        </p>
-
+                        <button type="button" class="btn-eliminar" data-indice="${indice}">ELIMINAR PRODUCTO</button>
                     </div>
-
-                    <div class="acciones-historial-producto" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
-                        <button type="button" class="btn-calcular" data-accion-historial="editar" data-producto-id="${escaparHTML(producto.id)}">EDITAR PRODUCTO</button>
-                        <button type="button" class="btn-calcular" data-accion-historial="descargar" data-producto-id="${escaparHTML(producto.id)}">DESCARGAR FICHA PDF</button>
-                        <button type="button" class="btn-calcular" data-accion-historial="compartir" data-producto-id="${escaparHTML(producto.id)}">COMPARTIR POR WHATSAPP</button>
-                        <button type="button" class="btn-calcular" data-accion-historial="publicidad" data-producto-id="${escaparHTML(producto.id)}">GENERAR PUBLICIDAD</button>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="btn-eliminar"
-                        data-indice="${indice}"
-                    >
-                        ELIMINAR PRODUCTO
-                    </button>
-
                 </div>
             `;
         })
@@ -1033,6 +1011,15 @@ async function mostrarHistorial() {
     lista.innerHTML = registros.join("");
     filtrarHistorialProductos();
 
+    lista.querySelectorAll(".btn-toggle-historial").forEach(boton => {
+        boton.addEventListener("click", () => {
+            const detalles = boton.nextElementSibling;
+            const expandido = boton.getAttribute("aria-expanded") === "true";
+            boton.setAttribute("aria-expanded", String(!expandido));
+            detalles.hidden = expandido;
+            boton.textContent = expandido ? "Ver más" : "Ver menos";
+        });
+    });
     // ACTIVAR BOTONES PARA ELIMINAR REGISTROS
     lista.querySelectorAll(".btn-eliminar").forEach(boton => {
 
