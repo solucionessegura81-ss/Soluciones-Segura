@@ -3881,3 +3881,38 @@ html, body {
 .producto-card__features-toggle:hover { color: #0b4b66; }
 .producto-card__features-toggle:focus-visible { outline: 2px solid #2589b5; outline-offset: 4px; border-radius: 3px; }
 .producto-card__features[hidden], .producto-card__descripcion[hidden] { display: none; }
+
+/* Distintivo opcional para productos con descuento */
+.producto-card__img {
+  position: relative;
+}
+
+.producto-card__descuento {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 999px;
+  color: #17354d;
+  background: linear-gradient(135deg, #ffe98a, #ffc84a);
+  box-shadow: 0 4px 12px rgba(17,42,62,.24);
+  font-size: .78rem;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .producto-card__descuento {
+    top: 9px;
+    right: 9px;
+    padding: 7px 10px;
+    font-size: .72rem;
+  }
+}
